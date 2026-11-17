@@ -4,3 +4,5 @@ __MACOSX/
 .idea/
 .vscode/
 *.log
+target/
+.env.tmp

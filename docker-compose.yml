@@ -1,0 +1,84 @@
+# Kafka runs alone by default (`docker compose up -d`).
+# Application services are behind the "apps" profile: `docker compose --profile apps up --build`.
+services:
+  kafka:
+    image: apache/kafka:3.8.0
+    ports:
+      - "29092:29092" # host access: localhost:29092
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,EXTERNAL://:29092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,EXTERNAL://localhost:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+
+  producer:
+    build:
+      context: .
+      args:
+        JAVA_VERSION: ${JAVA_VERSION:?run ./setup.sh first}
+        MAVEN_VERSION: ${MAVEN_VERSION:?run ./setup.sh first}
+        MODULE: producer
+        MAIN_CLASS: com.lucasheartcliff.detask.producer.ProducerApp
+    profiles: [apps]
+    depends_on:
+      kafka:
+        condition: service_healthy
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+
+  data-quality:
+    build:
+      context: .
+      args:
+        JAVA_VERSION: ${JAVA_VERSION:?run ./setup.sh first}
+        MAVEN_VERSION: ${MAVEN_VERSION:?run ./setup.sh first}
+        MODULE: data-quality
+        MAIN_CLASS: com.lucasheartcliff.detask.dataquality.DataQualityApp
+    profiles: [apps]
+    depends_on:
+      kafka:
+        condition: service_healthy
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+
+  spark-batch:
+    build:
+      context: .
+      args:
+        JAVA_VERSION: ${JAVA_VERSION:?run ./setup.sh first}
+        MAVEN_VERSION: ${MAVEN_VERSION:?run ./setup.sh first}
+        MODULE: spark-batch
+        MAIN_CLASS: com.lucasheartcliff.detask.sparkbatch.SparkBatchApp
+    profiles: [apps]
+    depends_on:
+      kafka:
+        condition: service_healthy
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+
+  spark-streaming:
+    build:
+      context: .
+      args:
+        JAVA_VERSION: ${JAVA_VERSION:?run ./setup.sh first}
+        MAVEN_VERSION: ${MAVEN_VERSION:?run ./setup.sh first}
+        MODULE: spark-streaming
+        MAIN_CLASS: com.lucasheartcliff.detask.sparkstreaming.SparkStreamingApp
+    profiles: [apps]
+    depends_on:
+      kafka:
+        condition: service_healthy
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
