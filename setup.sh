@@ -47,7 +47,7 @@ mvn -B -ntp dependency:resolve
 # ── Vulnerability scan ────────────────────────────────────
 info "Scanning dependencies for vulnerabilities..."
 mvn -B -ntp -Psecurity verify -DskipTests \
-  || abort "High/critical vulnerabilities found. Resolve them before proceeding."
+  || abort "Dependency scan failed: high/critical vulnerabilities (CVSS >= 7) or a scan error. Read the Maven output above."
 
 # ── Done ──────────────────────────────────────────────────
 info "Setup complete. Run 'mvn verify' to build and test all modules."
