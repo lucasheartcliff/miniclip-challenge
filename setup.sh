@@ -36,9 +36,14 @@ fi
 # The NVD key (if any) is read from .env so the scan below can use it.
 if [ -z "${NVD_API_KEY:-}" ] && [ -f .env ]; then
   NVD_API_KEY=$(sed -n 's/^NVD_API_KEY=//p' .env | head -n 1)
-  export NVD_API_KEY
 fi
-[ -n "${NVD_API_KEY:-}" ] || warn "NVD_API_KEY is empty: the first vulnerability scan can take a long time."
+if [ -n "${NVD_API_KEY:-}" ]; then
+  export NVD_API_KEY
+else
+  # The scanner rejects an empty key, so the variable must not exist at all.
+  unset NVD_API_KEY
+  warn "NVD_API_KEY is empty: the first vulnerability scan can take a long time."
+fi
 
 # ── Install dependencies ──────────────────────────────────
 info "Installing dependencies..."
