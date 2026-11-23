@@ -35,7 +35,7 @@
     <jacoco.plugin.version>0.8.12</jacoco.plugin.version>
     <spotless.plugin.version>2.43.0</spotless.plugin.version>
     <google.java.format.version>1.22.0</google.java.format.version>
-    <dependency.check.plugin.version>10.0.4</dependency.check.plugin.version>
+    <dependency.check.plugin.version>12.2.2</dependency.check.plugin.version>
 
     <!-- Fail the security scan at this CVSS score or above. -->
     <security.fail.cvss>7</security.fail.cvss>
@@ -143,7 +143,8 @@
     <!--
       Dependency vulnerability scan: mvn -Psecurity verify.
       Kept out of the default build because the first run downloads the NVD database.
-      Set NVD_API_KEY to make the download fast; CI and setup.sh run this profile.
+      Set NVD_API_KEY to make the download fast (an empty value must be unset, not exported);
+      CI and setup.sh run this profile.
     -->
     <profile>
       <id>security</id>

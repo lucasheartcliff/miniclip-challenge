@@ -73,7 +73,10 @@ jobs:
       - name: Dependency vulnerability scan (fails at CVSS >= 7)
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
-        run: mvn -B -ntp -Psecurity verify -DskipTests
+        run: |
+          # The scanner rejects an empty key, so drop the variable when the secret is not set.
+          [ -n "$NVD_API_KEY" ] || unset NVD_API_KEY
+          mvn -B -ntp -Psecurity verify -DskipTests
 
   build:
     name: Build
