@@ -65,6 +65,7 @@ record Output(List<Global> global, List<Country> byCountry, List<Daily> daily) {
       return List.of();
     }
     try {
+      ignoreStreamingLog(dataset);
       return session().read().parquet(dataset.toString()).collectAsList().stream()
           .map(mapper)
           .sorted(Comparator.comparing(Object::toString))
@@ -78,6 +79,25 @@ record Output(List<Global> global, List<Country> byCountry, List<Daily> daily) {
         return List.of();
       }
       throw new IllegalStateException("Cannot read the Parquet dataset " + dataset, e);
+    }
+  }
+
+  /**
+   * Deletes the {@code _spark_metadata} folder of a copied streaming dataset. The file sink writes
+   * the absolute paths of the container ({@code /data/output/...}) in it, and Spark reads only the
+   * files that log lists, so on the host it finds none of them and returns no rows. Without the log
+   * Spark reads the Parquet files that are there. The folder is a throwaway copy, so deleting is
+   * safe; a file that is still being written fails to read and the caller retries.
+   */
+  private static void ignoreStreamingLog(Path dataset) {
+    Path log = dataset.resolve("_spark_metadata");
+    if (!Files.isDirectory(log)) {
+      return;
+    }
+    try (java.util.stream.Stream<Path> files = Files.walk(log)) {
+      files.sorted(Comparator.reverseOrder()).forEach(p -> p.toFile().delete());
+    } catch (java.io.IOException e) {
+      throw new java.io.UncheckedIOException(e);
     }
   }
 
