@@ -17,7 +17,7 @@ The project owner requested the removal from CI. It departs from the standard th
 
 - Pull requests are no longer blocked by NVD availability.
 - A vulnerable dependency is not caught automatically on a pull request; it is caught only when someone runs `setup.sh` or the profile. This is the accepted risk.
-- To restore the check, add back a CI job that runs `mvn -B -ntp -Psecurity verify -DskipTests` with the `NVD_API_KEY` repository secret set (the job existed in the history of `.github/workflows/ci.yml`).
+- To restore the check, add back a CI job that runs `mvn -B -ntp -Psecurity verify -DskipTests` with the `NVD_API_KEY` repository secret set.
 
 ## Alternatives considered
 
