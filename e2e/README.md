@@ -65,4 +65,4 @@ Where a signal exists the tests poll with a timeout (`Wait.until`). Fixed waits 
 
 - Testcontainers must use the project name `miniclip-e2e` for the compose commands (the constructor takes it as the identifier); the helper commands use `-p miniclip-e2e`. If the names differ, `docker compose ps` returns nothing and the first wait fails.
 - `docker compose cp` of a directory into a new folder: the code searches for the copied `output` folder, in case the layout differs.
-- Memory: the stack is capped at about 5 GB in total by the compose file (Kafka 1 GB, normalizer 768 MB, streaming 1.5 GB, generator 384 MB, batch 1.5 GB when run); the test JVM adds up to 1 GB for the Parquet reader.
+- Memory: the compose file caps the memory of the services at about 3.7 GB (Kafka 1 GB, normalizer 768 MB, streaming 1.5 GB, generator 384 MB), plus 1.5 GB while the batch job runs; the test JVM adds up to 1 GB for the Parquet reader.
