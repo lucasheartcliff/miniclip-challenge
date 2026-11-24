@@ -13,4 +13,21 @@
   <artifactId>common</artifactId>
   <name>common</name>
   <description>Event model, schema validation and serialization shared by all modules</description>
+
+  <dependencies>
+    <dependency>
+      <groupId>com.fasterxml.jackson.core</groupId>
+      <artifactId>jackson-databind</artifactId>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <resources>
+      <!-- The challenge schemas are the single source of truth: packaged as-is, never copied into the repo. -->
+      <resource>
+        <directory>${project.basedir}/../challenge/schemas</directory>
+        <targetPath>schemas</targetPath>
+      </resource>
+    </resources>
+  </build>
 </project>
