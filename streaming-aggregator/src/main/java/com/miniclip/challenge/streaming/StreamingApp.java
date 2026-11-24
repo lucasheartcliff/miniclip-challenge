@@ -27,7 +27,8 @@ public final class StreamingApp {
             "watermarkSeconds", config.watermark().toSeconds(),
             "stateTtlHours", config.stateTtl().toHours()));
     SparkSession spark =
-        StreamingJob.session(System.getenv().getOrDefault("SPARK_MASTER", "local[*]"));
+        StreamingJob.session(
+            System.getenv().getOrDefault("SPARK_MASTER", "local[*]"), config.shufflePartitions());
     spark.streams().addListener(new ProgressLogger(log));
     StreamingJob.start(spark, config);
     try {

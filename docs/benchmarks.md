@@ -23,9 +23,22 @@ Caveats: the machine is a laptop-class CPU running everything in one WSL2 VM, an
 | Generator survives a Kafka outage | Kafka stopped 25 s then started | `failed` stays 0, sending resumes | `progress` log before and after |
 | Normalizer keeps up | generator at 5000 events/s, then stopped | 347,955 events in `game-events`, 347,955 on `game-events-clean`, consumer lag 0 | topic end offsets, `normalizer` progress counter and `kafka-consumer-groups` |
 | Batch job | 216,899 clean events (about 1 minute of generator output), Spark local mode in a container | 40 rows in about 10 s, 17,667 distinct users in total, equal to an independent Python recomputation | job `done` log and a separate script over the topic |
+| Streaming job correctness | Light stack: generator 100 events/s (very-late share 0), 2 Kafka partitions, about 6 minutes; then 413,301 events replayed from the earliest offset | 9 closed minutes: all `minute_global` and `minute_by_country` rows (180) equal an independent Python recomputation (purchases, decimal revenue, distinct users, matches per country) | `docker compose` stack; topic exported with `kafka-console-consumer`, Parquet copied out of the volume, compared only on the minutes Spark had emitted |
+| Streaming job backlog drain | 413,301 events already on `game-events-clean` (generator at about 2000 events/s for about 3.5 minutes), job started from a clean checkpoint, `local[2]`, 2 CPUs and 1.5 GB cap, 8 shuffle partitions, 10 s trigger | whole backlog in one micro-batch: `minute_global` done 16 s after the query started (about 25,000 events/s), `minute_by_country` done 36 s after (about 11,500 events/s, 1,239,903 rows after the match is split per player); both queries share the same 2 CPUs | `progress` log lines and `query started` timestamps |
+| Streaming job idle CPU | same container, no new events | about 0.5 % of one CPU with 8 shuffle partitions; about 200 % (the whole cap) with Spark's default of 200 | `docker stats --no-stream`, same job before and after the setting |
+| Streaming job latency | live run at 100 events/s, 200 shuffle partitions | a minute row appears 152 to 169 s after the end of that minute: the 120 s watermark plus 30 to 50 s of trigger and batch time | modification time of the Parquet files against the minute end |
+
+## Settings of the streaming runs
+
+- `JAVA_VERSION=21 KAFKA_PARTITIONS=2 GENERATOR_VERY_LATE_SHARE=0`; `GENERATOR_EVENTS_PER_SECOND=100` for the correctness and latency runs, `2000` to fill the backlog.
+- Compose caps as committed: Kafka 1.5 CPU and 1 GB, generator 0.5 CPU and 384 MB, normalizer 1 CPU and 768 MB, streaming-aggregator 2 CPUs and 1.5 GB (`-Xmx768m`, `local[2]`).
+- Watermark 120 s, trigger 10 s. Each figure is one run on a laptop that was also running unrelated containers, so treat the numbers as an order of magnitude.
+- The idle CPU of the streaming job was found by this benchmark: with the default of 200 shuffle partitions `minute_by_country` held 134 entries (tiny Parquet files) after the backlog drain, and 15 with 8 partitions.
+- The first correctness run (100 events/s, 39,377 events, 5 closed minutes) showed 2 by-country differences of one match in the first minute: an `init` and a match with the same millisecond. They were fixed by handling the `init` first and the replay above is the re-verification.
+- Memory seen in `docker stats`: streaming-aggregator 0.7 to 1.0 GB, Kafka about 0.55 to 0.7 GB, normalizer about 0.14 GB, generator about 0.1 GB.
 
 ## Not measured yet
 
 - Sustained load for 10 minutes (NF-5 in the [test plan](test-plan.md)).
-- The streaming job's throughput and latency.
+- The streaming job under a sustained live load above 100 events/s (only the backlog drain was measured above that), and its latency with 8 shuffle partitions.
 - Behavior on more than one machine or with the Kafka broker on separate hardware.

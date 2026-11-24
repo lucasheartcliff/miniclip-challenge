@@ -13,6 +13,9 @@ import java.util.Map;
  * @param outputPath {@code STREAMING_OUTPUT}, default {@code /data/output}
  * @param checkpointPath {@code STREAMING_CHECKPOINTS}, default {@code /data/checkpoints}
  * @param triggerInterval {@code STREAMING_TRIGGER_SECONDS}, default 10
+ * @param shufflePartitions {@code STREAMING_SHUFFLE_PARTITIONS}, default 8; Spark's default of 200
+ *     gives every micro-batch and every state store 200 tiny partitions, which keeps two CPUs busy
+ *     on a stream that is idle. It cannot change once a checkpoint exists.
  */
 public record StreamingConfig(
     String bootstrapServers,
@@ -21,7 +24,8 @@ public record StreamingConfig(
     Duration stateTtl,
     String outputPath,
     String checkpointPath,
-    Duration triggerInterval) {
+    Duration triggerInterval,
+    int shufflePartitions) {
 
   /**
    * Reads the settings.
@@ -38,7 +42,8 @@ public record StreamingConfig(
         Duration.ofHours(positive(env, "STREAMING_STATE_TTL_HOURS", 24)),
         env.getOrDefault("STREAMING_OUTPUT", "/data/output"),
         env.getOrDefault("STREAMING_CHECKPOINTS", "/data/checkpoints"),
-        Duration.ofSeconds(positive(env, "STREAMING_TRIGGER_SECONDS", 10)));
+        Duration.ofSeconds(positive(env, "STREAMING_TRIGGER_SECONDS", 10)),
+        (int) positive(env, "STREAMING_SHUFFLE_PARTITIONS", 8));
   }
 
   private static long positive(Map<String, String> env, String name, long fallback) {
