@@ -12,8 +12,21 @@ import java.util.Map;
  * @param topic {@code BATCH_TOPIC}, default {@code game-events-clean}
  * @param day {@code BATCH_DAY} as {@code yyyy-MM-dd}; the current UTC day when absent
  * @param outputPath {@code BATCH_OUTPUT}, default {@code /data/output/daily}
+ * @param allowPartialOverwrite {@code BATCH_ALLOW_PARTIAL_OVERWRITE=true} lets a rerun replace the
+ *     result of a past day even when Kafka no longer holds the start of that day (see {@link
+ *     BatchJob}); default false
  */
-public record BatchConfig(String bootstrapServers, String topic, LocalDate day, String outputPath) {
+public record BatchConfig(
+    String bootstrapServers,
+    String topic,
+    LocalDate day,
+    String outputPath,
+    boolean allowPartialOverwrite) {
+
+  /** A configuration that refuses to overwrite a past day with incomplete input. */
+  public BatchConfig(String bootstrapServers, String topic, LocalDate day, String outputPath) {
+    this(bootstrapServers, topic, day, outputPath, false);
+  }
 
   /**
    * Reads the settings.
@@ -28,7 +41,8 @@ public record BatchConfig(String bootstrapServers, String topic, LocalDate day, 
         env.getOrDefault("KAFKA_BOOTSTRAP_SERVERS", "localhost:29092"),
         env.getOrDefault("BATCH_TOPIC", "game-events-clean"),
         day(env.get("BATCH_DAY"), clock),
-        env.getOrDefault("BATCH_OUTPUT", "/data/output/daily"));
+        env.getOrDefault("BATCH_OUTPUT", "/data/output/daily"),
+        "true".equalsIgnoreCase(env.getOrDefault("BATCH_ALLOW_PARTIAL_OVERWRITE", "false").trim()));
   }
 
   private static LocalDate day(String value, Clock clock) {

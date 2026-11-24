@@ -26,8 +26,11 @@ docker compose --profile batch run --rm --build batch-aggregator
 | `BATCH_TOPIC` | `game-events-clean` | Source topic (never the raw one, ADR 0013) |
 | `BATCH_DAY` | the current UTC day | The day to compute, `yyyy-MM-dd` |
 | `BATCH_OUTPUT` | `/data/output/daily` | Parquet folder, a Docker volume in Compose |
+| `BATCH_ALLOW_PARTIAL_OVERWRITE` | `false` | Lets a rerun replace the result of a **past** day even when Kafka no longer holds the start of that day |
 
 The job reads the topic from the earliest offset to the latest and keeps the events of the chosen day, so recomputing an older day works as long as Kafka still retains its events (24 h in the Compose broker).
+
+**Rerunning an old day after Kafka's retention is refused.** The job recomputes from whatever the topic still holds (24 h in the Compose broker), so a late rerun would replace a complete result with a partial one. If the day is in the past, its partition already exists and the oldest record of the topic is newer than the start of the day, the job stops with an error instead; set `BATCH_ALLOW_PARTIAL_OVERWRITE=true` to replace it anyway. The check reads the output folder through the local file system, so it does not apply to a remote output path, and the current day is never refused.
 
 Output is `<BATCH_OUTPUT>/day=YYYY-MM-DD/part-*.parquet`. **Rerunning a day replaces only that day's partition** (dynamic partition overwrite), so it never duplicates rows and never touches other days.
 

@@ -46,32 +46,49 @@ final class RoutingProcessor implements Processor<byte[], byte[], byte[], byte[]
     this.context = context;
   }
 
+  /** Where an event goes, decided before anything is sent. */
+  private sealed interface Routing {
+    /** The cleaned payload for the clean topic. */
+    record Clean(byte[] value) implements Routing {}
+
+    /** The event stays unchanged on the unknown topic, with this reason. */
+    record Unknown(String reason) implements Routing {}
+  }
+
   @Override
   public void process(Record<byte[], byte[]> record) {
+    Routing routing;
     try {
-      route(record);
+      routing = decide(record.value());
     } catch (RuntimeException e) {
       // A bug or an input nobody foresaw must not stop the application: the same record would be
       // read again after every restart. The event is kept, unchanged, for inspection.
-      unknown(record, PROCESSING_ERROR);
+      routing = new Routing.Unknown(PROCESSING_ERROR);
+    }
+    // Sending happens outside the try block on purpose. An error from the Kafka Streams producer
+    // (a failed earlier send, a fenced producer, a migrated task) must reach Streams, which has its
+    // own recovery for it; turning it into "processing-error" would hide it and misroute the event.
+    switch (routing) {
+      case Routing.Clean clean -> {
+        stats.clean();
+        context.forward(record.withValue(clean.value()), CLEAN_SINK);
+      }
+      case Routing.Unknown unknown -> unknown(record, unknown.reason());
     }
   }
 
-  private void route(Record<byte[], byte[]> record) {
-    JsonNode event = parse(record.value());
+  private Routing decide(byte[] value) {
+    JsonNode event = parse(value);
     if (event == null) {
-      unknown(record, MALFORMED);
-    } else if (!validator.validate(event).isValid()) {
-      unknown(record, SCHEMA_INVALID);
-    } else {
-      switch (normalizer.normalize(event)) {
-        case NormalizationResult.Clean clean -> {
-          stats.clean();
-          context.forward(record.withValue(EventJson.toBytes(clean.event())), CLEAN_SINK);
-        }
-        case NormalizationResult.Unknown unknown -> unknown(record, unknown.reason());
-      }
+      return new Routing.Unknown(MALFORMED);
     }
+    if (!validator.validate(event).isValid()) {
+      return new Routing.Unknown(SCHEMA_INVALID);
+    }
+    return switch (normalizer.normalize(event)) {
+      case NormalizationResult.Clean clean -> new Routing.Clean(EventJson.toBytes(clean.event()));
+      case NormalizationResult.Unknown unknown -> new Routing.Unknown(unknown.reason());
+    };
   }
 
   /** The parsed event, or null when the payload is not JSON. */

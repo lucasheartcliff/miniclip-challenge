@@ -1,6 +1,7 @@
 package com.miniclip.challenge.generator;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.miniclip.challenge.common.event.InAppPurchaseEvent;
 import com.miniclip.challenge.common.event.InitEvent;
@@ -87,5 +88,28 @@ class KafkaEventSinkTest {
       // creating it validates the configuration (idempotence requires acks=all and retries)
       assertEquals(0, producer.metrics().isEmpty() ? 1 : 0);
     }
+  }
+
+  @Test
+  void aDelayedEventThatCannotBeSentIsCountedAsFailedNotLost() {
+    MockProducer<String, byte[]> producer =
+        new MockProducer<>(true, new StringSerializer(), new ByteArraySerializer()) {
+          @Override
+          public synchronized java.util.concurrent.Future<
+                  org.apache.kafka.clients.producer.RecordMetadata>
+              send(
+                  org.apache.kafka.clients.producer.ProducerRecord<String, byte[]> record,
+                  org.apache.kafka.clients.producer.Callback callback) {
+            throw new org.apache.kafka.common.errors.TimeoutException("Kafka is down");
+          }
+        };
+    KafkaEventSink sink = new KafkaEventSink(producer, "t");
+
+    sink.send(new ScheduledEvent(PURCHASE, Duration.ofMinutes(5)));
+    sink.close(); // sends the pending event at once, which throws inside the sink
+
+    assertEquals(1L, sink.counters().get("failed"));
+    assertEquals(0L, sink.counters().get("sent"));
+    assertTrue(sink.lastError().contains("Kafka is down"));
   }
 }

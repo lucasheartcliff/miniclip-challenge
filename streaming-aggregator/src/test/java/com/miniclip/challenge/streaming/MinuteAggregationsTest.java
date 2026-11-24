@@ -242,4 +242,33 @@ class MinuteAggregationsTest {
                     enrichedDs(enriched(M0, "purchase", "BRAZIL", "1.00", null)), WM)
                 .columns()));
   }
+
+  /** A schema-valid event with a huge time must not break the job: it overflowed before. */
+  @Test
+  void eventsWithATimeOutsideTheAcceptedRangeAreIgnoredInsteadOfFailing() {
+    String huge = init(Long.MAX_VALUE, "huge");
+    String negative = init(-1, "negative");
+    String hugePurchase = purchase(Long.MAX_VALUE, "huge", "99.00");
+    String hugeMatch = match(Long.MAX_VALUE, "a", "b");
+
+    Row row =
+        MinuteAggregations.global(
+                parsed(huge, negative, hugePurchase, hugeMatch, init(M0, "u1")), WM)
+            .first();
+
+    assertEquals(1L, row.<Long>getAs("distinct_users"));
+    assertEquals(0L, row.<Long>getAs("purchases"));
+    assertEquals(
+        1L,
+        StreamEvents.perUser(parsed(huge, negative, hugePurchase, hugeMatch, init(M0, "u1")))
+            .count());
+  }
+
+  @Test
+  void theLatestAcceptedTimeIsStillCounted() {
+    Row row =
+        MinuteAggregations.global(parsed(init(StreamEvents.MAX_EVENT_TIME_MS, "u1")), WM).first();
+
+    assertEquals(1L, row.<Long>getAs("distinct_users"));
+  }
 }

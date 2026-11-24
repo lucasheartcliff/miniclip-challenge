@@ -6,6 +6,7 @@ import static org.apache.spark.sql.functions.concat_ws;
 import static org.apache.spark.sql.functions.explode;
 import static org.apache.spark.sql.functions.from_json;
 import static org.apache.spark.sql.functions.lit;
+import static org.apache.spark.sql.functions.when;
 
 import org.apache.spark.sql.Dataset;
 import org.apache.spark.sql.Row;
@@ -29,6 +30,14 @@ public final class StreamEvents {
           .add("country_name", DataTypes.StringType)
           .add("purchase_value", MONEY);
 
+  /**
+   * Latest event time the job accepts, 9999-12-31T23:59:59.999Z in epoch milliseconds. The schema
+   * only requires {@code time >= 0}, so {@code 9223372036854775807} is a valid event; turning it
+   * into a timestamp overflows ({@code ArithmeticException}) and would make the job fail again on
+   * the same offset after every restart. An event outside the range is ignored.
+   */
+  static final long MAX_EVENT_TIME_MS = 253_402_300_799_999L;
+
   private StreamEvents() {}
 
   /**
@@ -36,13 +45,14 @@ public final class StreamEvents {
    *
    * @param raw a dataset with a {@code value} column, binary (from Kafka) or string
    * @return columns {@code event_type}, {@code time} (epoch ms), {@code user_id}, {@code user_a},
-   *     {@code user_b}, {@code country_name} and {@code amount}; unreadable rows have nulls
+   *     {@code user_b}, {@code country_name} and {@code amount}; unreadable rows have nulls, and so
+   *     does {@code time} when it is outside 0 to {@link #MAX_EVENT_TIME_MS}
    */
   public static Dataset<Row> parse(Dataset<Row> raw) {
     return raw.select(from_json(col("value").cast("string"), SCHEMA).as("e"))
         .select(
             col("e.`event-type`").as("event_type"),
-            col("e.time").as("time"),
+            when(col("e.time").between(0L, MAX_EVENT_TIME_MS), col("e.time")).as("time"),
             col("e.`user-id`").as("user_id"),
             col("e.`user-a`").as("user_a"),
             col("e.`user-b`").as("user_b"),
@@ -62,7 +72,11 @@ public final class StreamEvents {
     org.apache.spark.sql.Column noAmount = lit(null).cast(DataTypes.createDecimalType(38, 18));
     Dataset<Row> inits =
         parsed
-            .filter(col("event_type").equalTo("init").and(col("user_id").isNotNull()))
+            .filter(
+                col("event_type")
+                    .equalTo("init")
+                    .and(col("user_id").isNotNull())
+                    .and(col("time").isNotNull()))
             .select(
                 col("user_id").as("userId"),
                 lit("init").as("eventType"),
@@ -72,7 +86,11 @@ public final class StreamEvents {
                 none.as("matchKey"));
     Dataset<Row> purchases =
         parsed
-            .filter(col("event_type").equalTo("in-app-purchase").and(col("user_id").isNotNull()))
+            .filter(
+                col("event_type")
+                    .equalTo("in-app-purchase")
+                    .and(col("user_id").isNotNull())
+                    .and(col("time").isNotNull()))
             .select(
                 col("user_id").as("userId"),
                 lit("purchase").as("eventType"),
@@ -86,7 +104,8 @@ public final class StreamEvents {
                 col("event_type")
                     .equalTo("match")
                     .and(col("user_a").isNotNull())
-                    .and(col("user_b").isNotNull()))
+                    .and(col("user_b").isNotNull())
+                    .and(col("time").isNotNull()))
             .select(
                 explode(array(col("user_a"), col("user_b"))).as("userId"),
                 lit("match").as("eventType"),

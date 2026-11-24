@@ -2,6 +2,7 @@ package com.miniclip.challenge.common.json;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.StreamWriteFeature;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.json.JsonMapper;
@@ -13,7 +14,13 @@ import java.io.UncheckedIOException;
 public final class EventJson {
 
   private static final ObjectMapper MAPPER =
-      JsonMapper.builder().enable(StreamWriteFeature.WRITE_BIGDECIMAL_AS_PLAIN).build();
+      JsonMapper.builder()
+          .enable(StreamWriteFeature.WRITE_BIGDECIMAL_AS_PLAIN)
+          // Without this a JSON number with a fraction becomes a binary double in a tree, so a
+          // purchase_value with more than about 15 significant digits changed on its way through
+          // the normalizer, against ADR 0012 (revenue never goes through floating point).
+          .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
+          .build();
 
   private EventJson() {}
 

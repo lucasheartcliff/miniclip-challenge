@@ -264,25 +264,33 @@ final class Stack implements AutoCloseable {
 
   private static String run(Path workingDir, Map<String, String> env, List<String> command) {
     try {
-      ProcessBuilder builder = new ProcessBuilder(command).directory(workingDir.toFile());
-      builder.environment().putAll(env);
-      builder.redirectErrorStream(true);
-      Process process = builder.start();
-      String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-      if (!process.waitFor(15, TimeUnit.MINUTES)) {
-        process.destroyForcibly();
-        throw new IllegalStateException("Timed out: " + String.join(" ", command));
+      // The output goes to a file so that waitFor can enforce the timeout: reading the stream
+      // first would block until the process ends, and a hung command would never time out.
+      Path outputFile = Files.createTempFile("e2e-command", ".log");
+      try {
+        ProcessBuilder builder = new ProcessBuilder(command).directory(workingDir.toFile());
+        builder.environment().putAll(env);
+        builder.redirectErrorStream(true);
+        builder.redirectOutput(outputFile.toFile());
+        Process process = builder.start();
+        if (!process.waitFor(15, TimeUnit.MINUTES)) {
+          process.destroyForcibly();
+          throw new IllegalStateException("Timed out: " + String.join(" ", command));
+        }
+        String output = Files.readString(outputFile, StandardCharsets.UTF_8);
+        if (process.exitValue() != 0) {
+          throw new IllegalStateException(
+              "Command failed ("
+                  + process.exitValue()
+                  + "): "
+                  + String.join(" ", command)
+                  + "\n"
+                  + output);
+        }
+        return output;
+      } finally {
+        Files.deleteIfExists(outputFile);
       }
-      if (process.exitValue() != 0) {
-        throw new IllegalStateException(
-            "Command failed ("
-                + process.exitValue()
-                + "): "
-                + String.join(" ", command)
-                + "\n"
-                + output);
-      }
-      return output;
     } catch (IOException e) {
       throw new UncheckedIOException(e);
     } catch (InterruptedException e) {

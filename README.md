@@ -137,12 +137,14 @@ The `batch-aggregator` reads `game-events-clean`, which the `normalizer` produce
 ## Known limitations
 
 - **The dependency vulnerability scan is not in CI.** It runs in `setup.sh` and with `mvn -Psecurity verify`, because the NVD download made pull requests fail for reasons unrelated to the code ([ADR 0015](docs/adr/0015-owasp-dependency-scanning.md)). A vulnerable dependency is caught only when someone runs it.
-- **The E2E suite has not been run yet.** It is written and compiles; the first run may need fixes. The `e2e` CI job runs it on every build, so it will show up there.
+- **The 5000 events/s load test (NF-5) has not been run**, and the `e2e` CI job has never run on GitHub Actions. E2E-1 to E2E-9 passed locally in one complete run (see [`e2e/README.md`](e2e/README.md)).
 - **Docker is needed** for the integration tests (Testcontainers) and the E2E tests.
 - **Spark runs in local mode** inside one container, not on a cluster. The jars bundle Spark and are large (about 270 MB for the batch job).
 - **Kafka is a single node** with replication factor 1: no fault tolerance for the broker. The topics are auto-created with `KAFKA_PARTITIONS` partitions.
 - **The country state uses processing time** for its expiry (24 h after the last `init`, [ADR 0019](docs/adr/0019-country-state-expiry-processing-time-from-last-init.md)): replaying old events gives them a fresh TTL.
 - **Distinct users are exact** (`collect_set`), so memory grows with the users of an open minute ([ADR 0017](docs/adr/0017-exact-distinct-users-with-collect-set.md)).
 - **The by-country watermark only advances with purchases and matches** of users with a known country ([ADR 0018](docs/adr/0018-by-country-watermark-advances-with-purchases-and-matches.md)); on a very quiet stream its minutes close later than the global ones.
+- **Events with a `time` outside 0 to the year 9999 are ignored by the streaming job.** The schema allows any integer from 0, and a huge value overflowed Spark's timestamp conversion and made the job fail again on every restart. They are dropped without a count.
+- **A past day cannot be recomputed after Kafka's retention** (24 h in the Compose broker): the batch job refuses to replace an existing result with incomplete input unless `BATCH_ALLOW_PARTIAL_OVERWRITE=true`.
 - **No dedup by event id** (the schemas have none): duplicates are prevented by exactly-once processing, not removed afterwards ([ADR 0006](docs/adr/0006-exactly-once-no-dedup.md)).
 - **Measured performance is limited**: see [`docs/benchmarks.md`](docs/benchmarks.md) for what was measured, on which machine, and what was not (sustained load, the streaming job).

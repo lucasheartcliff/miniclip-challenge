@@ -109,4 +109,13 @@ class EventJsonTest {
         UncheckedIOException.class,
         () -> EventJson.fromJson("{\"event-type\":\"login\",\"time\":1}"));
   }
+
+  @Test
+  void aTreeKeepsEveryDigitOfADecimalValue() {
+    String json = Samples.PURCHASE.replace("9.99", "12345678901234567.89");
+
+    String written = new String(EventJson.toBytes(Samples.tree(json)), StandardCharsets.UTF_8);
+
+    assertEquals(true, written.contains("\"purchase_value\":12345678901234567.89"), written);
+  }
 }

@@ -96,7 +96,9 @@ class BatchJobIT {
   @Test
   void runningTheSameDayTwiceLeavesTheSameRows() {
     String topic = publish();
-    BatchConfig config = config(topic, DAY1);
+    // Idempotence is what is tested here; the day will be a past day, for which the guard against
+    // partial overwrites would otherwise apply (it has its own tests below).
+    BatchConfig config = withPartialOverwriteAllowed(config(topic, DAY1));
 
     BatchJob.run(SparkTestSession.get(), config);
     Dataset<Row> second = BatchJob.run(SparkTestSession.get(), config);
@@ -150,5 +152,49 @@ class BatchJobIT {
       newest = Math.max(newest, file.lastModified());
     }
     return newest;
+  }
+
+  private static BatchConfig withPartialOverwriteAllowed(BatchConfig c) {
+    return new BatchConfig(c.bootstrapServers(), c.topic(), c.day(), c.outputPath(), true);
+  }
+
+  /** The events are on 2020-01-01 but Kafka stamps them with the publishing time (later). */
+  private static final LocalDate PAST_DAY = LocalDate.parse("2020-01-01");
+
+  private String publishOnThePastDay() {
+    String topic = KafkaTestEnv.uniqueTopic("clean-it");
+    long time = Instant.parse("2020-01-01T10:00:00Z").toEpochMilli();
+    KafkaTestEnv.send(
+        topic,
+        List.of(
+            Map.entry(
+                "k".getBytes(StandardCharsets.UTF_8),
+                init(time, "u1", "BRAZIL", "ANDROID").getBytes(StandardCharsets.UTF_8))));
+    return topic;
+  }
+
+  @Test
+  void refusesToOverwriteAPastDayWhenKafkaNoLongerHoldsItsStart() {
+    String topic = publishOnThePastDay();
+    BatchConfig config = config(topic, PAST_DAY);
+    BatchJob.run(SparkTestSession.get(), config); // first computation: nothing to overwrite
+
+    IllegalStateException error =
+        org.junit.jupiter.api.Assertions.assertThrows(
+            IllegalStateException.class, () -> BatchJob.run(SparkTestSession.get(), config));
+
+    assertTrue(error.getMessage().contains("Refusing to overwrite"), error.getMessage());
+    assertEquals(1, SparkTestSession.get().read().parquet(config.outputPath()).count());
+  }
+
+  @Test
+  void theOverrideLetsARerunReplaceThePastDay() {
+    String topic = publishOnThePastDay();
+    BatchConfig config = config(topic, PAST_DAY);
+    BatchJob.run(SparkTestSession.get(), config);
+
+    Dataset<Row> again = BatchJob.run(SparkTestSession.get(), withPartialOverwriteAllowed(config));
+
+    assertEquals(Set.of("BRAZIL/ANDROID=1"), rows(again));
   }
 }
