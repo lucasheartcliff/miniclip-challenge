@@ -122,19 +122,23 @@ Each one starts the real infrastructure it needs and checks the module's observa
 
 ## 5. System tests (end to end)
 
-Run against the full `docker compose` stack. Events are injected with a deterministic seed or a fixed input file, then results are read from the Parquet volume. Time-dependent checks use event time, so they do not depend on wall-clock waits.
+Run against the full `docker compose` stack by the [`e2e`](../e2e/README.md) module (ADR 0023). Events are published with a fixed input, then results are read from the topics and from the Parquet volume. Time-dependent checks use event time, so they do not depend on wall-clock waits (the few fixed waits are listed in the module README).
 
-| Id | Test | Covers |
-|----|------|--------|
-| E2E-1 | `docker compose up` on a clean checkout starts every service and all of them become healthy | REQ-DEL-1 |
-| E2E-2 | Happy path: generated events flow to `clean`, and both Parquet datasets get rows within a bounded time | REQ-GEN-4 |
-| E2E-3 | Known input -> exact expected output: a fixed set of `init`, `match` and purchase events produces hand-computed daily and per-minute rows | REQ-B-S3, REQ-P-* |
-| E2E-4 | Consistency: for the same input, the sum of per-minute purchases and revenue equals the totals computed independently from `game-events-clean` | REQ-P-1, REQ-P-2 |
-| E2E-5 | Dirty data never reaches reports: injected invalid and unmappable events appear in `game-events-unknown` and in no Parquet output | REQ-GEN-3 |
-| E2E-6 | Ordering: no report counts a purchase or match whose user has no `init` in the country datasets | REQ-EVT-2 |
-| E2E-7 | Resilience: kill and restart the normalizer and the streaming job mid-run; the final output equals a run without restarts | assumptions |
-| E2E-8 | Configurable watermark: with a larger value, a late event that was dropped before is now counted | assumptions |
-| E2E-9 | Full country path: a user with `init` in `BR` produces rows labeled `BRAZIL` in the daily, revenue and match datasets | REQ-SP-3, REQ-P-4, REQ-P-5 |
+**Status: written and compiled, not yet run.** Docker was not available when the suite was written. No E2E result is claimed anywhere in this repository until a run is recorded here.
+
+| Id | Test | Covers | Implemented as | Status |
+|----|------|--------|----------------|--------|
+| E2E-1 | `docker compose up` on a clean checkout starts every service and all of them become healthy | REQ-DEL-1 | `StackSmokeE2E.e2e1_everyServiceIsUpAndStaysUp` (Kafka health check; the other services have none, so "running and not restarting") | not run yet |
+| E2E-2 | Happy path: generated events flow to `clean`, and both Parquet datasets get rows within a bounded time | REQ-GEN-4 | `StackSmokeE2E.e2e2_generatedEventsReachBothParquetDatasetsAndTheBatch` | not run yet |
+| E2E-3 | Known input -> exact expected output: a fixed set of `init`, `match` and purchase events produces hand-computed daily and per-minute rows | REQ-B-S3, REQ-P-* | `KnownInputE2E.e2e3_knownInputGivesTheExpectedRows` | not run yet |
+| E2E-4 | Consistency: for the same input, the sum of per-minute purchases and revenue equals the totals computed independently from `game-events-clean` | REQ-P-1, REQ-P-2 | `KnownInputE2E.e2e4_perMinuteTotalsEqualTheTotalsFromTheCleanTopic` | not run yet |
+| E2E-5 | Dirty data never reaches reports: injected invalid and unmappable events appear in `game-events-unknown` and in no Parquet output | REQ-GEN-3 | `KnownInputE2E.e2e5_dirtyEventsNeverReachTheReports` | not run yet |
+| E2E-6 | Ordering: no report counts a purchase or match whose user has no `init` in the country datasets | REQ-EVT-2 | `KnownInputE2E.e2e6_usersWithoutInitAreNotInTheCountryDatasets` | not run yet |
+| E2E-7 | Resilience: kill and restart the normalizer and the streaming job mid-run; the final output equals a run without restarts | assumptions | `ResilienceE2E.e2e7_killingTheNormalizerAndTheStreamingJobDoesNotChangeTheOutput` (Kafka is not restarted) | not run yet |
+| E2E-8 | Configurable watermark: with a larger value, a late event that was dropped before is now counted | assumptions | `WatermarkE2E.e2e8_aLargerWatermarkCountsTheLateEvent` (two stacks: 10 s and 300 s) | not run yet |
+| E2E-9 | Full country path: a user with `init` in `BR` produces rows labeled `BRAZIL` in the daily, revenue and match datasets | REQ-SP-3, REQ-P-4, REQ-P-5 | `KnownInputE2E.e2e9_countryNameIsUsedInEveryDataset` | not run yet |
+
+Differences from the plan above: E2E-3 to E2E-9 publish fixed events instead of using the generator, so the expected rows can be computed by hand; E2E-6 is checked on the outputs (a user without `init` is in the global figures and in no country row), not by inspecting the input order.
 
 ## 6. Non-functional checks
 
@@ -144,7 +148,7 @@ Run against the full `docker compose` stack. Events are injected with a determin
 | NF-2 | Logs are JSON and contain no sensitive data | Unit test on the log layout; review |
 | NF-3 | Shell scripts are valid POSIX `sh` | `shellcheck` in the lint stage |
 | NF-4 | `setup.sh` is idempotent | Run twice by hand; the second run changes nothing and exits 0 (not run in CI) |
-| NF-5 | Throughput at the default rate (5000 events/s) runs for 10 minutes with no growing consumer lag in the normalizer and both Spark jobs, and the output equals the input count | 60-second version in the E2E job; 10-minute version manual before the final tag |
+| NF-5 | Throughput at the default rate (5000 events/s) runs for 10 minutes with no growing consumer lag in the normalizer and both Spark jobs, and the output equals the input count | 60-second version in the E2E job (`LoadE2E`, not run yet); 10-minute version manual before the final tag (`-De2e.load.seconds=600`). It checks the normalizer only: every raw event is on `clean` or `unknown`. Spark does not commit offsets, so its lag is not read, and Parquet counts differ from the input by design (late events are dropped) |
 
 ## 7. Where each layer runs
 
@@ -152,11 +156,35 @@ Run against the full `docker compose` stack. Events are injected with a determin
 |-------------|------|
 | Lint | formatting, `shellcheck` |
 | Test | `UT`, `CT`, `IT` (Testcontainers needs Docker on the runner) |
-| Build | compile and package; image build |
-| E2E (separate job, after Build) | `E2E`, with the Compose stack |
+| Build | compile and package the jars |
+| E2E (separate job, after Build) | `E2E`, with the Compose stack: `mvn -pl e2e -am verify -Pe2e` |
 
-E2E is a separate job because it is slow. It must pass before a level tag is created.
+The dependency vulnerability scan (NF-1) is not a CI stage: it runs in `setup.sh` and with `mvn -Psecurity verify` (ADR 0015).
+
+E2E is a separate job because it is slow, and its tests are not part of plain `mvn verify` (ADR 0023). It must pass before a level tag is created.
 
 ## 8. Mapping to issues
 
 Each issue lists the `UT`, `IT` and `CT` ids it must deliver in its acceptance criteria. `E2E-*` are delivered by the final integration issue, with `E2E-1` and `E2E-2` available as soon as the first two services run in Compose.
+
+## 9. How to cut the level tags
+
+A level tag marks the first commit where that level works end to end in the Compose stack. The Beginner batch job reads the cleaned topic that the normalizer produces (ADR 0013), so it cannot run on real data before the normalizer exists. The tags therefore follow the delivery order: `level-2-semi-pro` on the normalizer merge (generator and normalizer work), `level-1-beginner` on the batch merge (generator, normalizer and batch work) and `level-3-pro` on the final merge (streaming job and E2E suite). `level-2-semi-pro` is thus an ancestor of `level-1-beginner`: levels describe scope, not chronology.
+
+The tags are created by the owner after the merges, not by this repository's work. Find the merge commit of each component PR and tag it in this order:
+
+```sh
+git checkout main && git pull --ff-only
+git log --first-parent --oneline          # find the merge commit of each component PR
+
+# 1. Semi-Pro: generator and normalizer work end to end
+git tag -a level-2-semi-pro <merge-commit-of-the-normalizer-PR> -m "Level 2: Kafka Streams data quality"
+# 2. Beginner: the daily batch job, which reads the normalizer's output
+git tag -a level-1-beginner <merge-commit-of-the-batch-aggregator-PR> -m "Level 1: generator and daily batch"
+# 3. Pro: the streaming job and the final integration (E2E suite, README, ADRs)
+git tag -a level-3-pro <merge-commit-of-the-final-PR> -m "Level 3: Spark Streaming minute aggregations"
+
+git push origin level-2-semi-pro level-1-beginner level-3-pro
+```
+
+Before tagging, run the checks of that point in the history. The E2E suite is only part of the last one.

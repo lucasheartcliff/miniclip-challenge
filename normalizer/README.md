@@ -24,8 +24,6 @@ docker compose logs -f normalizer     # JSON lines; "progress" has the counters 
 
 Measured in Compose with the generator at 5000 events/s: 347,955 events in, 347,955 on `game-events-clean`, consumer lag 0.
 
-## Rule engine
-
 ## Rules
 
 Rules live in [`quality-rules.json`](src/main/resources/quality-rules.json) and run in file order:

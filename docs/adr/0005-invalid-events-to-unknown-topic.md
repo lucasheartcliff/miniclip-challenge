@@ -1,7 +1,7 @@
 # ADR 0005: Invalid, unmapped and malformed events go to a dead-letter style topic
 
-- Status: accepted
-- Issue: #9
+- Status: accepted (amended: two more reason codes, issue #13)
+- Issue: #9, #13
 
 ## Context
 
@@ -9,7 +9,7 @@ The recruiter left it to the candidate whether invalid events are dropped, logge
 
 ## Decision
 
-An event that cannot be fully cleaned is sent **unchanged** to `game-events-unknown` with a Kafka header `reason`: `schema-invalid`, `unmapped-id` or `malformed` (bytes that are not JSON, handled by a deserialization error handler so the app keeps running). An event goes to exactly one of `clean` or `unknown`. Nothing in `unknown` is part of any report.
+An event that cannot be fully cleaned is sent **unchanged** to `game-events-unknown` with a Kafka header `reason`: `schema-invalid`, `unmapped-id`, `invalid-value`, `processing-error` or `malformed`. `malformed` is a payload that is not JSON: the value is read as raw bytes and parsed by the routing step, so the app keeps running. `invalid-value` is a rule that cannot be applied to the value it found (for example a field that must be text but is not). `processing-error` is an unexpected exception while routing an event: it is caught so that one bad record cannot stop the application (the same record would be read again after every restart), and the event is kept unchanged. An event goes to exactly one of `clean` or `unknown`. Nothing in `unknown` is part of any report.
 
 ## Consequences
 

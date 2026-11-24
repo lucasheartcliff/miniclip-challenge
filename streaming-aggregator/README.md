@@ -15,7 +15,7 @@ A minute with no events has no row. Rows are written once, when the watermark pa
 
 Exact distinct users cannot use `count(distinct)` on a stream, so each open minute keeps the set of users seen (`collect_set`); at 5000 events/s that is bounded by the user pool and fits in memory.
 
-The watermark of the by-country query advances only with purchases and matches (an `init` produces no row there), which only matters on very quiet streams.
+The watermark of the by-country query advances only with purchases and matches of users with a known country (an `init` produces no row there, and rows without a country are filtered out before the watermark; ADR 0018). This only matters on very quiet streams.
 
 ## Run
 

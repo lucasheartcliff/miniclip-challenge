@@ -1,0 +1,93 @@
+package com.miniclip.challenge.e2e;
+
+import java.math.BigDecimal;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.Comparator;
+import java.util.List;
+import org.apache.spark.sql.Row;
+import org.apache.spark.sql.SparkSession;
+
+/** The Parquet datasets of a snapshot copied out of the Docker volume. */
+record Output(List<Global> global, List<Country> byCountry, List<Daily> daily) {
+
+  /** A row of {@code minute_global}. */
+  record Global(Instant minute, long purchases, BigDecimal revenue, long distinctUsers) {}
+
+  /** A row of {@code minute_by_country}. */
+  record Country(Instant minute, String countryName, BigDecimal revenue, long matches) {}
+
+  /** A row of the daily batch dataset. */
+  record Daily(LocalDate day, String countryName, String platform, long distinctUsers) {}
+
+  private static SparkSession spark;
+
+  /**
+   * Reads the three datasets under {@code folder}; a dataset that does not exist yet is empty. A
+   * copy taken while the streaming job writes can be inconsistent (metadata ahead of a file); the
+   * caller retries.
+   */
+  static Output read(Path folder) {
+    return new Output(
+        rows(folder.resolve("minute_global"), Output::global),
+        rows(folder.resolve("minute_by_country"), Output::country),
+        rows(folder.resolve("daily"), Output::daily));
+  }
+
+  private static Global global(Row r) {
+    return new Global(
+        r.getTimestamp(r.fieldIndex("minute")).toInstant(),
+        r.getLong(r.fieldIndex("purchases")),
+        r.getDecimal(r.fieldIndex("revenue")),
+        r.getLong(r.fieldIndex("distinct_users")));
+  }
+
+  private static Country country(Row r) {
+    return new Country(
+        r.getTimestamp(r.fieldIndex("minute")).toInstant(),
+        r.getString(r.fieldIndex("country_name")),
+        r.getDecimal(r.fieldIndex("revenue")),
+        r.getLong(r.fieldIndex("matches")));
+  }
+
+  private static Daily daily(Row r) {
+    return new Daily(
+        r.getDate(r.fieldIndex("day")).toLocalDate(),
+        r.getString(r.fieldIndex("country_name")),
+        r.getString(r.fieldIndex("platform")),
+        r.getLong(r.fieldIndex("distinct_users")));
+  }
+
+  private static <T> List<T> rows(Path dataset, java.util.function.Function<Row, T> mapper) {
+    if (!Files.isDirectory(dataset)) {
+      return List.of();
+    }
+    try {
+      return session().read().parquet(dataset.toString()).collectAsList().stream()
+          .map(mapper)
+          .sorted(Comparator.comparing(Object::toString))
+          .toList();
+    } catch (RuntimeException e) {
+      // The dataset folder exists but holds no Parquet file yet (an empty file sink).
+      if (String.valueOf(e.getMessage()).contains("UNABLE_TO_INFER_SCHEMA")) {
+        return List.of();
+      }
+      throw e;
+    }
+  }
+
+  private static synchronized SparkSession session() {
+    if (spark == null) {
+      spark =
+          SparkSession.builder()
+              .appName("e2e-parquet-reader")
+              .master("local[1]")
+              .config("spark.sql.session.timeZone", "UTC")
+              .config("spark.ui.enabled", "false")
+              .getOrCreate();
+    }
+    return spark;
+  }
+}

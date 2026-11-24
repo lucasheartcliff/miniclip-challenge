@@ -20,3 +20,10 @@ Each file records one decision: context, decision, consequences and alternatives
 | [0014](0014-test-pyramid-and-testcontainers.md) | Test strategy: unit, component integration, contract and end-to-end |
 | [0015](0015-owasp-dependency-scanning.md) | Dependency scanning with OWASP dependency-check on every pipeline run |
 | [0016](0016-ai-tools-usage-disclosure.md) | Disclose the use of AI tools |
+| [0017](0017-exact-distinct-users-with-collect-set.md) | Exact distinct users per minute with `collect_set` |
+| [0018](0018-by-country-watermark-advances-with-purchases-and-matches.md) | The by-country watermark advances only with purchases and matches of known users |
+| [0019](0019-country-state-expiry-processing-time-from-last-init.md) | Country-state expiry uses a processing-time timeout counted from the last `init` |
+| [0020](0020-spark-4-0-1.md) | Spark 4.0.1 for the batch and streaming jobs |
+| [0021](0021-batch-dynamic-partition-overwrite.md) | The batch job overwrites only the computed day (dynamic partition overwrite) |
+| [0022](0022-hand-built-kafka-container-for-tests.md) | A hand-built Kafka container for integration tests |
+| [0023](0023-e2e-suite-compose-maven-profile.md) | End-to-end suite on the real Compose stack, outside the default build |

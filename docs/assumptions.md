@@ -17,7 +17,7 @@ Both Spark jobs read only `game-events-clean`. Nothing downstream reads the raw 
 | Topic | Behavior |
 |-------|----------|
 | Source of the country | Only `init` carries `country`. The streaming job keeps a `user-id -> country` state built from `init` events and uses it for purchases and matches. |
-| State lifetime | The state is checkpointed to disk and expires after a TTL (default 24 h, configurable). A user whose state expired has no country until the next `init`. |
+| State lifetime | The state is checkpointed to disk and expires after a TTL (default 24 h, configurable), counted in processing time from the user's last `init`; purchases and matches do not extend it (ADR 0019). A user whose state expired has no country until the next `init`. |
 | Repeated `init` | The most recent `init` of a user wins in the state. |
 | Match between two countries | The match counts once for each player's country. A match between two players of the same country counts once for that country. The sum over countries can therefore exceed the number of matches. |
 | User with no known country | Purchases and matches still count in the global metrics and are left out of the per-country metrics. No placeholder country (such as `UNKNOWN`) appears in a report. |
@@ -41,7 +41,9 @@ Rules are declarative: a rule names a field, a transformation and an optional ta
 |------|----------|
 | Event that does not validate against the schema | Sent unchanged to `game-events-unknown` with the Kafka header `reason: schema-invalid`. |
 | Id with no mapping (for example an unknown country id) | Sent unchanged to `game-events-unknown` with `reason: unmapped-id`. |
-| Bytes that are not valid JSON | The deserialization error does not stop the Kafka Streams application. The original bytes go to `game-events-unknown` with `reason: malformed`. |
+| A rule meets a value it cannot handle (for example a field that must be text but is a number) | Sent unchanged to `game-events-unknown` with `reason: invalid-value`. |
+| Bytes that are not valid JSON | The value is read as raw bytes, so it does not stop the Kafka Streams application. The original bytes go to `game-events-unknown` with `reason: malformed`. |
+| Unexpected exception while routing an event | Caught so one bad record cannot stop the application; the event goes unchanged to `game-events-unknown` with `reason: processing-error`. |
 
 An event goes either to `game-events-clean` or to `game-events-unknown`, never to both. Events in `game-events-unknown` are never part of any report.
 
@@ -55,7 +57,7 @@ An event goes either to `game-events-clean` or to `game-events-unknown`, never t
 
 | Metric | Who counts |
 |--------|------------|
-| Per minute | Any `user-id` seen in `init` or `in-app-purchase`, plus `user-a` and `user-b` of every `match`. `user-b` counts even when `user-b-postmatch-info` is absent. |
+| Per minute | Exact count (`collect_set`, ADR 0017) of any `user-id` seen in `init` or `in-app-purchase`, plus `user-a` and `user-b` of every `match`. `user-b` counts even when `user-b-postmatch-info` is absent. |
 | Daily batch | Users from `init` events only, because only `init` has country and platform. The platform is `init.platform`, never the one inside the match post-match info. |
 | Several `init` in a day | A user is counted once for each `(day, country_name, platform)` combination they appear in, so rows can overlap and their sum can exceed the number of distinct users in the day. |
 
@@ -64,6 +66,7 @@ An event goes either to `game-events-clean` or to `game-events-unknown`, never t
 | Topic | Behavior |
 |-------|----------|
 | Watermark | Configurable delay for the per-minute job (default 2 minutes). A window closes when the watermark passes it, so a row is final once emitted. A larger value accepts later events but delays the output of each minute by the same amount. |
+| By-country watermark | The by-country query drops events of users with no known country before the watermark, so its watermark advances only with purchases and matches of users with a known country (ADR 0018). |
 | Events beyond the watermark | Dropped from the aggregation and counted in a metric that the job logs. |
 | Duplicates | Prevented by exactly-once processing: idempotent producer, `exactly_once_v2` in Kafka Streams, and a checkpointed file sink in Spark. There is no event id in the schemas, so there is no deduplication in Spark. |
 | Message key | The Kafka key is the `user-id` (`user-a` for a match), so the events of one user stay in one partition and in order. |
@@ -87,7 +90,7 @@ Both jobs write Parquet files to a Docker volume.
 
 | Topic | Behavior |
 |-------|----------|
-| Rerunning the batch | Overwrites the partition of the day it computes, so a rerun never duplicates rows. |
+| Rerunning the batch | Overwrites the partition of the day it computes (dynamic partition overwrite, ADR 0021), so a rerun never duplicates rows. |
 | Minute with no events | No row is written. A missing minute means no activity. |
 | First start of the streaming job | Reads from the earliest offset, which rebuilds the country state from the `init` events still retained in Kafka. Later starts resume from the checkpoint. |
 
