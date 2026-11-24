@@ -29,9 +29,14 @@
 
     <junit.version>5.11.4</junit.version>
     <jackson.version>2.18.2</jackson.version>
+    <kafka.version>3.9.2</kafka.version>
+    <slf4j.version>1.7.36</slf4j.version>
+    <testcontainers.version>1.21.4</testcontainers.version>
 
     <compiler.plugin.version>3.13.0</compiler.plugin.version>
     <surefire.plugin.version>3.5.2</surefire.plugin.version>
+    <shade.plugin.version>3.6.0</shade.plugin.version>
+    <jar.plugin.version>3.4.2</jar.plugin.version>
     <enforcer.plugin.version>3.5.0</enforcer.plugin.version>
     <jacoco.plugin.version>0.8.12</jacoco.plugin.version>
     <spotless.plugin.version>2.43.0</spotless.plugin.version>
@@ -50,6 +55,23 @@
         <version>${jackson.version}</version>
         <type>pom</type>
         <scope>import</scope>
+      </dependency>
+      <dependency>
+        <groupId>org.testcontainers</groupId>
+        <artifactId>testcontainers-bom</artifactId>
+        <version>${testcontainers.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <dependency>
+        <groupId>org.apache.kafka</groupId>
+        <artifactId>kafka-clients</artifactId>
+        <version>${kafka.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.slf4j</groupId>
+        <artifactId>slf4j-simple</artifactId>
+        <version>${slf4j.version}</version>
       </dependency>
       <dependency>
         <groupId>org.junit</groupId>
@@ -82,6 +104,31 @@
           <artifactId>maven-surefire-plugin</artifactId>
           <version>${surefire.plugin.version}</version>
         </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-jar-plugin</artifactId>
+          <version>${jar.plugin.version}</version>
+        </plugin>
+        <!-- Integration tests (*IT) run against real containers in the "verify" phase. -->
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-failsafe-plugin</artifactId>
+          <version>${surefire.plugin.version}</version>
+          <executions>
+            <execution>
+              <goals>
+                <goal>integration-test</goal>
+                <goal>verify</goal>
+              </goals>
+            </execution>
+          </executions>
+        </plugin>
+        <!-- Executable jar for a module: set the main class with -Dshade.main or in the module. -->
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-shade-plugin</artifactId>
+          <version>${shade.plugin.version}</version>
+        </plugin>
       </plugins>
     </pluginManagement>
 
@@ -108,6 +155,11 @@
             </configuration>
           </execution>
         </executions>
+      </plugin>
+
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-failsafe-plugin</artifactId>
       </plugin>
 
       <plugin>
