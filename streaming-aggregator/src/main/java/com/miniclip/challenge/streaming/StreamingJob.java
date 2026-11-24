@@ -27,14 +27,16 @@ public final class StreamingJob {
    * Creates a local Spark session set up for the job.
    *
    * @param master Spark master, for example {@code local[*]}
+   * @param shufflePartitions partitions of every shuffle and state store (fixed by the checkpoint)
    * @return the session
    */
-  public static SparkSession session(String master) {
+  public static SparkSession session(String master, int shufflePartitions) {
     return SparkSession.builder()
         .appName("streaming-aggregator")
         .master(master)
         .config("spark.sql.session.timeZone", "UTC")
         .config("spark.ui.enabled", "false")
+        .config("spark.sql.shuffle.partitions", shufflePartitions)
         .getOrCreate();
   }
 

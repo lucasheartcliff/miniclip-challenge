@@ -111,7 +111,8 @@ class MinuteAggregationsIT {
             Duration.ofHours(24),
             work.resolve("out").toString(),
             work.resolve("checkpoints").toString(),
-            Duration.ofSeconds(1));
+            Duration.ofSeconds(1),
+            8);
     SparkTestSession.get().streams().addListener(droppedCounter);
     queries.addAll(StreamingJob.start(SparkTestSession.get(), config));
   }

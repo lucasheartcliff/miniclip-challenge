@@ -32,6 +32,7 @@ docker compose logs -f streaming-aggregator
 | `STREAMING_STATE_TTL_HOURS` | 24 | Expiry of the country state |
 | `STREAMING_OUTPUT` / `STREAMING_CHECKPOINTS` | `/data/output` / `/data/checkpoints` | Parquet and checkpoint folders (Docker volumes) |
 | `STREAMING_TRIGGER_SECONDS` | 10 | Micro-batch interval |
+| `STREAMING_SHUFFLE_PARTITIONS` | 8 | Partitions of every shuffle and state store. Spark's default of 200 kept two CPUs busy on an idle stream and wrote many tiny files. It cannot change once a checkpoint exists: delete the `spark-checkpoints` volume first |
 | `SPARK_MASTER` | `local[*]` (`local[2]` in Compose) | Spark master |
 
 The Compose services have CPU and memory caps (see `docker-compose.yml`) so the stack fits on a laptop. For a light local run: `KAFKA_PARTITIONS=2 GENERATOR_EVENTS_PER_SECOND=100 docker compose up -d --build kafka generator normalizer streaming-aggregator`.
@@ -55,6 +56,7 @@ A match produces one row per player, all with the same match key, so the aggrega
 - The rules live in `CountryTracker`, which does not use Spark, so they are unit-tested directly. `CountryEnricher` is the thin Spark wrapper.
 - The expiry is a processing-time timeout, set from the stored expiry with `setTimeoutDuration` (a unit test caught that `setTimeoutTimestamp` is only valid for event-time timeouts).
 - With a processing-time timeout Spark always schedules one more micro-batch, so `Trigger.AvailableNow` never finishes; the tests run the query with a periodic trigger and stop it.
+- Events of one user with the same millisecond are handled with the `init` first, so a purchase or match never gets a country that depends on arrival order.
 - A window aggregation can follow this state function in append mode; this was checked with a throwaway prototype before the design was fixed.
 
 ## Tests

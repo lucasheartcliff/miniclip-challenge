@@ -20,6 +20,7 @@ class StreamingConfigTest {
     assertEquals("/data/output", config.outputPath());
     assertEquals("/data/checkpoints", config.checkpointPath());
     assertEquals(Duration.ofSeconds(10), config.triggerInterval());
+    assertEquals(8, config.shufflePartitions());
   }
 
   @Test
@@ -39,7 +40,8 @@ class StreamingConfigTest {
                 "STREAMING_STATE_TTL_HOURS", "1",
                 "STREAMING_OUTPUT", "/o",
                 "STREAMING_CHECKPOINTS", "/c",
-                "STREAMING_TRIGGER_SECONDS", "3"));
+                "STREAMING_TRIGGER_SECONDS", "3",
+                "STREAMING_SHUFFLE_PARTITIONS", "4"));
 
     assertEquals(
         new StreamingConfig(
@@ -49,7 +51,8 @@ class StreamingConfigTest {
             Duration.ofHours(1),
             "/o",
             "/c",
-            Duration.ofSeconds(3)),
+            Duration.ofSeconds(3),
+            4),
         config);
   }
 
