@@ -10,15 +10,15 @@ services:
     image: apache/kafka:3.9.0
     hostname: kafka
     # Caps keep the whole stack small enough for a laptop.
-    cpus: 1.5
-    mem_limit: 1g
+    cpus: ${KAFKA_CPUS:-1.5}
+    mem_limit: ${KAFKA_MEMORY:-1g}
     ports:
       # EXTERNAL listener: for tools and tests that run on the host. Loopback only, because the
       # broker has no authentication (PLAINTEXT) and must not be reachable from the network.
       - "127.0.0.1:${KAFKA_EXTERNAL_PORT:-29092}:29092"
     environment:
       KAFKA_NODE_ID: 1
-      KAFKA_HEAP_OPTS: -Xmx512m -Xms512m
+      KAFKA_HEAP_OPTS: -Xmx${KAFKA_HEAP:-512m} -Xms${KAFKA_HEAP:-512m}
       KAFKA_PROCESS_ROLES: broker,controller
       KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
       KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
@@ -62,9 +62,9 @@ services:
       GENERATOR_SEED: ${GENERATOR_SEED:-42}
       GENERATOR_LATE_SHARE: ${GENERATOR_LATE_SHARE:-0.03}
       GENERATOR_VERY_LATE_SHARE: ${GENERATOR_VERY_LATE_SHARE:-0.005}
-      JAVA_TOOL_OPTIONS: -Xmx256m
-    cpus: 0.5
-    mem_limit: 384m
+      JAVA_TOOL_OPTIONS: -Xmx${GENERATOR_HEAP:-256m}
+    cpus: ${GENERATOR_CPUS:-0.5}
+    mem_limit: ${GENERATOR_MEMORY:-384m}
     restart: unless-stopped
 
   normalizer:
@@ -79,9 +79,9 @@ services:
     environment:
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       NORMALIZER_STREAM_THREADS: ${KAFKA_PARTITIONS:-6}
-      JAVA_TOOL_OPTIONS: -Xmx512m
-    cpus: 1
-    mem_limit: 768m
+      JAVA_TOOL_OPTIONS: -Xmx${NORMALIZER_HEAP:-512m}
+    cpus: ${NORMALIZER_CPUS:-1}
+    mem_limit: ${NORMALIZER_MEMORY:-768m}
     restart: unless-stopped
 
   streaming-aggregator:
@@ -99,10 +99,11 @@ services:
       JAVA_TOOL_OPTIONS: -Xmx${SPARK_HEAP:-768m}
       STREAMING_WATERMARK_SECONDS: ${STREAMING_WATERMARK_SECONDS:-120}
       STREAMING_STATE_TTL_HOURS: ${STREAMING_STATE_TTL_HOURS:-24}
+      STREAMING_SHUFFLE_PARTITIONS: ${STREAMING_SHUFFLE_PARTITIONS:-8}
       STREAMING_TRIGGER_SECONDS: ${STREAMING_TRIGGER_SECONDS:-10}
     # Spark takes every core it can see; cap it so it cannot starve the other services.
-    cpus: 2
-    mem_limit: 1536m
+    cpus: ${STREAMING_CPUS:-2}
+    mem_limit: ${STREAMING_MEMORY:-1536m}
     volumes:
       - parquet-output:/data/output
       - spark-checkpoints:/data/checkpoints
@@ -125,8 +126,8 @@ services:
       BATCH_OUTPUT: /data/output/daily
       SPARK_MASTER: ${SPARK_MASTER:-local[2]}
       JAVA_TOOL_OPTIONS: -Xmx${SPARK_HEAP:-768m}
-    cpus: 2
-    mem_limit: 1536m
+    cpus: ${BATCH_CPUS:-2}
+    mem_limit: ${BATCH_MEMORY:-1536m}
     volumes:
       - parquet-output:/data/output
 

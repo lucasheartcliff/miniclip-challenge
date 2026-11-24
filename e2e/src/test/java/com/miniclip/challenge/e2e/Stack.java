@@ -60,6 +60,24 @@ final class Stack implements AutoCloseable {
     env.put("KAFKA_EXTERNAL_PORT", "29092");
     env.put("GENERATOR_EVENTS_PER_SECOND", "20");
     env.put("STREAMING_TRIGGER_SECONDS", "2");
+    // Light profile: the tests publish a few hundred events, so every service gets a small cap.
+    // The laptop that runs this is easily overloaded; raise these only on a free machine.
+    env.put("KAFKA_CPUS", "1");
+    env.put("KAFKA_MEMORY", "768m");
+    env.put("KAFKA_HEAP", "384m");
+    env.put("GENERATOR_CPUS", "0.25");
+    env.put("GENERATOR_MEMORY", "256m");
+    env.put("GENERATOR_HEAP", "128m");
+    env.put("NORMALIZER_CPUS", "0.5");
+    env.put("NORMALIZER_MEMORY", "512m");
+    env.put("NORMALIZER_HEAP", "320m");
+    env.put("STREAMING_CPUS", "1");
+    env.put("STREAMING_MEMORY", "1280m");
+    env.put("SPARK_MASTER", "local[1]");
+    env.put("SPARK_HEAP", "640m");
+    env.put("STREAMING_SHUFFLE_PARTITIONS", "4");
+    env.put("BATCH_CPUS", "1");
+    env.put("BATCH_MEMORY", "1280m");
     env.putAll(overrides);
     this.compose =
         new ComposeContainer(PROJECT_PREFIX, new File(composeFile.toString()))
