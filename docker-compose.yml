@@ -99,6 +99,7 @@ services:
       JAVA_TOOL_OPTIONS: -Xmx${SPARK_HEAP:-768m}
       STREAMING_WATERMARK_SECONDS: ${STREAMING_WATERMARK_SECONDS:-120}
       STREAMING_STATE_TTL_HOURS: ${STREAMING_STATE_TTL_HOURS:-24}
+      STREAMING_TRIGGER_SECONDS: ${STREAMING_TRIGGER_SECONDS:-10}
     # Spark takes every core it can see; cap it so it cannot starve the other services.
     cpus: 2
     mem_limit: 1536m

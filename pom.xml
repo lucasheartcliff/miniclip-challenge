@@ -18,6 +18,7 @@
     <module>normalizer</module>
     <module>batch-aggregator</module>
     <module>streaming-aggregator</module>
+    <module>e2e</module>
   </modules>
 
   <properties>

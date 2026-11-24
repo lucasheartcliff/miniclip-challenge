@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>com.miniclip.challenge</groupId>
+    <artifactId>miniclip-challenge</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+  </parent>
+
+  <artifactId>e2e</artifactId>
+  <name>e2e</name>
+  <description>End-to-end tests on the real docker-compose stack (run with -Pe2e)</description>
+
+  <!--
+    Test-only module. It does not depend on the other modules: like a user, it only talks to
+    Kafka and reads the Parquet files. The jars of the modules must be built before the tests
+    run, because docker-compose.yml builds the images from them.
+  -->
+  <dependencies>
+    <dependency>
+      <groupId>org.testcontainers</groupId>
+      <artifactId>testcontainers</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.kafka</groupId>
+      <artifactId>kafka-clients</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.fasterxml.jackson.core</groupId>
+      <artifactId>jackson-databind</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <!-- Reads the Parquet files copied out of the Docker volume. -->
+    <dependency>
+      <groupId>org.apache.spark</groupId>
+      <artifactId>spark-sql_${scala.binary.version}</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.slf4j</groupId>
+      <artifactId>slf4j-simple</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <profiles>
+    <!--
+      mvn -pl e2e -am verify -Pe2e
+      The E2E tests are slow and need Docker and built jars, so plain "mvn verify" does not run them
+      (their names end in E2E, which neither Surefire nor Failsafe selects by default).
+    -->
+    <profile>
+      <id>e2e</id>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-failsafe-plugin</artifactId>
+            <configuration>
+              <includes>
+                <include>**/*E2E.java</include>
+              </includes>
+              <argLine>@{argLine} ${spark.jvm.args} -Xmx1g</argLine>
+              <systemPropertyVariables>
+                <e2e.repo.root>${project.basedir}/..</e2e.repo.root>
+                <e2e.logs.dir>${project.build.directory}/e2e-logs</e2e.logs.dir>
+                <e2e.load.seconds>${e2e.load.seconds}</e2e.load.seconds>
+              </systemPropertyVariables>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
+
+  <properties>
+    <!-- Length of the load check (NF-5); the 10-minute version is run by hand before the final tag. -->
+    <e2e.load.seconds>60</e2e.load.seconds>
+  </properties>
+</project>
