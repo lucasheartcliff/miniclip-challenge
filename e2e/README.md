@@ -2,7 +2,7 @@
 
 End-to-end tests of the whole pipeline on the real `docker-compose.yml`.
 
-**Status: written and compiles; no complete run has finished.** Three real runs were started. They found two bugs in this module, both fixed: Testcontainers gives the Compose project a random suffix, and a Parquet folder with no file yet raises a Spark `AnalysisException` that was not caught. The runs were then stopped because they slowed the machine, so **no test here has a result yet**. Nothing in this module or in `docs/test-plan.md` claims a passing E2E run. See [`docs/STATUS.md`](../docs/STATUS.md) for how to resume.
+**Status: E2E-1 to E2E-9 pass; NF-5 (the 5000 events/s load test) has not been run.** The suite ran on 2026-11-24 with a light resource profile (see `docs/benchmarks.md` for the machine): one complete run of the four classes passed 9 of 9 tests in 5 min 58 s. Earlier runs of the same suite had failed, and each failure was a real defect that was fixed (listed below). A recorded demo video of that run was made with the tools in `~/projects/e2e-demo-tools` (outside the repository). See [`docs/STATUS.md`](../docs/STATUS.md).
 
 ## How it works
 
@@ -35,15 +35,15 @@ mvn -B -ntp -pl e2e -am verify -Pe2e     # runs the E2E tests
 
 | Id | Test | Class and method | Status |
 |----|------|------------------|--------|
-| E2E-1 | Every service is running, the broker healthy, no container restarted | `StackSmokeE2E.e2e1_everyServiceIsUpAndStaysUp` | not run yet |
-| E2E-2 | Generated events reach `clean`, both per-minute datasets get rows, the daily batch of today reads them | `StackSmokeE2E.e2e2_generatedEventsReachBothParquetDatasetsAndTheBatch` | not run yet |
-| E2E-3 | Known input gives the hand-computed daily and per-minute rows | `KnownInputE2E.e2e3_knownInputGivesTheExpectedRows` | not run yet |
-| E2E-4 | Per-minute purchases and revenue equal the totals computed from `game-events-clean` | `KnownInputE2E.e2e4_perMinuteTotalsEqualTheTotalsFromTheCleanTopic` | not run yet |
-| E2E-5 | Schema-invalid, unmapped and malformed events are in `game-events-unknown` with their reason and in no report | `KnownInputE2E.e2e5_dirtyEventsNeverReachTheReports` | not run yet |
-| E2E-6 | A user with no `init` counts globally and in no country row | `KnownInputE2E.e2e6_usersWithoutInitAreNotInTheCountryDatasets` | not run yet |
-| E2E-7 | Normalizer and streaming job killed mid-run: output equals the run without restarts, no duplicates on `clean` | `ResilienceE2E.e2e7_killingTheNormalizerAndTheStreamingJobDoesNotChangeTheOutput` | not run yet |
-| E2E-8 | A larger watermark counts a late event that a small one drops (two stacks, 10 s and 300 s) | `WatermarkE2E.e2e8_aLargerWatermarkCountsTheLateEvent` | not run yet |
-| E2E-9 | A user with `init` in `BR` appears as `BRAZIL` in the daily, revenue and match datasets | `KnownInputE2E.e2e9_countryNameIsUsedInEveryDataset` | not run yet |
+| E2E-1 | Every service is running, the broker healthy, no container restarted | `StackSmokeE2E.e2e1_everyServiceIsUpAndStaysUp` | passed (2026-11-24) |
+| E2E-2 | Generated events reach `clean`, both per-minute datasets get rows, the daily batch of today reads them | `StackSmokeE2E.e2e2_generatedEventsReachBothParquetDatasetsAndTheBatch` | passed (2026-11-24) |
+| E2E-3 | Known input gives the hand-computed daily and per-minute rows | `KnownInputE2E.e2e3_knownInputGivesTheExpectedRows` | passed (2026-11-24) |
+| E2E-4 | Per-minute purchases and revenue equal the totals computed from `game-events-clean` | `KnownInputE2E.e2e4_perMinuteTotalsEqualTheTotalsFromTheCleanTopic` | passed (2026-11-24) |
+| E2E-5 | Schema-invalid, unmapped and malformed events are in `game-events-unknown` with their reason and in no report | `KnownInputE2E.e2e5_dirtyEventsNeverReachTheReports` | passed (2026-11-24) |
+| E2E-6 | A user with no `init` counts globally and in no country row | `KnownInputE2E.e2e6_usersWithoutInitAreNotInTheCountryDatasets` | passed (2026-11-24) |
+| E2E-7 | Normalizer and streaming job killed mid-run: output equals the run without restarts, no duplicates on `clean` | `ResilienceE2E.e2e7_killingTheNormalizerAndTheStreamingJobDoesNotChangeTheOutput` | passed (2026-11-24) |
+| E2E-8 | A larger watermark counts a late event that a small one drops (two stacks, 10 s and 300 s) | `WatermarkE2E.e2e8_aLargerWatermarkCountsTheLateEvent` | passed (2026-11-24) |
+| E2E-9 | A user with `init` in `BR` appears as `BRAZIL` in the daily, revenue and match datasets | `KnownInputE2E.e2e9_countryNameIsUsedInEveryDataset` | passed (2026-11-24) |
 | NF-5 | Load at 5000 events/s: the normalizer routes every input event | `LoadE2E.nf5_theNormalizerRoutesEveryEventOfTheLoad` | not run yet |
 
 The hand-computed input and expected rows are documented in the Javadoc of [`KnownScenario`](src/test/java/com/miniclip/challenge/e2e/KnownScenario.java).
@@ -61,8 +61,13 @@ The hand-computed input and expected rows are documented in the Javadoc of [`Kno
 
 Where a signal exists the tests poll with a timeout (`Wait.until`). Fixed waits remain in three places: a 20 s window in E2E-1 so a crash loop can show in the restart count; a 10 s pause in E2E-8 so the late event is read by a later micro-batch than the one that moved the watermark (no signal says a batch finished; the trigger is 2 s); and the load duration in NF-5.
 
-## Known risks to check on the first run
+## What the real runs found
 
-- Testcontainers must use the project name `miniclip-e2e` for the compose commands (the constructor takes it as the identifier); the helper commands use `-p miniclip-e2e`. If the names differ, `docker compose ps` returns nothing and the first wait fails.
-- `docker compose cp` of a directory into a new folder: the code searches for the copied `output` folder, in case the layout differs.
-- Memory: the compose file caps the memory of the services at about 3.7 GB (Kafka 1 GB, normalizer 768 MB, streaming 1.5 GB, generator 384 MB), plus 1.5 GB while the batch job runs; the test JVM adds up to 1 GB for the Parquet reader.
+The first runs of this suite found defects, all fixed. Most were in the suite; three were in the product:
+
+- **Suite:** Testcontainers gives the Compose project a random suffix (the helpers used a fixed name and found nothing); a Parquet folder with no file yet raises a Spark `AnalysisException`, which is not a `RuntimeException` and escaped the retry; and a copied streaming dataset could not be read on the host, because the file sink's `_spark_metadata` log lists the **container's** absolute paths, so Spark found none of the files (the log is now removed from the throwaway copy before reading).
+- **Product, cold start (E2E-1 and E2E-2):** the normalizer started before the generator had created `game-events`, went to `ERROR` (`MissingSourceTopic`) and stayed alive doing nothing, so Docker never restarted it; and the streaming job crashed when `game-events-clean` did not exist yet. Both now wait for their source topic, and the normalizer exits on a fatal error so Docker restarts it.
+
+## Resource use
+
+The suite uses a light profile on purpose (the laptop it was written on is easily overloaded): small CPU and memory caps per service (see `Stack.java`), Spark in `local[1]`, 4 shuffle partitions, and a 512 MB test JVM. Peaks measured during the passing run are in [`docs/benchmarks.md`](../docs/benchmarks.md). Run one class at a time with `-Dit.test=<Class>`; skip `LoadE2E` unless the machine is free.

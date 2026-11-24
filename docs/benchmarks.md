@@ -37,6 +37,27 @@ Caveats: the machine is a laptop-class CPU running everything in one WSL2 VM, an
 - The first correctness run (100 events/s, 39,377 events, 5 closed minutes) showed 2 by-country differences of one match in the first minute: an `init` and a match with the same millisecond. They were fixed by handling the `init` first and the replay above is the re-verification.
 - Memory seen in `docker stats`: streaming-aggregator 0.7 to 1.0 GB, Kafka about 0.55 to 0.7 GB, normalizer about 0.14 GB, generator about 0.1 GB.
 
+## E2E run, light resource profile
+
+One complete run of the four E2E classes on 2026-11-24, on the machine above, with the E2E light profile: Kafka 1 CPU and 768 MB, normalizer 0.5 CPU and 512 MB, streaming job 1 CPU and 1.25 GB with Spark `local[1]` and 4 shuffle partitions, generator 0.25 CPU and 256 MB, batch job 1 CPU and 1.25 GB; 3 partitions, generator at 20 events/s; the test JVM limited to 512 MB. The 5000 events/s load test (NF-5) was not part of it.
+
+| Result | Value |
+|--------|-------|
+| Tests | 9 of 9 passed (E2E-1 to E2E-9) |
+| Wall time of the run | 5 min 58 s: `KnownInputE2E` 64 s, `StackSmokeE2E` 89 s, `WatermarkE2E` 90 s, `ResilienceE2E` 110 s |
+
+Peaks sampled with `docker stats` every 10 s (69 samples; a shorter peak can be missed). CPU is a percentage of one core, so 104 % is about one core:
+
+| Service | Peak CPU | Peak memory |
+|---------|----------|-------------|
+| kafka | 104 % | 450 MiB |
+| streaming-aggregator | 104 % | 557 MiB |
+| batch-aggregator (run on demand) | 99 % | 376 MiB |
+| normalizer | 50 % | 123 MiB |
+| generator | 24 % | 72 MiB |
+
+Single run on a shared laptop. The same suite on the default (heavier) caps was not measured, because it made the machine too slow to use.
+
 ## Not measured yet
 
 - Sustained load for 10 minutes (NF-5 in the [test plan](test-plan.md)).

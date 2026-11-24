@@ -102,7 +102,7 @@ Services reach Kafka at `kafka:9092`; tools on the host use `localhost:29092` (l
 | End to end | `mvn -B package -DskipTests && mvn -B -pl e2e -am verify -Pe2e` | Docker with `docker compose` |
 | Dependency scan | `mvn -Psecurity verify -DskipTests` | network (NVD) |
 
-Plain `mvn verify` does not run the E2E tests (slow, need Docker and built jars). The E2E suite is **written and compiled but not yet run**: see [`e2e/README.md`](e2e/README.md) and [`docs/test-plan.md`](docs/test-plan.md) for what each test covers and what is missing.
+Plain `mvn verify` does not run the E2E tests (slow, need Docker and built jars). E2E-1 to E2E-9 **passed** on 2026-11-24 (one complete run, light resource profile); the 5000 events/s load test (NF-5) has not been run. See [`e2e/README.md`](e2e/README.md) and [`docs/test-plan.md`](docs/test-plan.md) for what each test covers and what is missing.
 
 ## Repository layout
 

@@ -124,19 +124,19 @@ Each one starts the real infrastructure it needs and checks the module's observa
 
 Run against the full `docker compose` stack by the [`e2e`](../e2e/README.md) module (ADR 0023). Events are published with a fixed input, then results are read from the topics and from the Parquet volume. Time-dependent checks use event time, so they do not depend on wall-clock waits (the few fixed waits are listed in the module README).
 
-**Status: written and compiled, not yet run.** Docker was not available when the suite was written. No E2E result is claimed anywhere in this repository until a run is recorded here.
+**Status: E2E-1 to E2E-9 pass; NF-5 (load at 5000 events/s) has not been run.** The suite ran on 2026-11-24 with a light resource profile (see `docs/benchmarks.md` for the machine): one complete run of the four classes passed 9 of 9 tests in 5 min 58 s. Earlier runs of the same suite had failed, and each failure was a real defect that was fixed (listed below). Details in `e2e/README.md`.
 
 | Id | Test | Covers | Implemented as | Status |
 |----|------|--------|----------------|--------|
-| E2E-1 | `docker compose up` on a clean checkout starts every service and all of them become healthy | REQ-DEL-1 | `StackSmokeE2E.e2e1_everyServiceIsUpAndStaysUp` (Kafka health check; the other services have none, so "running and not restarting") | not run yet |
-| E2E-2 | Happy path: generated events flow to `clean`, and both Parquet datasets get rows within a bounded time | REQ-GEN-4 | `StackSmokeE2E.e2e2_generatedEventsReachBothParquetDatasetsAndTheBatch` | not run yet |
-| E2E-3 | Known input -> exact expected output: a fixed set of `init`, `match` and purchase events produces hand-computed daily and per-minute rows | REQ-B-S3, REQ-P-* | `KnownInputE2E.e2e3_knownInputGivesTheExpectedRows` | not run yet |
-| E2E-4 | Consistency: for the same input, the sum of per-minute purchases and revenue equals the totals computed independently from `game-events-clean` | REQ-P-1, REQ-P-2 | `KnownInputE2E.e2e4_perMinuteTotalsEqualTheTotalsFromTheCleanTopic` | not run yet |
-| E2E-5 | Dirty data never reaches reports: injected invalid and unmappable events appear in `game-events-unknown` and in no Parquet output | REQ-GEN-3 | `KnownInputE2E.e2e5_dirtyEventsNeverReachTheReports` | not run yet |
-| E2E-6 | Ordering: no report counts a purchase or match whose user has no `init` in the country datasets | REQ-EVT-2 | `KnownInputE2E.e2e6_usersWithoutInitAreNotInTheCountryDatasets` | not run yet |
-| E2E-7 | Resilience: kill and restart the normalizer and the streaming job mid-run; the final output equals a run without restarts | assumptions | `ResilienceE2E.e2e7_killingTheNormalizerAndTheStreamingJobDoesNotChangeTheOutput` (Kafka is not restarted) | not run yet |
-| E2E-8 | Configurable watermark: with a larger value, a late event that was dropped before is now counted | assumptions | `WatermarkE2E.e2e8_aLargerWatermarkCountsTheLateEvent` (two stacks: 10 s and 300 s) | not run yet |
-| E2E-9 | Full country path: a user with `init` in `BR` produces rows labeled `BRAZIL` in the daily, revenue and match datasets | REQ-SP-3, REQ-P-4, REQ-P-5 | `KnownInputE2E.e2e9_countryNameIsUsedInEveryDataset` | not run yet |
+| E2E-1 | `docker compose up` on a clean checkout starts every service and all of them become healthy | REQ-DEL-1 | `StackSmokeE2E.e2e1_everyServiceIsUpAndStaysUp` (Kafka health check; the other services have none, so "running and not restarting") | passed (2026-11-24) |
+| E2E-2 | Happy path: generated events flow to `clean`, and both Parquet datasets get rows within a bounded time | REQ-GEN-4 | `StackSmokeE2E.e2e2_generatedEventsReachBothParquetDatasetsAndTheBatch` | passed (2026-11-24) |
+| E2E-3 | Known input -> exact expected output: a fixed set of `init`, `match` and purchase events produces hand-computed daily and per-minute rows | REQ-B-S3, REQ-P-* | `KnownInputE2E.e2e3_knownInputGivesTheExpectedRows` | passed (2026-11-24) |
+| E2E-4 | Consistency: for the same input, the sum of per-minute purchases and revenue equals the totals computed independently from `game-events-clean` | REQ-P-1, REQ-P-2 | `KnownInputE2E.e2e4_perMinuteTotalsEqualTheTotalsFromTheCleanTopic` | passed (2026-11-24) |
+| E2E-5 | Dirty data never reaches reports: injected invalid and unmappable events appear in `game-events-unknown` and in no Parquet output | REQ-GEN-3 | `KnownInputE2E.e2e5_dirtyEventsNeverReachTheReports` | passed (2026-11-24) |
+| E2E-6 | Ordering: no report counts a purchase or match whose user has no `init` in the country datasets | REQ-EVT-2 | `KnownInputE2E.e2e6_usersWithoutInitAreNotInTheCountryDatasets` | passed (2026-11-24) |
+| E2E-7 | Resilience: kill and restart the normalizer and the streaming job mid-run; the final output equals a run without restarts | assumptions | `ResilienceE2E.e2e7_killingTheNormalizerAndTheStreamingJobDoesNotChangeTheOutput` (Kafka is not restarted) | passed (2026-11-24) |
+| E2E-8 | Configurable watermark: with a larger value, a late event that was dropped before is now counted | assumptions | `WatermarkE2E.e2e8_aLargerWatermarkCountsTheLateEvent` (two stacks: 10 s and 300 s) | passed (2026-11-24) |
+| E2E-9 | Full country path: a user with `init` in `BR` produces rows labeled `BRAZIL` in the daily, revenue and match datasets | REQ-SP-3, REQ-P-4, REQ-P-5 | `KnownInputE2E.e2e9_countryNameIsUsedInEveryDataset` | passed (2026-11-24) |
 
 Differences from the plan above: E2E-3 to E2E-9 publish fixed events instead of using the generator, so the expected rows can be computed by hand; E2E-6 is checked on the outputs (a user without `init` is in the global figures and in no country row), not by inspecting the input order.
 
