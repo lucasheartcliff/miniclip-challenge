@@ -59,6 +59,19 @@ class CountryTrackerTest {
     assertEquals(new BigDecimal("9.99"), result.output().get(0).getAmount());
   }
 
+  @Test
+  void anInitAtTheSameMillisecondIsAppliedBeforeOtherEvents() {
+    // The batch lists the purchase first; with equal times the init must still come first, or the
+    // country would depend on the order the events reached the batch.
+    CountryTracker.Result result =
+        CountryTracker.process(
+            null, List.of(purchase(5, "1.00"), matchPlayer(5, "k"), init(5, "BRAZIL")), NOW, TTL);
+
+    assertEquals(2, result.output().size());
+    assertEquals("BRAZIL", result.output().get(0).getCountryName());
+    assertEquals("BRAZIL", result.output().get(1).getCountryName());
+  }
+
   // UT-S-7
   @Test
   void theMostRecentInitWins() {

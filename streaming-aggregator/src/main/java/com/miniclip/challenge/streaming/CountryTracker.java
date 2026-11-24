@@ -32,7 +32,10 @@ final class CountryTracker {
       CountryState state, List<UserEvent> events, long nowMillis, long ttlMillis) {
     CountryState current = state != null && state.getExpiresAtMillis() > nowMillis ? state : null;
     List<UserEvent> ordered = new ArrayList<>(events);
-    ordered.sort(Comparator.comparingLong(UserEvent::getTime));
+    // At the same millisecond an init goes first, so the country does not depend on arrival order.
+    ordered.sort(
+        Comparator.comparingLong(UserEvent::getTime)
+            .thenComparing(event -> !"init".equals(event.getEventType())));
     List<EnrichedEvent> output = new ArrayList<>();
     for (UserEvent event : ordered) {
       switch (event.getEventType()) {
