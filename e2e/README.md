@@ -2,7 +2,7 @@
 
 End-to-end tests of the whole pipeline on the real `docker-compose.yml`.
 
-**Status: written and compiled, not yet run.** Docker was not available while this module was written, so no test here has been executed. Treat the first run as the first real check; expect to fix timing, `docker compose` and Parquet-copy details. Nothing in this module or in `docs/test-plan.md` claims a passing E2E run.
+**Status: written and compiles; no complete run has finished.** Three real runs were started. They found two bugs in this module, both fixed: Testcontainers gives the Compose project a random suffix, and a Parquet folder with no file yet raises a Spark `AnalysisException` that was not caught. The runs were then stopped because they slowed the machine, so **no test here has a result yet**. Nothing in this module or in `docs/test-plan.md` claims a passing E2E run. See [`docs/STATUS.md`](../docs/STATUS.md) for how to resume.
 
 ## How it works
 
