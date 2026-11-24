@@ -33,6 +33,14 @@ if [ ! -f .env ]; then
   warn ".env created from .env.example — review it before continuing."
 fi
 
+# Docker builds take the Java version from .tool-versions (never hardcoded in the Dockerfile).
+java_version=$(scripts/java-version.sh)
+if grep -q '^JAVA_VERSION=' .env; then
+  sed "s/^JAVA_VERSION=.*/JAVA_VERSION=$java_version/" .env > .env.tmp && mv .env.tmp .env
+else
+  printf 'JAVA_VERSION=%s\n' "$java_version" >> .env
+fi
+
 # The NVD key (if any) is read from .env so the scan below can use it.
 if [ -z "${NVD_API_KEY:-}" ] && [ -f .env ]; then
   NVD_API_KEY=$(sed -n 's/^NVD_API_KEY=//p' .env | head -n 1)

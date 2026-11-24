@@ -28,7 +28,7 @@ jobs:
           key: m2-${{ hashFiles('**/pom.xml') }}
           restore-keys: m2-
       - name: Shellcheck
-        run: shellcheck setup.sh
+        run: shellcheck setup.sh scripts/*.sh
       - name: Check formatting
         run: mvn -B -ntp spotless:check
 
@@ -45,6 +45,8 @@ jobs:
           path: ~/.m2/repository
           key: m2-${{ hashFiles('**/pom.xml') }}
           restore-keys: m2-
+      - name: Shell script tests
+        run: scripts/test-java-version.sh
       - name: Run tests
         run: mvn -B -ntp verify
       - name: Upload coverage reports
