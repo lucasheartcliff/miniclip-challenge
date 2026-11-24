@@ -9,12 +9,16 @@ services:
   kafka:
     image: apache/kafka:3.9.0
     hostname: kafka
+    # Caps keep the whole stack small enough for a laptop.
+    cpus: 1.5
+    mem_limit: 1g
     ports:
       # EXTERNAL listener: for tools and tests that run on the host. Loopback only, because the
       # broker has no authentication (PLAINTEXT) and must not be reachable from the network.
       - "127.0.0.1:${KAFKA_EXTERNAL_PORT:-29092}:29092"
     environment:
       KAFKA_NODE_ID: 1
+      KAFKA_HEAP_OPTS: -Xmx512m -Xms512m
       KAFKA_PROCESS_ROLES: broker,controller
       KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
       KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
@@ -58,6 +62,9 @@ services:
       GENERATOR_SEED: ${GENERATOR_SEED:-42}
       GENERATOR_LATE_SHARE: ${GENERATOR_LATE_SHARE:-0.03}
       GENERATOR_VERY_LATE_SHARE: ${GENERATOR_VERY_LATE_SHARE:-0.005}
+      JAVA_TOOL_OPTIONS: -Xmx256m
+    cpus: 0.5
+    mem_limit: 384m
     restart: unless-stopped
 
   normalizer:
@@ -72,6 +79,32 @@ services:
     environment:
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       NORMALIZER_STREAM_THREADS: ${KAFKA_PARTITIONS:-6}
+      JAVA_TOOL_OPTIONS: -Xmx512m
+    cpus: 1
+    mem_limit: 768m
+    restart: unless-stopped
+
+  streaming-aggregator:
+    build:
+      context: .
+      args:
+        JAVA_VERSION: ${JAVA_VERSION:?run ./setup.sh first (it sets JAVA_VERSION from .tool-versions)}
+        MODULE: streaming-aggregator
+    depends_on:
+      kafka:
+        condition: service_healthy
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      SPARK_MASTER: ${SPARK_MASTER:-local[2]}
+      JAVA_TOOL_OPTIONS: -Xmx${SPARK_HEAP:-768m}
+      STREAMING_WATERMARK_SECONDS: ${STREAMING_WATERMARK_SECONDS:-120}
+      STREAMING_STATE_TTL_HOURS: ${STREAMING_STATE_TTL_HOURS:-24}
+    # Spark takes every core it can see; cap it so it cannot starve the other services.
+    cpus: 2
+    mem_limit: 1536m
+    volumes:
+      - parquet-output:/data/output
+      - spark-checkpoints:/data/checkpoints
     restart: unless-stopped
 
   # Run on demand: docker compose run --rm batch-aggregator   (BATCH_DAY=yyyy-MM-dd for another day)
@@ -89,6 +122,10 @@ services:
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       BATCH_DAY: ${BATCH_DAY:-}
       BATCH_OUTPUT: /data/output/daily
+      SPARK_MASTER: ${SPARK_MASTER:-local[2]}
+      JAVA_TOOL_OPTIONS: -Xmx${SPARK_HEAP:-768m}
+    cpus: 2
+    mem_limit: 1536m
     volumes:
       - parquet-output:/data/output
 

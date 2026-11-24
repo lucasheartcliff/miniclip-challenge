@@ -12,7 +12,7 @@ WORKDIR /app
 # Run as a non-root user.
 RUN useradd --system --no-create-home app \
     # A new named volume copies the owner of this directory, so the app can write Parquet to it.
-    && mkdir -p /data/output && chown app /data/output
+    && mkdir -p /data/output /data/checkpoints && chown app /data/output /data/checkpoints
 COPY ${MODULE}/target/${MODULE}-*.jar /app/app.jar
 USER app
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]

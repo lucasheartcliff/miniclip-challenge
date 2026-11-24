@@ -1,6 +1,40 @@
 # streaming-aggregator
 
-Spark Structured Streaming job on `game-events-clean`. This part is the **user-to-country state**; the per-minute aggregations built on it are issue #12.
+Spark Structured Streaming job on `game-events-clean`. It writes two append-only Parquet datasets with the per-minute aggregations, and uses the user-to-country state described below.
+
+## Per-minute datasets
+
+A minute is a UTC minute of the **event time**. Two queries read the topic and each writes to its own folder under `STREAMING_OUTPUT`, with its own checkpoint under `STREAMING_CHECKPOINTS`.
+
+| Dataset | Columns | Meaning |
+|---------|---------|---------|
+| `minute_global` | `minute` (timestamp), `purchases` (long), `revenue` (decimal 18,2), `distinct_users` (long) | All countries. Distinct users are the users of `init` and purchases, and both players of every match (ADR 0011) |
+| `minute_by_country` | `minute`, `country_name`, `revenue` (decimal 18,2), `matches` (long) | A match counts once for each player's country, and once when both share a country. Users with no known country are left out; no placeholder country appears |
+
+A minute with no events has no row. Rows are written once, when the watermark passes the end of the minute, so a row is final. Events later than the watermark are dropped and counted: the `droppedAsLate` field of the `progress` log line.
+
+Exact distinct users cannot use `count(distinct)` on a stream, so each open minute keeps the set of users seen (`collect_set`); at 5000 events/s that is bounded by the user pool and fits in memory.
+
+The watermark of the by-country query advances only with purchases and matches (an `init` produces no row there), which only matters on very quiet streams.
+
+## Run
+
+```sh
+docker compose up -d --build kafka generator normalizer streaming-aggregator
+docker compose logs -f streaming-aggregator
+```
+
+| Environment variable | Default | Meaning |
+|----------------------|---------|---------|
+| `KAFKA_BOOTSTRAP_SERVERS` | `localhost:29092` (`kafka:9092` in Compose) | Kafka address |
+| `STREAMING_TOPIC` | `game-events-clean` | Source topic |
+| `STREAMING_WATERMARK_SECONDS` | 120 | How late an event may be and still be counted (configurable, ADR 0010) |
+| `STREAMING_STATE_TTL_HOURS` | 24 | Expiry of the country state |
+| `STREAMING_OUTPUT` / `STREAMING_CHECKPOINTS` | `/data/output` / `/data/checkpoints` | Parquet and checkpoint folders (Docker volumes) |
+| `STREAMING_TRIGGER_SECONDS` | 10 | Micro-batch interval |
+| `SPARK_MASTER` | `local[*]` (`local[2]` in Compose) | Spark master |
+
+The Compose services have CPU and memory caps (see `docker-compose.yml`) so the stack fits on a laptop. For a light local run: `KAFKA_PARTITIONS=2 GENERATOR_EVENTS_PER_SECOND=100 docker compose up -d --build kafka generator normalizer streaming-aggregator`.
 
 ## User-to-country state (ADR 0008)
 
