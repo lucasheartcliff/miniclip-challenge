@@ -18,6 +18,22 @@ mvn verify   # build and test all modules
 
 Set `NVD_API_KEY` in `.env` (optional) to make the first vulnerability scan much faster.
 
+## Local runtime
+
+```sh
+docker compose up -d kafka     # single-node Kafka (KRaft); topics are created on first use
+scripts/smoke-kafka.sh         # broker healthy, topic auto-created, message round trip
+docker compose down            # keeps the data volumes; add -v to delete them
+```
+
+| Setting (`.env`) | Default | Purpose |
+|------------------|---------|---------|
+| `KAFKA_PARTITIONS` | 6 | Partitions of auto-created topics (several are needed for 5000+ events/s) |
+| `KAFKA_EXTERNAL_PORT` | 29092 | Broker port for tools and tests running on the host (`localhost:29092`) |
+| `JAVA_VERSION` | from `.tool-versions` | Set by `setup.sh`; Docker builds use it, so the Dockerfile has no Java version |
+
+Services reach Kafka at `kafka:9092`. The volumes `kafka-data`, `parquet-output` and `spark-checkpoints` are declared in `docker-compose.yml`; Docker creates the last two when the first Spark service mounts them.
+
 ## Scope
 
 | Level | Component |
