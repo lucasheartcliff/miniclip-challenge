@@ -28,6 +28,7 @@ final class RoutingProcessor implements Processor<byte[], byte[], byte[], byte[]
 
   static final String MALFORMED = "malformed";
   static final String SCHEMA_INVALID = "schema-invalid";
+  static final String PROCESSING_ERROR = "processing-error";
 
   private final EventSchemaValidator validator;
   private final Normalizer normalizer;
@@ -47,6 +48,16 @@ final class RoutingProcessor implements Processor<byte[], byte[], byte[], byte[]
 
   @Override
   public void process(Record<byte[], byte[]> record) {
+    try {
+      route(record);
+    } catch (RuntimeException e) {
+      // A bug or an input nobody foresaw must not stop the application: the same record would be
+      // read again after every restart. The event is kept, unchanged, for inspection.
+      unknown(record, PROCESSING_ERROR);
+    }
+  }
+
+  private void route(Record<byte[], byte[]> record) {
     JsonNode event = parse(record.value());
     if (event == null) {
       unknown(record, MALFORMED);

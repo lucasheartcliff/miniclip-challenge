@@ -77,6 +77,15 @@ class EventSchemaValidatorTest {
   }
 
   @Test
+  void rejectsNumbersThatAreNotFinite() {
+    // Jackson reads 1e999 as a double Infinity; asking for its decimal value would throw.
+    assertViolation(
+        Samples.PURCHASE.replace("9.99", "1e999"), "$.purchase_value: must be a finite number");
+    assertViolation(
+        Samples.PURCHASE.replace("9.99", "-1e999"), "$.purchase_value: must be a finite number");
+  }
+
+  @Test
   void validatesNestedPostMatchInfo() {
     assertViolation(
         Samples.MATCH.replace("\"level-after-match\":2", "\"level-after-match\":-2"),

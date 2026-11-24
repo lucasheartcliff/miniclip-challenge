@@ -146,6 +146,11 @@ public final class EventSchemaValidator {
     if (!value.isNumber()) {
       return;
     }
+    // A literal such as 1e999 is read as a double Infinity and has no decimal value.
+    if (value.isFloatingPointNumber() && !Double.isFinite(value.doubleValue())) {
+      violations.add(path + ": must be a finite number");
+      return;
+    }
     BigDecimal number = value.decimalValue();
     if (schema.has("minimum") && number.compareTo(schema.get("minimum").decimalValue()) < 0) {
       violations.add(path + ": must be >= " + schema.get("minimum"));

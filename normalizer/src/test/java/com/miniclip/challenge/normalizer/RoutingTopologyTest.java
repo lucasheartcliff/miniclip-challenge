@@ -9,6 +9,7 @@ import com.miniclip.challenge.common.Samples;
 import com.miniclip.challenge.common.json.EventJson;
 import com.miniclip.challenge.common.schema.EventSchemaValidator;
 import com.miniclip.challenge.normalizer.rules.Normalizer;
+import com.miniclip.challenge.normalizer.rules.TransformationRegistry;
 import java.nio.charset.StandardCharsets;
 import java.util.Properties;
 import org.apache.kafka.common.serialization.ByteArrayDeserializer;
@@ -129,6 +130,56 @@ class RoutingTopologyTest {
     raw.pipeInput(bytes("a"), bytes("[1,2]"));
 
     assertEquals("schema-invalid", reason(unknown.readRecord()));
+  }
+
+  /** A number too large for a double is read as Infinity; it must not break the application. */
+  @Test
+  void aNonFiniteNumberIsSchemaInvalidNotAnException() {
+    String payload = Samples.PURCHASE.replace("9.99", "1e999");
+
+    raw.pipeInput(bytes("u1"), bytes(payload));
+
+    TestRecord<byte[], byte[]> out = unknown.readRecord();
+    assertArrayEquals(bytes(payload), out.value());
+    assertEquals("schema-invalid", reason(out));
+  }
+
+  @Test
+  void anUnexpectedErrorInARuleSendsTheEventToUnknownInsteadOfStoppingTheApplication() {
+    TransformationRegistry registry =
+        TransformationRegistry.standard(java.util.Map.of())
+            .register(
+                "boom",
+                spec ->
+                    value -> {
+                      throw new IllegalStateException("bug in a transformation");
+                    });
+    Normalizer exploding =
+        Normalizer.fromJson(
+            new java.io.ByteArrayInputStream(
+                "{\"rules\":[{\"field\":\"platform\",\"transformation\":\"boom\"}]}"
+                    .getBytes(StandardCharsets.UTF_8)),
+            registry);
+    Properties props = new Properties();
+    props.put(StreamsConfig.APPLICATION_ID_CONFIG, "boom");
+    props.put(StreamsConfig.BOOTSTRAP_SERVERS_CONFIG, "dummy:1");
+    try (TopologyTestDriver boomDriver =
+        new TopologyTestDriver(
+            NormalizerTopology.build(
+                "raw", "clean", "unknown", EventSchemaValidator.fromClasspath(), exploding, stats),
+            props)) {
+      boomDriver
+          .createInputTopic("raw", new ByteArraySerializer(), new ByteArraySerializer())
+          .pipeInput(bytes("k"), bytes(Samples.INIT));
+
+      TestRecord<byte[], byte[]> out =
+          boomDriver
+              .createOutputTopic(
+                  "unknown", new ByteArrayDeserializer(), new ByteArrayDeserializer())
+              .readRecord();
+      assertArrayEquals(bytes(Samples.INIT), out.value());
+      assertEquals("processing-error", reason(out));
+    }
   }
 
   @Test

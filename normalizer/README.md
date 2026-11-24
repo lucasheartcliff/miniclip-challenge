@@ -5,7 +5,7 @@ Data-quality component, a Kafka Streams application. It reads `game-events`, app
 | Topic | Content |
 |-------|---------|
 | `game-events-clean` | The event after every rule was applied |
-| `game-events-unknown` | The event **unchanged**, with a `reason` header: `schema-invalid`, `unmapped-id`, `invalid-value` or `malformed` (bytes that are not JSON) |
+| `game-events-unknown` | The event **unchanged**, with a `reason` header: `schema-invalid`, `unmapped-id`, `invalid-value`, `malformed` (bytes that are not JSON) or `processing-error` (an unexpected error while processing; the event is kept so one bad record cannot stop the application) |
 
 Values are read as raw bytes, so a payload that is not JSON is routed as `malformed` and never stops the application. Processing is exactly-once (`exactly_once_v2`), so a restart does not duplicate events. The Kafka key is kept.
 
