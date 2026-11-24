@@ -74,6 +74,24 @@ services:
       NORMALIZER_STREAM_THREADS: ${KAFKA_PARTITIONS:-6}
     restart: unless-stopped
 
+  # Run on demand: docker compose run --rm batch-aggregator   (BATCH_DAY=yyyy-MM-dd for another day)
+  batch-aggregator:
+    profiles: ["batch"]
+    build:
+      context: .
+      args:
+        JAVA_VERSION: ${JAVA_VERSION:?run ./setup.sh first (it sets JAVA_VERSION from .tool-versions)}
+        MODULE: batch-aggregator
+    depends_on:
+      kafka:
+        condition: service_healthy
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      BATCH_DAY: ${BATCH_DAY:-}
+      BATCH_OUTPUT: /data/output/daily
+    volumes:
+      - parquet-output:/data/output
+
 volumes:
   # Broker data survives "docker compose down" (not "down -v").
   kafka-data:
