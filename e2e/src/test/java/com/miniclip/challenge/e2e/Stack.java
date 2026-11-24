@@ -28,8 +28,11 @@ import org.testcontainers.containers.ComposeContainer;
  */
 final class Stack implements AutoCloseable {
 
-  /** Compose project name; Testcontainers and the helper commands must agree on it. */
-  private static final String PROJECT = "miniclip-e2e";
+  /**
+   * Prefix of the compose project name. Testcontainers appends a random suffix to the identifier it
+   * is given, so the real name is only known after the stack is up; see {@link #project()}.
+   */
+  private static final String PROJECT_PREFIX = "miniclip-e2e";
 
   private static final ObjectMapper JSON = new ObjectMapper();
 
@@ -38,6 +41,7 @@ final class Stack implements AutoCloseable {
   private final Path composeFile;
   private final Map<String, String> env = new HashMap<>();
   private final ComposeContainer compose;
+  private String project;
 
   /**
    * Prepares a stack; nothing runs until {@link #start()}.
@@ -58,7 +62,7 @@ final class Stack implements AutoCloseable {
     env.put("STREAMING_TRIGGER_SECONDS", "2");
     env.putAll(overrides);
     this.compose =
-        new ComposeContainer(PROJECT, new File(composeFile.toString()))
+        new ComposeContainer(PROJECT_PREFIX, new File(composeFile.toString()))
             .withLocalCompose(true)
             .withBuild(true)
             .withEnv(env)
@@ -79,6 +83,7 @@ final class Stack implements AutoCloseable {
   /** Starts the services and waits until the broker reports healthy. */
   void start() {
     compose.start();
+    project = null;
     Wait.until("kafka to be healthy", Duration.ofMinutes(3), () -> health("kafka"));
   }
 
@@ -87,9 +92,41 @@ final class Stack implements AutoCloseable {
     return "localhost:" + env.get("KAFKA_EXTERNAL_PORT");
   }
 
+  /**
+   * The compose project name Testcontainers chose: the prefix plus a random suffix. It is read from
+   * the label that Compose puts on every container, because a wrong name makes every {@code docker
+   * compose ps} come back empty.
+   */
+  private String project() {
+    if (project == null) {
+      String labels =
+          run(
+              root,
+              Map.of(),
+              List.of(
+                  "docker",
+                  "ps",
+                  "--filter",
+                  "label=com.docker.compose.project",
+                  "--format",
+                  "{{.Label \"com.docker.compose.project\"}}"));
+      project =
+          labels
+              .lines()
+              .map(String::trim)
+              .filter(name -> name.startsWith(PROJECT_PREFIX))
+              .findFirst()
+              .orElseThrow(
+                  () ->
+                      new IllegalStateException(
+                          "no running compose project starts with " + PROJECT_PREFIX));
+    }
+    return project;
+  }
+
   /** Runs {@code docker compose <args>} for this project and returns its output. */
   String compose(String... args) {
-    List<String> command = new ArrayList<>(List.of("docker", "compose", "-p", PROJECT));
+    List<String> command = new ArrayList<>(List.of("docker", "compose", "-p", project()));
     command.add("-f");
     command.add(composeFile.toString());
     command.addAll(List.of(args));
