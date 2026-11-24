@@ -13,4 +13,12 @@
   <artifactId>generator</artifactId>
   <name>generator</name>
   <description>Simulates the game server and publishes events to Kafka</description>
+
+  <dependencies>
+    <dependency>
+      <groupId>com.miniclip.challenge</groupId>
+      <artifactId>common</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+  </dependencies>
 </project>
