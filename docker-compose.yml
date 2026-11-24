@@ -60,6 +60,20 @@ services:
       GENERATOR_VERY_LATE_SHARE: ${GENERATOR_VERY_LATE_SHARE:-0.005}
     restart: unless-stopped
 
+  normalizer:
+    build:
+      context: .
+      args:
+        JAVA_VERSION: ${JAVA_VERSION:?run ./setup.sh first (it sets JAVA_VERSION from .tool-versions)}
+        MODULE: normalizer
+    depends_on:
+      kafka:
+        condition: service_healthy
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      NORMALIZER_STREAM_THREADS: ${KAFKA_PARTITIONS:-6}
+    restart: unless-stopped
+
 volumes:
   # Broker data survives "docker compose down" (not "down -v").
   kafka-data:

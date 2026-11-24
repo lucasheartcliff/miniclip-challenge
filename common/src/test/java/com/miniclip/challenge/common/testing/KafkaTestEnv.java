@@ -10,12 +10,17 @@ import java.util.Map;
 import java.util.Properties;
 import java.util.stream.Collectors;
 import org.apache.kafka.clients.admin.AdminClient;
+import org.apache.kafka.clients.admin.NewTopic;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.clients.consumer.KafkaConsumer;
+import org.apache.kafka.clients.producer.KafkaProducer;
+import org.apache.kafka.clients.producer.ProducerConfig;
+import org.apache.kafka.clients.producer.ProducerRecord;
 import org.apache.kafka.common.PartitionInfo;
 import org.apache.kafka.common.TopicPartition;
 import org.apache.kafka.common.serialization.ByteArrayDeserializer;
+import org.apache.kafka.common.serialization.ByteArraySerializer;
 import org.testcontainers.containers.FixedHostPortGenericContainer;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.wait.strategy.Wait;
@@ -83,6 +88,33 @@ public final class KafkaTestEnv {
   /** A topic name that no other test uses. */
   public static String uniqueTopic(String prefix) {
     return prefix + "-" + System.nanoTime();
+  }
+
+  /** Creates a topic with the given number of partitions and waits until it exists. */
+  public static void createTopic(String topic, int partitions) throws Exception {
+    try (AdminClient admin = AdminClient.create(Map.of("bootstrap.servers", bootstrapServers()))) {
+      admin.createTopics(List.of(new NewTopic(topic, partitions, (short) 1))).all().get();
+    }
+  }
+
+  /**
+   * Sends records and waits until the broker has them.
+   *
+   * @param topic destination topic
+   * @param records pairs of key and value
+   */
+  public static void send(String topic, List<Map.Entry<byte[], byte[]>> records) {
+    Properties props = new Properties();
+    props.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers());
+    props.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, ByteArraySerializer.class.getName());
+    props.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, ByteArraySerializer.class.getName());
+    props.put(ProducerConfig.ENABLE_IDEMPOTENCE_CONFIG, true);
+    try (KafkaProducer<byte[], byte[]> producer = new KafkaProducer<>(props)) {
+      for (Map.Entry<byte[], byte[]> record : records) {
+        producer.send(new ProducerRecord<>(topic, record.getKey(), record.getValue()));
+      }
+      producer.flush();
+    }
   }
 
   /** True when the topic exists on the broker. */
@@ -156,6 +188,8 @@ public final class KafkaTestEnv {
   private static KafkaConsumer<byte[], byte[]> consumer() {
     Properties props = new Properties();
     props.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers());
+    // Exactly-once producers write in transactions; a reader must only see committed records.
+    props.put(ConsumerConfig.ISOLATION_LEVEL_CONFIG, "read_committed");
     props.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, ByteArrayDeserializer.class.getName());
     props.put(
         ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, ByteArrayDeserializer.class.getName());

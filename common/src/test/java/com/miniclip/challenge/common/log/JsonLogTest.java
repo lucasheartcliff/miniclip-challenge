@@ -1,4 +1,4 @@
-package com.miniclip.challenge.generator;
+package com.miniclip.challenge.common.log;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 

@@ -32,6 +32,20 @@ public final class EventJson {
   }
 
   /**
+   * Serializes a JSON tree, for payloads handled as trees (for example cleaned events).
+   *
+   * @param tree the tree to serialize
+   * @return UTF-8 JSON
+   */
+  public static byte[] toBytes(JsonNode tree) {
+    try {
+      return MAPPER.writeValueAsBytes(tree);
+    } catch (JsonProcessingException e) {
+      throw new UncheckedIOException("Cannot serialize JSON tree", e);
+    }
+  }
+
+  /**
    * Serializes an event to a JSON string.
    *
    * @param event the event to serialize

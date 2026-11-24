@@ -89,6 +89,13 @@ class EventJsonTest {
   }
 
   @Test
+  void aTreeSerializesToTheSameJson() {
+    JsonNode tree = Samples.tree(Samples.INIT);
+
+    assertEquals(tree, EventJson.readTree(EventJson.toBytes(tree)));
+  }
+
+  @Test
   void malformedJsonIsRejected() {
     assertThrows(UncheckedIOException.class, () -> EventJson.fromJson("not json"));
     assertThrows(

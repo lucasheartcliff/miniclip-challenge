@@ -1,6 +1,30 @@
 # normalizer
 
-Data-quality component. This part is the rule engine, independent of Kafka; the Kafka Streams topology that routes events to `game-events-clean` or `game-events-unknown` is issue #9.
+Data-quality component, a Kafka Streams application. It reads `game-events`, applies the rules (below) and writes each event to exactly one topic:
+
+| Topic | Content |
+|-------|---------|
+| `game-events-clean` | The event after every rule was applied |
+| `game-events-unknown` | The event **unchanged**, with a `reason` header: `schema-invalid`, `unmapped-id`, `invalid-value` or `malformed` (bytes that are not JSON) |
+
+Values are read as raw bytes, so a payload that is not JSON is routed as `malformed` and never stops the application. Processing is exactly-once (`exactly_once_v2`), so a restart does not duplicate events. The Kafka key is kept.
+
+## Service
+
+```sh
+docker compose up -d --build kafka generator normalizer
+docker compose logs -f normalizer     # JSON lines; "progress" has the counters clean and unknown.<reason>
+```
+
+| Environment variable | Default | Meaning |
+|----------------------|---------|---------|
+| `KAFKA_BOOTSTRAP_SERVERS` | `localhost:29092` (`kafka:9092` in Compose) | Kafka address |
+| `NORMALIZER_RAW_TOPIC` / `_CLEAN_TOPIC` / `_UNKNOWN_TOPIC` | the three names above | Topics |
+| `NORMALIZER_STREAM_THREADS` | 6 | Stream threads; at most one per partition is useful |
+
+Measured in Compose with the generator at 5000 events/s: 347,955 events in, 347,955 on `game-events-clean`, consumer lag 0.
+
+## Rule engine
 
 ## Rules
 

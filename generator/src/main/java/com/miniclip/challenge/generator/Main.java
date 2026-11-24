@@ -1,5 +1,6 @@
 package com.miniclip.challenge.generator;
 
+import com.miniclip.challenge.common.log.JsonLog;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.Map;

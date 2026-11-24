@@ -1,4 +1,4 @@
-package com.miniclip.challenge.generator;
+package com.miniclip.challenge.common.log;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
