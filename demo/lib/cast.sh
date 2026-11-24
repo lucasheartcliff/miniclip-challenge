@@ -130,10 +130,11 @@ wait_rows() {
 # Always remove what the scenario started, even when it fails halfway.
 trap_cleanup() { trap 'stack_down; cast end done' EXIT; }
 
-# topic_count_read <topic>: number of messages a consumer reads. Use it for the topics the normalizer
+# topic_count_read <topic>: number of messages a consumer reads. Only call it while nothing is writing
+# to the topic: the consumer stops after 6 s without messages, so on a live topic it never stops. Use it for the topics the normalizer
 # writes: it uses exactly-once transactions, whose commit markers take offsets, so end offsets over-count.
 topic_count_read() {
-  dc exec -T kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic "$1" \
+  timeout 120 docker compose -p "$PROJECT" -f "$REPO_DIR/docker-compose.yml" exec -T kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic "$1" \
     --from-beginning --timeout-ms 6000 --property print.offset=true --property print.value=false 2>/dev/null | grep -c . || true
 }
 
@@ -144,4 +145,18 @@ count_of() { case "$1" in game-events) topic_count "$1" ;; *) topic_count_read "
 # (Spark's own log is hundreds of lines).
 batch_run() {
   dc --profile batch run --rm -e "BATCH_DAY=$1" batch-aggregator 2>&1 | grep '^{'
+}
+
+# ensure_kafka: stops the scenario instead of recording garbage when the broker is gone (it has no
+# restart policy, and on an overloaded machine it can die or stall).
+ensure_kafka() {
+  dc exec -T kafka /opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1 \
+    || { { dc ps -a; dc logs --tail 40 kafka; } >> "$OUT_DIR/quiet.log" 2>&1; echo "kafka is not responding: the machine is overloaded or Kafka died; stop other containers and run again" >&2; exit 1; }
+}
+
+# project_stats: docker stats of this demo's containers only.
+project_stats() {
+  # shellcheck disable=SC2046
+  docker stats --no-stream --format 'table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}' \
+    $(docker ps -q --filter "label=com.docker.compose.project=$PROJECT")
 }
