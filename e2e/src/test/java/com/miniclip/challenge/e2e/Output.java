@@ -69,12 +69,15 @@ record Output(List<Global> global, List<Country> byCountry, List<Daily> daily) {
           .map(mapper)
           .sorted(Comparator.comparing(Object::toString))
           .toList();
-    } catch (RuntimeException e) {
-      // The dataset folder exists but holds no Parquet file yet (an empty file sink).
-      if (String.valueOf(e.getMessage()).contains("UNABLE_TO_INFER_SCHEMA")) {
+    } catch (Exception e) {
+      // The dataset folder exists but holds no Parquet file yet (an empty file sink). Spark's
+      // AnalysisException is not a RuntimeException, so it has to be caught as an Exception.
+      String message = String.valueOf(e.getMessage());
+      if (message.contains("UNABLE_TO_INFER_SCHEMA")
+          || message.contains("Unable to infer schema")) {
         return List.of();
       }
-      throw e;
+      throw new IllegalStateException("Cannot read the Parquet dataset " + dataset, e);
     }
   }
 
