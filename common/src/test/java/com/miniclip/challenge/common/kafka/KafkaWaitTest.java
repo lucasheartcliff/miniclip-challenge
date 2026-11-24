@@ -1,4 +1,4 @@
-package com.miniclip.challenge.generator;
+package com.miniclip.challenge.common.kafka;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -11,13 +11,13 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 
 /** IT-G-4 (logic): the generator waits for Kafka with exponential backoff and recovers. */
-class AwaitKafkaTest {
+class KafkaWaitTest {
 
   @Test
   void returnsAtOnceWhenKafkaIsUp() {
     List<Duration> sleeps = new ArrayList<>();
 
-    AwaitKafka.await(
+    KafkaWait.await(
         () -> true, Duration.ofMillis(100), Duration.ofSeconds(1), 5, sleeps::add, a -> {});
 
     assertEquals(List.of(), sleeps);
@@ -29,7 +29,7 @@ class AwaitKafkaTest {
     List<Duration> sleeps = new ArrayList<>();
     List<Integer> retries = new ArrayList<>();
 
-    AwaitKafka.await(
+    KafkaWait.await(
         () -> probes.incrementAndGet() > 5,
         Duration.ofMillis(100),
         Duration.ofMillis(500),
@@ -56,7 +56,7 @@ class AwaitKafkaTest {
         assertThrows(
             IllegalStateException.class,
             () ->
-                AwaitKafka.await(
+                KafkaWait.await(
                     () -> {
                       probes.incrementAndGet();
                       return false;
@@ -73,6 +73,28 @@ class AwaitKafkaTest {
 
   @Test
   void brokerProbeIsFalseWhenNothingListens() {
-    assertFalse(AwaitKafka.brokerProbe("localhost:1").getAsBoolean());
+    assertFalse(KafkaWait.brokerProbe("localhost:1").getAsBoolean());
+  }
+
+  @Test
+  void topicProbeIsFalseWhenNothingListens() {
+    assertFalse(KafkaWait.topicProbe("localhost:1", "any").getAsBoolean());
+  }
+
+  @Test
+  void waitingForATopicThatNeverAppearsGivesUp() {
+    IllegalStateException error =
+        assertThrows(
+            IllegalStateException.class,
+            () ->
+                KafkaWait.await(
+                    KafkaWait.topicProbe("localhost:1", "any"),
+                    Duration.ofMillis(1),
+                    Duration.ofMillis(2),
+                    2,
+                    d -> {},
+                    a -> {}));
+
+    assertEquals("Kafka not reachable after 2 attempts", error.getMessage());
   }
 }

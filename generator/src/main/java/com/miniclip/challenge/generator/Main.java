@@ -1,5 +1,6 @@
 package com.miniclip.challenge.generator;
 
+import com.miniclip.challenge.common.kafka.KafkaWait;
 import com.miniclip.challenge.common.log.JsonLog;
 import java.time.Clock;
 import java.time.Duration;
@@ -28,8 +29,8 @@ public final class Main {
             "eventsPerSecond", config.eventsPerSecond(),
             "seed", config.simulation().seed()));
 
-    AwaitKafka.await(
-        AwaitKafka.brokerProbe(config.bootstrapServers()),
+    KafkaWait.await(
+        KafkaWait.brokerProbe(config.bootstrapServers()),
         Duration.ofMillis(500),
         Duration.ofSeconds(10),
         60,

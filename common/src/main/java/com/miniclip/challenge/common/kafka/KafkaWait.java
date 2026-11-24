@@ -1,4 +1,4 @@
-package com.miniclip.challenge.generator;
+package com.miniclip.challenge.common.kafka;
 
 import java.time.Duration;
 import java.util.Map;
@@ -8,12 +8,14 @@ import java.util.function.Consumer;
 import org.apache.kafka.clients.admin.AdminClient;
 
 /**
- * Waits for Kafka to accept connections, retrying with exponential backoff. Lets the generator
- * start before the broker and recover when it comes up.
+ * Waits for Kafka, or for a topic, retrying with exponential backoff. Services start in any order
+ * in Docker Compose, so a service that needs the broker or a topic must wait for it instead of
+ * failing: a Kafka Streams application started before its source topic exists goes to ERROR and
+ * stays dead, and a Spark job that subscribes to a missing topic crashes.
  */
-public final class AwaitKafka {
+public final class KafkaWait {
 
-  private AwaitKafka() {}
+  private KafkaWait() {}
 
   /**
    * Retries a probe until it succeeds or the deadline passes.
@@ -47,6 +49,28 @@ public final class AwaitKafka {
           backoff.multipliedBy(2).compareTo(maxBackoff) > 0 ? maxBackoff : backoff.multipliedBy(2);
     }
     throw new IllegalStateException("Kafka not reachable after " + attempts + " attempts");
+  }
+
+  /**
+   * A probe that is true when the topic exists on the broker.
+   *
+   * @param bootstrapServers Kafka bootstrap servers
+   * @param topic the topic to look for
+   * @return the probe; false while the broker is unreachable or the topic is missing
+   */
+  public static BooleanSupplier topicProbe(String bootstrapServers, String topic) {
+    return () -> {
+      try (AdminClient admin =
+          AdminClient.create(
+              Map.of(
+                  "bootstrap.servers", bootstrapServers,
+                  "request.timeout.ms", "3000",
+                  "default.api.timeout.ms", "3000"))) {
+        return admin.listTopics().names().get(3, TimeUnit.SECONDS).contains(topic);
+      } catch (Exception e) {
+        return false;
+      }
+    };
   }
 
   /** A probe that asks the broker for cluster metadata. */

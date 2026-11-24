@@ -1,7 +1,9 @@
 package com.miniclip.challenge.streaming;
 
+import com.miniclip.challenge.common.kafka.KafkaWait;
 import com.miniclip.challenge.common.log.JsonLog;
 import java.time.Clock;
+import java.time.Duration;
 import java.util.Map;
 import org.apache.spark.sql.SparkSession;
 import org.apache.spark.sql.streaming.StreamingQueryException;
@@ -26,6 +28,18 @@ public final class StreamingApp {
             "topic", config.topic(),
             "watermarkSeconds", config.watermark().toSeconds(),
             "stateTtlHours", config.stateTtl().toHours()));
+    // A Spark Kafka source that subscribes to a topic that does not exist yet fails and the job
+    // exits; the normalizer creates the clean topic on its first write, so wait for it.
+    KafkaWait.await(
+        KafkaWait.topicProbe(config.bootstrapServers(), config.topic()),
+        Duration.ofSeconds(1),
+        Duration.ofSeconds(10),
+        120,
+        d -> pause(d),
+        attempt ->
+            log.warn(
+                "source topic not found, retrying",
+                Map.of("topic", config.topic(), "attempt", attempt)));
     SparkSession spark =
         StreamingJob.session(
             System.getenv().getOrDefault("SPARK_MASTER", "local[*]"), config.shufflePartitions());
@@ -38,6 +52,14 @@ public final class StreamingApp {
       throw e;
     } finally {
       spark.stop();
+    }
+  }
+
+  private static void pause(Duration duration) {
+    try {
+      Thread.sleep(duration.toMillis());
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
     }
   }
 }
