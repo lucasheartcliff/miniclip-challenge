@@ -91,9 +91,11 @@ Delivery order: `common` -> `generator` -> `normalizer` -> `batch-aggregator` ->
 
 | Tag | Delivered when |
 |-----|----------------|
-| `level-1-beginner` | `common`, `generator`, `normalizer` and `batch-aggregator` merged |
-| `level-2-semi-pro` | `normalizer` merged |
-| `level-3-pro` | `streaming-aggregator` merged |
+| `level-2-semi-pro` | `common`, `generator` and `normalizer` merged: Semi-Pro works end to end |
+| `level-1-beginner` | `batch-aggregator` merged: it needs the output of the normalizer to run on real data |
+| `level-3-pro` | `streaming-aggregator` merged, with the E2E suite |
+
+The tags follow the delivery order, so `level-2-semi-pro` is an ancestor of `level-1-beginner`: levels describe scope, not chronology (ADR 0001).
 
 ## 11. Open questions
 

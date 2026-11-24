@@ -13,7 +13,7 @@ Deliver all three levels in one repository, organized by component rather than b
 
 ## Consequences
 
-More scope to review and test. Smaller, one-component PRs keep each review small. `level-1-beginner` is tagged only after the normalizer merges, because the batch job reads the cleaned topic.
+More scope to review and test. Smaller, one-component PRs keep each review small. A level tag marks the first commit where that level works end to end in the Compose stack. The Beginner batch job reads the cleaned topic that the normalizer produces (ADR 0013), so it cannot run on real data before the normalizer exists. The tags therefore follow the delivery order: `level-2-semi-pro` on the normalizer merge (generator and normalizer work), `level-1-beginner` on the batch merge (generator, normalizer and batch work) and `level-3-pro` on the final merge (streaming job and E2E suite). `level-2-semi-pro` is thus an ancestor of `level-1-beginner`: levels describe scope, not chronology.
 
 ## Alternatives considered
 

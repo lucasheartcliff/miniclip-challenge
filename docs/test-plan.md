@@ -169,20 +169,22 @@ Each issue lists the `UT`, `IT` and `CT` ids it must deliver in its acceptance c
 
 ## 9. How to cut the level tags
 
-The tags are not created by this repository's work; the owner creates them after the last merge, in this order (the code is organized by component, so each level is a point in the merge history, see the README). First check the final state of `main`: CI green including the E2E job, and the 10-minute NF-5 run.
+A level tag marks the first commit where that level works end to end in the Compose stack. The Beginner batch job reads the cleaned topic that the normalizer produces (ADR 0013), so it cannot run on real data before the normalizer exists. The tags therefore follow the delivery order: `level-2-semi-pro` on the normalizer merge (generator and normalizer work), `level-1-beginner` on the batch merge (generator, normalizer and batch work) and `level-3-pro` on the final merge (streaming job and E2E suite). `level-2-semi-pro` is thus an ancestor of `level-1-beginner`: levels describe scope, not chronology.
+
+The tags are created by the owner after the merges, not by this repository's work. Find the merge commit of each component PR and tag it in this order:
 
 ```sh
 git checkout main && git pull --ff-only
 git log --first-parent --oneline          # find the merge commit of each component PR
 
-# 1. Beginner: generator and batch job, which also needs the normalizer to be merged
-git tag -a level-1-beginner <merge-commit-of-the-batch-aggregator-PR> -m "Level 1: generator and daily batch"
-# 2. Semi-Pro: the normalizer
+# 1. Semi-Pro: generator and normalizer work end to end
 git tag -a level-2-semi-pro <merge-commit-of-the-normalizer-PR> -m "Level 2: Kafka Streams data quality"
+# 2. Beginner: the daily batch job, which reads the normalizer's output
+git tag -a level-1-beginner <merge-commit-of-the-batch-aggregator-PR> -m "Level 1: generator and daily batch"
 # 3. Pro: the streaming job and the final integration (E2E suite, README, ADRs)
-git tag -a level-3-pro <merge-commit-of-this-final-PR> -m "Level 3: Spark Streaming minute aggregations"
+git tag -a level-3-pro <merge-commit-of-the-final-PR> -m "Level 3: Spark Streaming minute aggregations"
 
-git push origin level-1-beginner level-2-semi-pro level-3-pro
+git push origin level-2-semi-pro level-1-beginner level-3-pro
 ```
 
-The README says `level-1-beginner` is tagged once the normalizer is merged, because the batch job reads the topic the normalizer produces. Because the normalizer is merged before the batch job, the `level-2-semi-pro` commit is older than the `level-1-beginner` commit; both are valid points in the history. If the owner prefers monotonic tags, tag `level-1-beginner` and `level-2-semi-pro` on the same batch-aggregator merge commit.
+Before tagging, run the checks of that point in the history. The E2E suite is only part of the last one.
