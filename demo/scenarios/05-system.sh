@@ -21,8 +21,6 @@ for i in 1 2; do
   cast cmd "kafka-get-offsets --topic game-events"; cast out "game-events: $(topic_count game-events)"
   [ "$i" = 1 ] && sleep 10
 done
-  [ "$i" = 1 ] && sleep 10
-done
 caption "A cleaned event, as the Spark jobs read it."
 consume game-events-clean 3
 caption "Resource use of the containers right now."
