@@ -31,7 +31,7 @@ final class Wait {
           return value.get();
         }
         lastError = null;
-      } catch (RuntimeException e) {
+      } catch (Exception e) {
         lastError = e;
       }
       if (System.nanoTime() > deadline) {
