@@ -76,6 +76,8 @@ Both Spark jobs read only from `game-events-clean`, so batch and streaming numbe
 - [`Requirements.md`](Requirements.md): every requirement of the challenge statement, with ids (`REQ-*`).
 - [`docs/PRD.md`](docs/PRD.md): goals, non-goals, modules, functional and non-functional requirements, risks.
 - [`docs/test-plan.md`](docs/test-plan.md): unit, integration, contract and end-to-end tests per component.
+- [`docs/adr/`](docs/adr/README.md): architecture decision records, one per decision and per recruiter answer.
+- [`docs/ai-usage.md`](docs/ai-usage.md): how AI tools were used in this project.
 - [`docs/assumptions.md`](docs/assumptions.md): how the pipeline behaves wherever the challenge statement is open (country attribution, late and duplicate events, outputs, time handling).
 
 ## Status

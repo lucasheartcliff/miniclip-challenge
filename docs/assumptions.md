@@ -93,4 +93,4 @@ Both jobs write Parquet files to a Docker volume.
 
 ## Scope and demo volume (Q12)
 
-All three levels are delivered in Java 21 and start with a single `docker compose up`. The generator produces about 50 events per second.
+All three levels are delivered in Java 21 and start with a single `docker compose up`. The recruiter confirmed a target volume of 5000+ events per second, so the generator defaults to 5000 events per second (configurable) and every component is sized for it (see [ADR 0007](adr/0007-target-volume-5000-events-per-second.md)).

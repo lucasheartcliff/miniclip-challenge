@@ -50,7 +50,7 @@ Delivery order: `common` -> `generator` -> `normalizer` -> `batch-aggregator` ->
 
 | Id | Requirement | Covers |
 |----|-------------|--------|
-| FR-1 | The generator emits schema-valid events continuously (about 50 events/s by default), with an `init` always before any other event of the same user, and `match` only between users that already sent `init`. | REQ-EVT-*, REQ-B-K* |
+| FR-1 | The generator emits schema-valid events continuously (5000 events/s by default, configurable), with an `init` always before any other event of the same user, and `match` only between users that already sent `init`. | REQ-EVT-*, REQ-B-K* |
 | FR-2 | The generator uses ISO 3166-1 alpha-2 country codes and simulates late events at configurable rates. | assumptions |
 | FR-3 | The normalizer applies declarative rules (upper-case, id -> name mapping) and is extended by adding a class plus a registry entry, or configuration only for a new field. | REQ-SP-* |
 | FR-4 | An event goes to `game-events-clean` or `game-events-unknown`, never both. Unknown events keep the original payload and a `reason` header. | REQ-SP-6 |
@@ -63,6 +63,7 @@ Delivery order: `common` -> `generator` -> `normalizer` -> `batch-aggregator` ->
 | Area | Requirement |
 |------|-------------|
 | Delivery | Java 21, Maven multi-module, Docker Compose, `setup.sh`, versions pinned in `.tool-versions` |
+| Throughput | Sustain 5000+ events/s end to end with no growing consumer lag (recruiter answer, ADR 0007) |
 | Correctness | Exactly-once processing (idempotent producer, `exactly_once_v2`, checkpointed Spark sink); revenue as `DECIMAL(18,2)` |
 | Quality | 100 % coverage target for new code; integration tests against containerized Kafka and Spark |
 | Security | No secrets in the repository; dependency scanner in CI (OWASP dependency-check) failing on CVSS >= 7; no sensitive data in logs |
@@ -83,7 +84,7 @@ Delivery order: `common` -> `generator` -> `normalizer` -> `batch-aggregator` ->
 |------|------------|
 | Country is only in `init`, so purchases and matches lack it | Checkpointed `user-id -> country` state with TTL; documented behavior when it is missing |
 | Late events skew minute aggregates | Configurable watermark; late events dropped and counted |
-| Heavy local stack (Kafka + Spark) on small machines | Spark local mode, single-broker KRaft Kafka, modest default rate |
+| 5000+ events/s on a single machine (Kafka + Spark in Docker) | Several partitions per topic, batched and compressed producer, Spark local mode sized to the host, load check in the test plan (NF-5) |
 | Scope larger than a challenge | One small PR per component; each level tagged |
 
 ## 10. Milestones
@@ -96,4 +97,6 @@ Delivery order: `common` -> `generator` -> `normalizer` -> `batch-aggregator` ->
 
 ## 11. Open questions
 
-- Whether any of the recruiter questions (`Q1`-`Q15`) have been answered and change an assumption.
+- Recruiter answers received so far: all three levels depend on the candidate's comfort; handling of invalid and duplicated events is the candidate's decision; volume is 5000+ events/s; AI tools are allowed if their use is described ([`ai-usage.md`](ai-usage.md)). Answers to the other questions (`Q1`-`Q15`) are still pending; if one changes an assumption, update `assumptions.md` and the ADR.
+
+Decisions are recorded in [`adr/`](adr/README.md).

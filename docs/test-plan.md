@@ -144,7 +144,7 @@ Run against the full `docker compose` stack. Events are injected with a determin
 | NF-2 | Logs are JSON and contain no sensitive data | Unit test on the log layout; review |
 | NF-3 | Shell scripts are valid POSIX `sh` | `shellcheck` in the lint stage |
 | NF-4 | `setup.sh` is idempotent | Run twice in CI; second run changes nothing and exits 0 |
-| NF-5 | Throughput at the default rate (about 50 events/s) runs for 10 minutes with no growing lag | Manual before the final tag; not in CI |
+| NF-5 | Throughput at the default rate (5000 events/s) runs for 10 minutes with no growing consumer lag in the normalizer and both Spark jobs, and the output equals the input count | 60-second version in the E2E job; 10-minute version manual before the final tag |
 
 ## 7. Where each layer runs
 
