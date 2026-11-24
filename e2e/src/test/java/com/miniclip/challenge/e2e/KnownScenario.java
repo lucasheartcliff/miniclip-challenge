@@ -94,18 +94,34 @@ final class KnownScenario {
 
   /** Polls until the stack's Parquet output holds the expected number of rows, then returns it. */
   static Output awaitOutput(Stack stack, int global, int byCountry, int daily) {
-    return Wait.until(
-        "Parquet output with %d global, %d country and %d daily rows"
-            .formatted(global, byCountry, daily),
-        Duration.ofMinutes(4),
-        () -> {
-          Output output = Output.read(stack.copyOutput());
-          boolean ready =
-              output.global().size() == global
-                  && output.byCountry().size() == byCountry
-                  && output.daily().size() == daily;
-          return ready ? Optional.of(output) : Optional.empty();
-        });
+    java.util.concurrent.atomic.AtomicReference<String> lastSeen =
+        new java.util.concurrent.atomic.AtomicReference<>("nothing was read");
+    try {
+      return Wait.until(
+          "Parquet output with %d global, %d country and %d daily rows"
+              .formatted(global, byCountry, daily),
+          Duration.ofMinutes(4),
+          () -> {
+            Output output = Output.read(stack.copyOutput());
+            lastSeen.set(
+                "%d global, %d country, %d daily rows%nglobal=%s%ncountry=%s%ndaily=%s"
+                    .formatted(
+                        output.global().size(),
+                        output.byCountry().size(),
+                        output.daily().size(),
+                        output.global(),
+                        output.byCountry(),
+                        output.daily()));
+            boolean ready =
+                output.global().size() == global
+                    && output.byCountry().size() == byCountry
+                    && output.daily().size() == daily;
+            return ready ? Optional.of(output) : Optional.empty();
+          });
+    } catch (AssertionError e) {
+      // Without this the failure only says "timed out", which does not tell which dataset is off.
+      throw new AssertionError(e.getMessage() + "\nLast snapshot seen: " + lastSeen.get(), e);
+    }
   }
 
   /** The hand-computed output, compared with what the stack wrote (E2E-3). */
