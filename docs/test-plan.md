@@ -140,10 +140,10 @@ Run against the full `docker compose` stack. Events are injected with a determin
 
 | Id | Check | How |
 |----|-------|-----|
-| NF-1 | Dependencies have no high or critical vulnerabilities | OWASP dependency-check in CI, fails at CVSS >= 7 |
+| NF-1 | Dependencies have no high or critical vulnerabilities | OWASP dependency-check, run by `setup.sh` and `mvn -Psecurity verify`; fails at CVSS >= 7; not part of CI (ADR 0015) |
 | NF-2 | Logs are JSON and contain no sensitive data | Unit test on the log layout; review |
 | NF-3 | Shell scripts are valid POSIX `sh` | `shellcheck` in the lint stage |
-| NF-4 | `setup.sh` is idempotent | Run twice in CI; second run changes nothing and exits 0 |
+| NF-4 | `setup.sh` is idempotent | Run twice by hand; the second run changes nothing and exits 0 (not run in CI) |
 | NF-5 | Throughput at the default rate (5000 events/s) runs for 10 minutes with no growing consumer lag in the normalizer and both Spark jobs, and the output equals the input count | 60-second version in the E2E job; 10-minute version manual before the final tag |
 
 ## 7. Where each layer runs
@@ -152,7 +152,6 @@ Run against the full `docker compose` stack. Events are injected with a determin
 |-------------|------|
 | Lint | formatting, `shellcheck` |
 | Test | `UT`, `CT`, `IT` (Testcontainers needs Docker on the runner) |
-| Security | NF-1 |
 | Build | compile and package; image build |
 | E2E (separate job, after Build) | `E2E`, with the Compose stack |
 

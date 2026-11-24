@@ -144,7 +144,7 @@
       Dependency vulnerability scan: mvn -Psecurity verify.
       Kept out of the default build because the first run downloads the NVD database.
       Set NVD_API_KEY to make the download fast (an empty value must be unset, not exported);
-      CI and setup.sh run this profile.
+      setup.sh runs this profile; CI does not (ADR 0015).
     -->
     <profile>
       <id>security</id>

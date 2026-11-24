@@ -66,10 +66,10 @@ Delivery order: `common` -> `generator` -> `normalizer` -> `batch-aggregator` ->
 | Throughput | Sustain 5000+ events/s end to end with no growing consumer lag (recruiter answer, ADR 0007) |
 | Correctness | Exactly-once processing (idempotent producer, `exactly_once_v2`, checkpointed Spark sink); revenue as `DECIMAL(18,2)` |
 | Quality | 100 % coverage target for new code; integration tests against containerized Kafka and Spark |
-| Security | No secrets in the repository; dependency scanner in CI (OWASP dependency-check) failing on CVSS >= 7; no sensitive data in logs |
+| Security | No secrets in the repository; dependency scanner (OWASP dependency-check, failing on CVSS >= 7) run by `setup.sh`, not by CI (ADR 0015); no sensitive data in logs |
 | Observability | Structured JSON logs; counters for events processed, routed to unknown and dropped as late |
 | Docs | Javadoc on public API, per-module README, ADRs for architectural decisions |
-| CI | GitHub Actions: lint, test, security, build, in that order, fail fast |
+| CI | GitHub Actions: lint, test, build, in that order, fail fast |
 
 ## 8. Success criteria
 

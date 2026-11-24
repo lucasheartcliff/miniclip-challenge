@@ -1,20 +1,26 @@
-# ADR 0015: Dependency scanning with OWASP dependency-check on every pipeline run
+# ADR 0015: Dependency scanning with OWASP dependency-check, outside CI
 
-- Status: accepted
-- Issue: #2
+- Status: accepted (amended: the scan was removed from CI, issue #20)
+- Issue: #2, #20
 
 ## Context
 
-Project rules require a vulnerability scanner in every CI run, failing on high and critical findings.
+Project rules require a dependency vulnerability scanner that fails on high and critical findings, and normally in every CI run. The scanner downloads the NVD database (about 430,000 records). Without an NVD API key this takes over an hour and is unreliable (HTTP 524, a closed database mid-download), so the CI job turned every pull request red and blocked the Build job for reasons unrelated to the code.
 
 ## Decision
 
-OWASP dependency-check runs in the Maven `security` profile and fails at CVSS >= 7, in `setup.sh` and in the CI `security` job, which gates `build`. Version 12.2.2 is used: 10.0.4 cannot store 2026 CVEs, 13.0.0 fails without an API key. The NVD API key is optional locally and a repository secret in CI. The variable is unset when empty, because the scanner rejects an empty key.
+Use OWASP dependency-check in the Maven `security` profile (`mvn -Psecurity verify`), failing at CVSS >= 7. It runs in `setup.sh`, and it is **not** part of CI: the CI pipeline is lint, test and build. Version 12.2.2 is used: 10.0.4 cannot store 2026 CVEs and 13.0.0 fails without an API key. The NVD key is optional and read from `NVD_API_KEY`; the variable is unset when empty because the scanner rejects an empty key.
+
+The project owner requested the removal from CI. It departs from the standard that scanning runs on every pipeline execution.
 
 ## Consequences
 
-Without an API key the first NVD download is very slow and unreliable (HTTP 524), so the security job can fail for infrastructure reasons; the secret `NVD_API_KEY` is needed for a dependable CI.
+- Pull requests are no longer blocked by NVD availability.
+- A vulnerable dependency is not caught automatically on a pull request; it is caught only when someone runs `setup.sh` or the profile. This is the accepted risk.
+- To restore the check, add back a CI job that runs `mvn -B -ntp -Psecurity verify -DskipTests` with the `NVD_API_KEY` repository secret set (the job existed in the history of `.github/workflows/ci.yml`).
 
 ## Alternatives considered
 
-OSV-Scanner or a similar tool (faster, but it departs from the project standard). Scan only on release (violates the rule).
+- Keep the job and add the `NVD_API_KEY` secret (dependable, but needs a key from the owner).
+- A scheduled workflow separate from pull requests (keeps scanning without blocking, not chosen).
+- OSV-Scanner or a similar tool that does not depend on the NVD (faster, departs from the project standard).
