@@ -1,0 +1,9 @@
+{
+  "rules": [
+    { "field": "platform", "transformation": "uppercase" },
+    { "field": "user-a-postmatch-info.platform", "transformation": "uppercase" },
+    { "field": "user-b-postmatch-info.platform", "transformation": "uppercase" },
+    { "field": "country", "transformation": "map-id", "mapping": "countries", "target": "country_name" },
+    { "field": "user-id", "transformation": "to-text" }
+  ]
+}

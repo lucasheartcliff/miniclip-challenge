@@ -13,4 +13,12 @@
   <artifactId>normalizer</artifactId>
   <name>normalizer</name>
   <description>Kafka Streams data-quality component</description>
+
+  <dependencies>
+    <dependency>
+      <groupId>com.miniclip.challenge</groupId>
+      <artifactId>common</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+  </dependencies>
 </project>
