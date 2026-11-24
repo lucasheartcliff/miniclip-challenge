@@ -5,7 +5,7 @@
 
 ## Context
 
-Integration tests need a real broker (ADR 0014). The `KafkaContainer` class of Testcontainers could not start the `apache/kafka` image used by `docker-compose.yml` with Docker 29 on the development machine, as found by the project owner while writing the first integration tests. The cause was not investigated further.
+Integration tests need a real broker (ADR 0014). The `KafkaContainer` class of Testcontainers could not start the `apache/kafka` image used by `docker-compose.yml` with Docker 29 on the development machine, as found while writing the first integration tests: the container exited at startup with `advertised.listeners cannot use the nonroutable meta-address 0.0.0.0`. The cause was not investigated further.
 
 ## Decision
 
