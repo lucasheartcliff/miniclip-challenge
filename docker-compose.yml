@@ -10,8 +10,9 @@ services:
     image: apache/kafka:3.9.0
     hostname: kafka
     ports:
-      # EXTERNAL listener: for tools and tests that run on the host.
-      - "${KAFKA_EXTERNAL_PORT:-29092}:29092"
+      # EXTERNAL listener: for tools and tests that run on the host. Loopback only, because the
+      # broker has no authentication (PLAINTEXT) and must not be reachable from the network.
+      - "127.0.0.1:${KAFKA_EXTERNAL_PORT:-29092}:29092"
     environment:
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
