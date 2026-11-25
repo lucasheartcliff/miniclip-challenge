@@ -80,9 +80,48 @@ public final class BatchJob {
             .option("startingOffsets", "earliest")
             .option("endingOffsets", "latest")
             .load();
+    return process(raw, config);
+  }
+
+  /**
+   * Computes the day from already-loaded Kafka records and writes it. Separate from {@link #run} so
+   * it can be tested without a broker.
+   *
+   * @param raw records with a {@code value} (the JSON) and a {@code timestamp} (when Kafka got it)
+   * @param config job settings
+   * @return the rows of the day
+   */
+  static Dataset<Row> process(Dataset<Row> raw, BatchConfig config) {
+    SparkSession spark = raw.sparkSession();
     refuseToOverwriteWithIncompleteInput(raw, config);
-    Dataset<Row> result = DailyDistinctUsers.compute(CleanEvents.parse(raw), config.day());
-    result.write().mode(SaveMode.Overwrite).partitionBy("day").parquet(config.outputPath());
-    return spark.read().parquet(config.outputPath()).filter("day = '" + config.day() + "'");
+    // The result is small (at most countries x platforms rows). It is cached and counted once, so
+    // the
+    // topic is read a single time and the same rows are written and returned.
+    Dataset<Row> result = DailyDistinctUsers.compute(CleanEvents.parse(raw), config.day()).cache();
+    if (result.count() == 0) {
+      // A day with no events writes no partition at all: an old result of that day would stay in
+      // place, and reading back a folder that was never written fails. Recomputing the day means
+      // its
+      // result is now empty, so the old partition is removed.
+      removePartitionOfTheDay(spark, config);
+    } else {
+      result.write().mode(SaveMode.Overwrite).partitionBy("day").parquet(config.outputPath());
+    }
+    return result;
+  }
+
+  /**
+   * Deletes {@code day=YYYY-MM-DD} under the output path, if it exists. Other days are not touched.
+   */
+  private static void removePartitionOfTheDay(SparkSession spark, BatchConfig config) {
+    org.apache.hadoop.fs.Path partition =
+        new org.apache.hadoop.fs.Path(config.outputPath(), "day=" + config.day());
+    try {
+      org.apache.hadoop.fs.FileSystem fs =
+          partition.getFileSystem(spark.sparkContext().hadoopConfiguration());
+      fs.delete(partition, true);
+    } catch (java.io.IOException e) {
+      throw new java.io.UncheckedIOException("Cannot remove the old result " + partition, e);
+    }
   }
 }
