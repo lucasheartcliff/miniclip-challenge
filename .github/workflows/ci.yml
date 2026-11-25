@@ -22,6 +22,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: asdf-vm/actions/install@v4
+      # asdf installs the Java of .tool-versions, but Maven uses the JAVA_HOME of the runner image,
+      # which is a newer JDK that google-java-format 1.22 cannot run on. Use the pinned one.
+      - name: Use the Java pinned in .tool-versions
+        run: echo "JAVA_HOME=$(asdf where java)" >> "$GITHUB_ENV"
       - uses: actions/cache@v4
         with:
           path: ~/.m2/repository
@@ -40,6 +44,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: asdf-vm/actions/install@v4
+      # asdf installs the Java of .tool-versions, but Maven uses the JAVA_HOME of the runner image,
+      # which is a newer JDK that google-java-format 1.22 cannot run on. Use the pinned one.
+      - name: Use the Java pinned in .tool-versions
+        run: echo "JAVA_HOME=$(asdf where java)" >> "$GITHUB_ENV"
       - uses: actions/cache@v4
         with:
           path: ~/.m2/repository
@@ -65,6 +73,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: asdf-vm/actions/install@v4
+      # asdf installs the Java of .tool-versions, but Maven uses the JAVA_HOME of the runner image,
+      # which is a newer JDK that google-java-format 1.22 cannot run on. Use the pinned one.
+      - name: Use the Java pinned in .tool-versions
+        run: echo "JAVA_HOME=$(asdf where java)" >> "$GITHUB_ENV"
       - uses: actions/cache@v4
         with:
           path: ~/.m2/repository
@@ -81,6 +93,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: asdf-vm/actions/install@v4
+      # asdf installs the Java of .tool-versions, but Maven uses the JAVA_HOME of the runner image,
+      # which is a newer JDK that google-java-format 1.22 cannot run on. Use the pinned one.
+      - name: Use the Java pinned in .tool-versions
+        run: echo "JAVA_HOME=$(asdf where java)" >> "$GITHUB_ENV"
       - uses: actions/cache@v4
         with:
           path: ~/.m2/repository
