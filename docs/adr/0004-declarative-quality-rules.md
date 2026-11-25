@@ -2,6 +2,7 @@
 
 - Status: accepted
 - Issue: #8, #9
+- Amended by: [ADR 0025](0025-rules-declare-new-field-never-overwrite-silently.md) (every rule declares `new-field`; rules can be limited to event types)
 
 ## Context
 

@@ -157,7 +157,7 @@ class RoutingTopologyTest {
     Normalizer exploding =
         Normalizer.fromJson(
             new java.io.ByteArrayInputStream(
-                "{\"rules\":[{\"field\":\"platform\",\"transformation\":\"boom\"}]}"
+                "{\"rules\":[{\"field\":\"platform\",\"transformation\":\"boom\",\"new-field\":false}]}"
                     .getBytes(StandardCharsets.UTF_8)),
             registry);
     Properties props = new Properties();
