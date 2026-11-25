@@ -9,7 +9,7 @@ The statement does not say where the aggregated results are stored.
 
 ## Decision
 
-Both Spark jobs write Parquet to a Docker volume, so the output outlives the job and tests can read it back. Revenue is `DECIMAL(18,2)`. The batch job overwrites the partition of the day it computes. A minute with no events writes no row.
+Both Spark jobs write Parquet to a Docker volume, so the output outlives the job and tests can read it back. Revenue is an exact decimal, never a floating-point number; its type is `DECIMAL(38,18)` and it is never rounded, see [ADR 0024](0024-revenue-kept-exactly-presentation-rounds.md) (it was `DECIMAL(18,2)` before). The batch job overwrites the partition of the day it computes. A minute with no events writes no row.
 
 ## Consequences
 

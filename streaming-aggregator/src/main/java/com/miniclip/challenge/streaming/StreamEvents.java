@@ -16,8 +16,11 @@ import org.apache.spark.sql.types.StructType;
 /** Reads the clean events (topic {@code game-events-clean}) into columns the job can use. */
 public final class StreamEvents {
 
-  /** Revenue is a decimal with two places, never a floating-point number (ADR 0012). */
-  static final org.apache.spark.sql.types.DecimalType MONEY = DataTypes.createDecimalType(18, 2);
+  /**
+   * Money is kept exactly as sent: a decimal with 20 integer digits and 18 decimals, never rounded
+   * (ADR 0024). Rounding and formatting belong to the presentation layer, outside this system.
+   */
+  static final org.apache.spark.sql.types.DecimalType MONEY = DataTypes.createDecimalType(38, 18);
 
   /** The fields of a clean event the job needs. */
   static final StructType SCHEMA =
@@ -69,7 +72,7 @@ public final class StreamEvents {
    */
   static Dataset<Row> perUser(Dataset<Row> parsed) {
     org.apache.spark.sql.Column none = lit(null).cast("string");
-    org.apache.spark.sql.Column noAmount = lit(null).cast(DataTypes.createDecimalType(38, 18));
+    org.apache.spark.sql.Column noAmount = lit(null).cast(MONEY);
     Dataset<Row> inits =
         parsed
             .filter(
@@ -96,7 +99,7 @@ public final class StreamEvents {
                 lit("purchase").as("eventType"),
                 col("time"),
                 none.as("countryName"),
-                col("amount").cast(DataTypes.createDecimalType(38, 18)).as("amount"),
+                col("amount").cast(MONEY).as("amount"),
                 none.as("matchKey"));
     Dataset<Row> players =
         parsed

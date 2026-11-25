@@ -40,7 +40,7 @@ public final class MinuteAggregations {
    * @param parsed output of {@link StreamEvents#parse}
    * @param watermark how late an event may be and still be counted
    * @return columns {@code minute} (timestamp), {@code purchases} (long), {@code revenue} (decimal
-   *     18,2) and {@code distinct_users} (long)
+   *     38,18, exact and never rounded) and {@code distinct_users} (long)
    */
   public static Dataset<Row> global(Dataset<Row> parsed, Duration watermark) {
     Column users =
@@ -83,7 +83,7 @@ public final class MinuteAggregations {
    * @param enriched output of {@link CountryEnricher#enrich}
    * @param watermark how late an event may be and still be counted
    * @return columns {@code minute} (timestamp), {@code country_name}, {@code revenue} (decimal
-   *     18,2) and {@code matches} (long)
+   *     38,18, exact and never rounded) and {@code matches} (long)
    */
   public static Dataset<Row> byCountry(Dataset<EnrichedEvent> enriched, Duration watermark) {
     return enriched

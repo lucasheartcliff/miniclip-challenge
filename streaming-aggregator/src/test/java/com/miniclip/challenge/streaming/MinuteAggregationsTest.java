@@ -99,15 +99,15 @@ class MinuteAggregationsTest {
 
   // UT-S-2
   @Test
-  void revenueIsAnExactDecimalWithTwoPlaces() {
+  void revenueIsAnExactDecimalNeverRounded() {
     Dataset<Row> result =
         MinuteAggregations.global(
             parsed(purchase(M0, "u1", "0.10"), purchase(M0 + 1, "u2", "0.20")), WM);
 
-    assertEquals(DataTypes.createDecimalType(18, 2), result.schema().apply("revenue").dataType());
+    assertEquals(DataTypes.createDecimalType(38, 18), result.schema().apply("revenue").dataType());
     assertEquals(
         new BigDecimal("0.30"),
-        result.first().<BigDecimal>getAs("revenue"),
+        result.first().<BigDecimal>getAs("revenue").setScale(2),
         "0.1 + 0.2 must be 0.30");
   }
 
@@ -116,7 +116,7 @@ class MinuteAggregationsTest {
     Row row = MinuteAggregations.global(parsed(init(M0, "u1")), WM).first();
 
     assertEquals(0L, row.<Long>getAs("purchases"));
-    assertEquals(new BigDecimal("0.00"), row.<BigDecimal>getAs("revenue"));
+    assertEquals(new BigDecimal("0.00"), row.<BigDecimal>getAs("revenue").setScale(2));
     assertEquals(1L, row.<Long>getAs("distinct_users"));
   }
 
@@ -177,7 +177,11 @@ class MinuteAggregationsTest {
     assertEquals(
         List.of("BRAZIL=8.00", "JAPAN=1.00", "BRAZIL=2.00"),
         rows.stream()
-            .map(r -> r.<String>getAs("country_name") + "=" + r.<BigDecimal>getAs("revenue"))
+            .map(
+                r ->
+                    r.<String>getAs("country_name")
+                        + "="
+                        + r.<BigDecimal>getAs("revenue").setScale(2))
             .collect(Collectors.toList()));
   }
 
@@ -201,7 +205,7 @@ class MinuteAggregationsTest {
     assertEquals("BRAZIL", rows.get(0).<String>getAs("country_name"));
     assertEquals(1L, rows.get(1).<Long>getAs("matches"));
     assertEquals("JAPAN", rows.get(1).<String>getAs("country_name"));
-    assertEquals(new BigDecimal("0.00"), rows.get(0).<BigDecimal>getAs("revenue"));
+    assertEquals(new BigDecimal("0.00"), rows.get(0).<BigDecimal>getAs("revenue").setScale(2));
   }
 
   // UT-S-6
@@ -220,14 +224,15 @@ class MinuteAggregationsTest {
             .map(r -> r.<String>getAs("country_name"))
             .collect(Collectors.toSet());
     assertEquals(Set.of("BRAZIL"), countries);
-    assertEquals(new BigDecimal("1.00"), perCountry.first().<BigDecimal>getAs("revenue"));
+    assertEquals(
+        new BigDecimal("1.00"), perCountry.first().<BigDecimal>getAs("revenue").setScale(2));
 
     Row global =
         MinuteAggregations.global(
                 parsed(purchase(M0 + 1, "ghost", "9.00"), purchase(M0 + 3, "u1", "1.00")), WM)
             .first();
     assertEquals(2L, global.<Long>getAs("purchases"));
-    assertEquals(new BigDecimal("10.00"), global.<BigDecimal>getAs("revenue"));
+    assertEquals(new BigDecimal("10.00"), global.<BigDecimal>getAs("revenue").setScale(2));
   }
 
   @Test
@@ -270,5 +275,40 @@ class MinuteAggregationsTest {
         MinuteAggregations.global(parsed(init(StreamEvents.MAX_EVENT_TIME_MS, "u1")), WM).first();
 
     assertEquals(1L, row.<Long>getAs("distinct_users"));
+  }
+
+  /** ADR 0024: the value is kept as sent; rounding is the job of the presentation layer. */
+  @Test
+  void valuesWithMoreThanTwoDecimalsAreKeptExactlyAsSent() {
+    for (String value :
+        List.of("0.999", "0.005", "12.345", "0.1234567890123456", "12345678901234567.89")) {
+      Row row = MinuteAggregations.global(parsed(purchase(M0, "u1", value)), WM).first();
+
+      assertEquals(
+          0,
+          new BigDecimal(value).compareTo(row.<BigDecimal>getAs("revenue")),
+          value + " must be kept, was " + row.<BigDecimal>getAs("revenue"));
+      assertEquals(1L, row.<Long>getAs("purchases"));
+    }
+  }
+
+  @Test
+  void aSumOfValuesWithManyDecimalsIsExact() {
+    Row row =
+        MinuteAggregations.global(
+                parsed(purchase(M0, "u1", "0.333"), purchase(M0 + 1, "u2", "0.667")), WM)
+            .first();
+
+    assertEquals(0, BigDecimal.ONE.compareTo(row.<BigDecimal>getAs("revenue")));
+  }
+
+  @Test
+  void countryRevenueKeepsEveryDecimalToo() {
+    Row row =
+        MinuteAggregations.byCountry(
+                enrichedDs(enriched(M0, "purchase", "BRAZIL", "12.345", null)), WM)
+            .first();
+
+    assertEquals(0, new BigDecimal("12.345").compareTo(row.<BigDecimal>getAs("revenue")));
   }
 }

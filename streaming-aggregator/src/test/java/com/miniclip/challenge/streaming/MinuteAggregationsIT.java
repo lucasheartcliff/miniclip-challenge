@@ -199,11 +199,11 @@ class MinuteAggregationsIT {
     assertEquals(2, global.size(), "minutes 12:01 and 12:02 had no event and must have no row");
     assertEquals(BASE, minute(global.get(0)));
     assertEquals(2L, global.get(0).<Long>getAs("purchases"));
-    assertEquals(new BigDecimal("7.00"), global.get(0).<BigDecimal>getAs("revenue"));
+    assertEquals(new BigDecimal("7.00"), global.get(0).<BigDecimal>getAs("revenue").setScale(2));
     assertEquals(2L, global.get(0).<Long>getAs("distinct_users"));
     assertEquals(BASE.plusSeconds(180), minute(global.get(1)));
     assertEquals(1L, global.get(1).<Long>getAs("purchases"));
-    assertEquals(new BigDecimal("4.00"), global.get(1).<BigDecimal>getAs("revenue"));
+    assertEquals(new BigDecimal("4.00"), global.get(1).<BigDecimal>getAs("revenue").setScale(2));
     assertEquals(1L, global.get(1).<Long>getAs("distinct_users"));
 
     // by country: the user without a country is left out, nothing like UNKNOWN appears
@@ -215,7 +215,7 @@ class MinuteAggregationsIT {
                         + " "
                         + r.<String>getAs("country_name")
                         + " "
-                        + r.<BigDecimal>getAs("revenue")
+                        + r.<BigDecimal>getAs("revenue").setScale(2)
                         + " "
                         + r.<Long>getAs("matches"))
             .collect(Collectors.toList());
@@ -233,7 +233,7 @@ class MinuteAggregationsIT {
         List.of(globalSchema.fieldNames()));
     assertEquals(DataTypes.TimestampType, globalSchema.apply("minute").dataType());
     assertEquals(DataTypes.LongType, globalSchema.apply("purchases").dataType());
-    assertEquals(DataTypes.createDecimalType(18, 2), globalSchema.apply("revenue").dataType());
+    assertEquals(DataTypes.createDecimalType(38, 18), globalSchema.apply("revenue").dataType());
     assertEquals(DataTypes.LongType, globalSchema.apply("distinct_users").dataType());
     StructType countrySchema =
         SparkTestSession.get()
@@ -244,7 +244,7 @@ class MinuteAggregationsIT {
         List.of("minute", "country_name", "revenue", "matches"),
         List.of(countrySchema.fieldNames()));
     assertEquals(DataTypes.StringType, countrySchema.apply("country_name").dataType());
-    assertEquals(DataTypes.createDecimalType(18, 2), countrySchema.apply("revenue").dataType());
+    assertEquals(DataTypes.createDecimalType(38, 18), countrySchema.apply("revenue").dataType());
     assertEquals(DataTypes.LongType, countrySchema.apply("matches").dataType());
   }
 
@@ -264,7 +264,7 @@ class MinuteAggregationsIT {
 
     List<Row> before = global();
     assertEquals(2L, before.get(0).<Long>getAs("purchases"));
-    assertEquals(new BigDecimal("8.00"), before.get(0).<BigDecimal>getAs("revenue"));
+    assertEquals(new BigDecimal("8.00"), before.get(0).<BigDecimal>getAs("revenue").setScale(2));
     assertEquals(1L, before.get(1).<Long>getAs("purchases"));
     assertEquals(0L, dropped.get(), "nothing was dropped yet");
 
@@ -274,7 +274,7 @@ class MinuteAggregationsIT {
 
     List<Row> after = global();
     assertEquals(2, after.size(), "a closed minute is final");
-    assertEquals(new BigDecimal("8.00"), after.get(0).<BigDecimal>getAs("revenue"));
+    assertEquals(new BigDecimal("8.00"), after.get(0).<BigDecimal>getAs("revenue").setScale(2));
     assertTrue(dropped.get() >= 1);
   }
 
@@ -291,7 +291,7 @@ class MinuteAggregationsIT {
     publish(topic, init(at(1800), "flush", "JAPAN")); // closes everything before
     await(() -> !global().isEmpty(), "the first minute");
     settle();
-    BigDecimal revenue = global().get(0).<BigDecimal>getAs("revenue");
+    BigDecimal revenue = global().get(0).<BigDecimal>getAs("revenue").setScale(2);
     stop();
     return revenue;
   }
@@ -331,12 +331,16 @@ class MinuteAggregationsIT {
         global.stream().map(MinuteAggregationsIT::minute).collect(Collectors.toList()));
     assertEquals(
         List.of(new BigDecimal("7.00"), new BigDecimal("1.00"), new BigDecimal("4.00")),
-        global.stream().map(r -> r.<BigDecimal>getAs("revenue")).collect(Collectors.toList()));
+        global.stream()
+            .map(r -> r.<BigDecimal>getAs("revenue").setScale(2))
+            .collect(Collectors.toList()));
     List<Row> country = byCountry();
     assertEquals(3, country.size());
     assertTrue(country.stream().allMatch(r -> r.<String>getAs("country_name").equals("BRAZIL")));
     assertEquals(
         List.of(new BigDecimal("5.00"), new BigDecimal("1.00"), new BigDecimal("4.00")),
-        country.stream().map(r -> r.<BigDecimal>getAs("revenue")).collect(Collectors.toList()));
+        country.stream()
+            .map(r -> r.<BigDecimal>getAs("revenue").setScale(2))
+            .collect(Collectors.toList()));
   }
 }

@@ -75,7 +75,7 @@ Rules:
 | Id | Test | Covers |
 |----|------|--------|
 | UT-S-1 | Purchases per minute count correctly | REQ-P-1 |
-| UT-S-2 | Revenue sums as `DECIMAL(18,2)` with no rounding drift (for example 0.1 + 0.2) | REQ-P-2 |
+| UT-S-2 | Revenue sums as an exact `DECIMAL(38,18)` with no rounding (0.1 + 0.2 is 0.3; 0.999 and 12.345 are kept; ADR 0024) | REQ-P-2 |
 | UT-S-3 | Distinct users per minute include `init`, purchase users and both match players, with `user-b` counted when post-match info is absent | REQ-P-3 |
 | UT-S-4 | Country revenue uses the country from state | REQ-P-4 |
 | UT-S-5 | A match counts once per player country; same-country players count once | REQ-P-5 |

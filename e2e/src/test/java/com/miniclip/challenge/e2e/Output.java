@@ -36,11 +36,19 @@ record Output(List<Global> global, List<Country> byCountry, List<Daily> daily) {
         rows(folder.resolve("daily"), Output::daily));
   }
 
+  /**
+   * Revenue is stored with 18 decimals (ADR 0024). The scenarios of these tests use at most two, so
+   * the scale can be reduced to 2 without rounding; {@code setScale} throws if a value had more.
+   */
+  private static BigDecimal money(BigDecimal value) {
+    return value.setScale(2);
+  }
+
   private static Global global(Row r) {
     return new Global(
         r.getTimestamp(r.fieldIndex("minute")).toInstant(),
         r.getLong(r.fieldIndex("purchases")),
-        r.getDecimal(r.fieldIndex("revenue")),
+        money(r.getDecimal(r.fieldIndex("revenue"))),
         r.getLong(r.fieldIndex("distinct_users")));
   }
 
@@ -48,7 +56,7 @@ record Output(List<Global> global, List<Country> byCountry, List<Daily> daily) {
     return new Country(
         r.getTimestamp(r.fieldIndex("minute")).toInstant(),
         r.getString(r.fieldIndex("country_name")),
-        r.getDecimal(r.fieldIndex("revenue")),
+        money(r.getDecimal(r.fieldIndex("revenue"))),
         r.getLong(r.fieldIndex("matches")));
   }
 

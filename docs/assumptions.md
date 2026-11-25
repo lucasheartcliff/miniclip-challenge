@@ -75,7 +75,7 @@ An event goes either to `game-events-clean` or to `game-events-unknown`, never t
 ## Schema notes (Q4, Q9, Q10)
 
 - `match.json` declares `minimum` twice on `game-tier`. It is read as `minimum: 1` and `maximum: 5`.
-- `purchase_value` is a single currency. Revenue is summed as `DECIMAL(18,2)`, never as a floating-point number.
+- `purchase_value` is a single currency. Revenue is summed as an exact decimal, `DECIMAL(38,18)`, never as a floating-point number and never rounded: values are kept as sent and the presentation layer rounds and formats them ([ADR 0024](adr/0024-revenue-kept-exactly-presentation-rounds.md)).
 - A user who never sent `init` is accepted. Their events count in the global metrics and not in the per-country metrics.
 
 ## Outputs (Q4, Q11)
