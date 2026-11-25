@@ -63,7 +63,7 @@ The services have CPU and memory caps in `docker-compose.yml` (about 3.7 GB for 
 |--------|-------|-------------|
 | Raw events | topic `game-events` | Kafka console consumer, below |
 | Clean events | topic `game-events-clean` | same |
-| Events that could not be cleaned (header `reason`: `schema-invalid`, `unmapped-id`, `invalid-value`, `malformed`, `processing-error`) | topic `game-events-unknown` | same |
+| Events that could not be cleaned (header `reason`: `schema-invalid`, `unmapped-id`, `invalid-value`, `target-exists`, `malformed`, `processing-error`) | topic `game-events-unknown` | same |
 | Daily distinct users by country and platform | Parquet `daily/day=YYYY-MM-DD/` in volume `parquet-output` | copy the volume, below |
 | Per-minute purchases, revenue, distinct users | Parquet `minute_global/` in the same volume | same |
 | Per-minute revenue and matches by country | Parquet `minute_by_country/` in the same volume | same |

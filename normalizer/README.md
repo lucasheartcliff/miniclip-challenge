@@ -5,7 +5,7 @@ Data-quality component, a Kafka Streams application. It reads `game-events`, app
 | Topic | Content |
 |-------|---------|
 | `game-events-clean` | The event after every rule was applied |
-| `game-events-unknown` | The event **unchanged**, with a `reason` header: `schema-invalid`, `unmapped-id`, `invalid-value`, `malformed` (bytes that are not JSON) or `processing-error` (an unexpected error while processing; the event is kept so one bad record cannot stop the application) |
+| `game-events-unknown` | The event **unchanged**, with a `reason` header: `schema-invalid`, `unmapped-id`, `invalid-value`, `target-exists`, `malformed` (bytes that are not JSON) or `processing-error` (an unexpected error while processing; the event is kept so one bad record cannot stop the application) |
 
 Values are read as raw bytes, so a payload that is not JSON is routed as `malformed` and never stops the application. Processing is exactly-once (`exactly_once_v2`), so a restart does not duplicate events. The Kafka key is kept.
 
@@ -29,17 +29,21 @@ Measured in Compose with the generator at 5000 events/s: 347,955 events in, 347,
 Rules live in [`quality-rules.json`](src/main/resources/quality-rules.json) and run in file order:
 
 ```json
-{ "field": "country", "transformation": "map-id", "mapping": "countries", "target": "country_name" }
+{ "field": "platform", "events": ["init"], "transformation": "uppercase", "new-field": false },
+{ "field": "country", "events": ["init"], "transformation": "map-id", "mapping": "countries",
+  "new-field": true, "target": "country_name" }
 ```
 
 | Key | Meaning |
 |-----|---------|
 | `field` | Path of the field to read; dots reach nested fields (`user-a-postmatch-info.platform`) |
 | `transformation` | Name of a registered transformation |
-| `target` | Where the result goes; the source field when absent |
+| `new-field` | Required. `false`: the result overwrites `field`. `true`: the result goes to `target` and `field` is kept |
+| `target` | Name (path) of the new field; required when `new-field` is true, forbidden when it is false, must differ from `field` |
+| `events` | Optional list of `event-type` values the rule applies to (`init`, `match`, `in-app-purchase`); every type when absent |
 | `mapping` | Name of the mapping a `map-id` rule uses |
 
-A rule whose field is absent is skipped (the second player's post-match info is optional). The first rule that cannot be applied stops the event, which is then reported as `Unknown(reason)` with `unmapped-id` or `invalid-value`; the caller keeps the original event. A clean event is a new object, so applying the rules twice gives the same event.
+A rule whose field is absent, or whose `events` list does not name the event's type, is skipped (the second player's post-match info is optional). A `new-field` rule never overwrites: if its target already exists the event is `Unknown(target-exists)`. The first rule that cannot be applied stops the event, which is then reported as `Unknown(reason)` with `unmapped-id`, `invalid-value` or `target-exists`; the caller keeps the original event. A clean event is a new object. Invalid rules (missing `new-field`, a `target` that contradicts it, an empty `events` list or an unknown event type) fail when the rules are loaded ([ADR 0025](../docs/adr/0025-rules-declare-new-field-never-overwrite-silently.md)).
 
 | Transformation | Does |
 |----------------|------|

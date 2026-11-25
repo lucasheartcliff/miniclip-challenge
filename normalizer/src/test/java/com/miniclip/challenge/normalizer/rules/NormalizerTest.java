@@ -122,7 +122,7 @@ class NormalizerTest {
   void aRuleForANewFieldNeedsNoCode() throws Exception {
     Normalizer normalizer =
         custom(
-            "{\"rules\":[{\"field\":\"winner\",\"transformation\":\"uppercase\"}]}",
+            "{\"rules\":[{\"field\":\"winner\",\"transformation\":\"uppercase\",\"new-field\":false}]}",
             TransformationRegistry.standard(Map.of()));
 
     JsonNode result = clean(normalizer, "{\"winner\":\"bob\",\"x\":1}");
@@ -144,7 +144,7 @@ class NormalizerTest {
                                 new StringBuilder(value.asText()).reverse().toString())));
     Normalizer normalizer =
         custom(
-            "{\"rules\":[{\"field\":\"a\",\"transformation\":\"reverse\",\"target\":\"b\"}]}",
+            "{\"rules\":[{\"field\":\"a\",\"transformation\":\"reverse\",\"new-field\":true,\"target\":\"b\"}]}",
             registry);
 
     JsonNode result = clean(normalizer, "{\"a\":\"abc\"}");
@@ -160,7 +160,7 @@ class NormalizerTest {
             IllegalArgumentException.class,
             () ->
                 custom(
-                    "{\"rules\":[{\"field\":\"a\",\"transformation\":\"nope\"}]}",
+                    "{\"rules\":[{\"field\":\"a\",\"transformation\":\"nope\",\"new-field\":false}]}",
                     TransformationRegistry.standard(Map.of())));
 
     assertEquals("Rule for 'a' uses an unknown transformation: nope", error.getMessage());
@@ -172,7 +172,7 @@ class NormalizerTest {
         IllegalArgumentException.class,
         () ->
             custom(
-                "{\"rules\":[{\"field\":\"a\",\"transformation\":\"map-id\",\"mapping\":\"zzz\"}]}",
+                "{\"rules\":[{\"field\":\"a\",\"transformation\":\"map-id\",\"mapping\":\"zzz\",\"new-field\":false}]}",
                 TransformationRegistry.standard(Map.of())));
   }
 
@@ -200,8 +200,8 @@ class NormalizerTest {
   void rulesRunInTheOrderOfTheFile() throws Exception {
     String rules =
         "{\"rules\":["
-            + "{\"field\":\"p\",\"transformation\":\"uppercase\"},"
-            + "{\"field\":\"p\",\"transformation\":\"uppercase\",\"target\":\"copy\"}]}";
+            + "{\"field\":\"p\",\"transformation\":\"uppercase\",\"new-field\":false},"
+            + "{\"field\":\"p\",\"transformation\":\"to-text\",\"new-field\":true,\"target\":\"copy\"}]}";
     Normalizer normalizer = custom(rules, TransformationRegistry.standard(Map.of()));
 
     JsonNode result = clean(normalizer, "{\"p\":\"abc\"}");
@@ -210,12 +210,104 @@ class NormalizerTest {
   }
 
   @Test
-  void applyingTheRulesTwiceGivesTheSameEvent() throws Exception {
+  void aCleanEventIsNotCleanedAgainBecauseItsNewFieldsExist() throws Exception {
     JsonNode once = clean(STANDARD, INIT.replace("\"u1\"", "42"));
-    JsonNode twice =
-        assertInstanceOf(NormalizationResult.Clean.class, STANDARD.normalize(once)).event();
 
-    assertEquals(once, twice);
+    assertEquals(
+        new NormalizationResult.Unknown(Normalizer.TARGET_EXISTS), STANDARD.normalize(once));
+  }
+
+  @Test
+  void anOverwritingRuleGivesTheSameValueWhenAppliedTwice() throws Exception {
+    Normalizer overwriteOnly =
+        custom(
+            "{\"rules\":[{\"field\":\"platform\",\"transformation\":\"uppercase\",\"new-field\":false}]}",
+            TransformationRegistry.standard(Map.of()));
+    JsonNode once = clean(overwriteOnly, INIT);
+
+    assertEquals(once, clean(overwriteOnly, once.toString()));
+  }
+
+  @Test
+  void aNewFieldRuleNeverOverwritesAFieldTheEventAlreadyHas() throws Exception {
+    JsonNode input = json(INIT.replace("\"platform\"", "\"country_name\":\"MARS\",\"platform\""));
+    JsonNode snapshot = input.deepCopy();
+
+    assertEquals(
+        new NormalizationResult.Unknown(Normalizer.TARGET_EXISTS), STANDARD.normalize(input));
+    assertEquals(snapshot, input);
+  }
+
+  @Test
+  void aNewFieldThatIsExplicitlyNullStillCountsAsExisting() throws Exception {
+    assertEquals(
+        new NormalizationResult.Unknown(Normalizer.TARGET_EXISTS),
+        STANDARD.normalize(
+            json(INIT.replace("\"platform\"", "\"country_name\":null,\"platform\""))));
+  }
+
+  @Test
+  void twoNewFieldRulesWritingTheSameTargetConflict() throws Exception {
+    Normalizer normalizer =
+        custom(
+            "{\"rules\":["
+                + "{\"field\":\"a\",\"transformation\":\"uppercase\",\"new-field\":true,\"target\":\"t\"},"
+                + "{\"field\":\"b\",\"transformation\":\"uppercase\",\"new-field\":true,\"target\":\"t\"}]}",
+            TransformationRegistry.standard(Map.of()));
+
+    assertEquals(
+        new NormalizationResult.Unknown(Normalizer.TARGET_EXISTS),
+        normalizer.normalize(json("{\"a\":\"x\",\"b\":\"y\"}")));
+  }
+
+  @Test
+  void aNewFieldRuleKeepsTheOriginalFieldAndCanWriteANestedTarget() throws Exception {
+    Normalizer normalizer =
+        custom(
+            "{\"rules\":[{\"field\":\"platform\",\"transformation\":\"uppercase\","
+                + "\"new-field\":true,\"target\":\"derived.platform_upper\"}]}",
+            TransformationRegistry.standard(Map.of()));
+
+    JsonNode result = clean(normalizer, INIT);
+
+    assertEquals("android", result.get("platform").asText());
+    assertEquals("ANDROID", result.at("/derived/platform_upper").asText());
+  }
+
+  @Test
+  void aRuleLimitedToAnEventTypeSkipsTheOthers() throws Exception {
+    Normalizer normalizer =
+        custom(
+            "{\"rules\":[{\"field\":\"user-id\",\"events\":[\"in-app-purchase\"],"
+                + "\"transformation\":\"uppercase\",\"new-field\":true,\"target\":\"buyer\"}]}",
+            TransformationRegistry.standard(Map.of()));
+
+    JsonNode purchase =
+        clean(normalizer, "{\"event-type\":\"in-app-purchase\",\"user-id\":\"u1\"}");
+    JsonNode init = clean(normalizer, INIT);
+
+    assertEquals("U1", purchase.get("buyer").asText());
+    assertEquals(true, init.path("buyer").isMissingNode());
+  }
+
+  @Test
+  void aSkippedEventTypeIsNotCheckedForAnExistingTarget() throws Exception {
+    // country_name on a purchase is not touched by the init-only country rule
+    JsonNode purchase =
+        clean(
+            STANDARD,
+            "{\"event-type\":\"in-app-purchase\",\"time\":1,\"purchase_value\":1,\"user-id\":\"u\",\"product-id\":\"p\",\"country\":\"BR\",\"country_name\":\"x\"}");
+
+    assertEquals("x", purchase.get("country_name").asText());
+  }
+
+  @Test
+  void theShippedRulesStillGiveTheSameCleanInit() throws Exception {
+    assertEquals(
+        json(
+            "{\"event-type\":\"init\",\"time\":1,\"user-id\":\"42\",\"country\":\"BR\","
+                + "\"platform\":\"ANDROID\",\"country_name\":\"BRAZIL\"}"),
+        clean(STANDARD, INIT.replace("\"u1\"", "42")));
   }
 
   @Test

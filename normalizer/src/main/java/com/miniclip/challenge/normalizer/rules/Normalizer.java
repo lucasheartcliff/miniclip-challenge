@@ -14,11 +14,16 @@ import java.util.Map;
  * Applies the data-quality rules to an event. It knows nothing about Kafka and never changes its
  * input: a clean event is a new object, and a failure leaves the original for the caller to keep.
  *
- * <p>Rules run in the order of the rules file. A rule whose field is absent is skipped (for example
- * the second player's post-match info is optional). The first rule that fails stops the event.
- * Applying the rules to an already clean event gives the same event.
+ * <p>Rules run in the order of the rules file. A rule whose field is absent, or whose {@code
+ * events} list does not name the event's type, is skipped (for example the second player's
+ * post-match info is optional). A {@code new-field} rule never overwrites: when its target already
+ * exists the event is unknown with reason {@value #TARGET_EXISTS}. The first rule that fails stops
+ * the event.
  */
 public final class Normalizer {
+
+  /** Reason of an event that already has the field a {@code new-field} rule would write. */
+  public static final String TARGET_EXISTS = "target-exists";
 
   private static final ObjectMapper MAPPER = new ObjectMapper();
 
@@ -31,19 +36,18 @@ public final class Normalizer {
   /**
    * Builds a normalizer from a rules file.
    *
-   * @param rulesJson JSON of the form {@code {"rules":[{field, transformation, target, mapping}]}}
+   * @param rulesJson JSON of the form {@code {"rules":[{field, transformation, new-field, target,
+   *     mapping, events}]}}
    * @param registry the available transformations
    * @return the normalizer
-   * @throws IllegalArgumentException when a rule names an unknown transformation or mapping
+   * @throws IllegalArgumentException when a rule is invalid (see {@link RuleValidator})
    */
   public static Normalizer fromJson(InputStream rulesJson, TransformationRegistry registry) {
     try {
       JsonNode root = MAPPER.readTree(rulesJson);
       List<Rule> rules = new ArrayList<>();
       for (JsonNode node : root.path("rules")) {
-        RuleSpec spec = MAPPER.treeToValue(node, RuleSpec.class);
-        String target = spec.target() == null ? spec.field() : spec.target();
-        rules.add(new Rule(spec.field(), target, registry.create(spec)));
+        rules.add(RuleValidator.toRule(MAPPER.treeToValue(node, RuleSpec.class), registry));
       }
       return new Normalizer(List.copyOf(rules));
     } catch (IOException e) {
@@ -82,8 +86,11 @@ public final class Normalizer {
     ObjectNode copy = event.deepCopy();
     for (Rule rule : rules) {
       JsonNode value = JsonPaths.get(copy, rule.sourcePath());
-      if (value == null) {
+      if (value == null || !rule.appliesTo(copy)) {
         continue;
+      }
+      if (rule.newField() && JsonPaths.get(copy, rule.targetPath()) != null) {
+        return new NormalizationResult.Unknown(TARGET_EXISTS);
       }
       switch (rule.transformation().apply(value)) {
         case TransformationResult.Success success ->
