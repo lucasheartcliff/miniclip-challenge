@@ -17,10 +17,21 @@ import org.apache.spark.sql.types.StructType;
 public final class StreamEvents {
 
   /**
-   * Money is kept exactly as sent: a decimal with 20 integer digits and 18 decimals, never rounded
-   * (ADR 0024). Rounding and formatting belong to the presentation layer, outside this system.
+   * Money is kept exactly as sent and never rounded (ADR 0024). Rounding and formatting belong to
+   * the presentation layer, outside this system. Sums and revenue columns use 20 integer digits and
+   * 18 decimals.
    */
   static final org.apache.spark.sql.types.DecimalType MONEY = DataTypes.createDecimalType(38, 18);
+
+  /**
+   * What a single {@code purchase_value} is read as: 10 integer digits and 18 decimals. It is
+   * narrower than {@link #MONEY} on purpose, so the sum of a minute has 10 digits of headroom. With
+   * 20 integer digits on input, two large values would overflow the sum, which fails under Spark's
+   * ANSI mode and would make the job fail again on the same offset after every restart. A value
+   * with more than 10 integer digits (ten billion) is read as missing.
+   */
+  static final org.apache.spark.sql.types.DecimalType PURCHASE_VALUE =
+      DataTypes.createDecimalType(28, 18);
 
   /** The fields of a clean event the job needs. */
   static final StructType SCHEMA =
@@ -31,7 +42,7 @@ public final class StreamEvents {
           .add("user-a", DataTypes.StringType)
           .add("user-b", DataTypes.StringType)
           .add("country_name", DataTypes.StringType)
-          .add("purchase_value", MONEY);
+          .add("purchase_value", PURCHASE_VALUE);
 
   /**
    * Latest event time the job accepts, 9999-12-31T23:59:59.999Z in epoch milliseconds. The schema

@@ -281,7 +281,7 @@ class MinuteAggregationsTest {
   @Test
   void valuesWithMoreThanTwoDecimalsAreKeptExactlyAsSent() {
     for (String value :
-        List.of("0.999", "0.005", "12.345", "0.1234567890123456", "12345678901234567.89")) {
+        List.of("0.999", "0.005", "12.345", "0.1234567890123456", "1234567890.123456789")) {
       Row row = MinuteAggregations.global(parsed(purchase(M0, "u1", value)), WM).first();
 
       assertEquals(
@@ -310,5 +310,36 @@ class MinuteAggregationsTest {
             .first();
 
     assertEquals(0, new BigDecimal("12.345").compareTo(row.<BigDecimal>getAs("revenue")));
+  }
+
+  /** The sum of a minute must not overflow, which fails the job again after every restart. */
+  @Test
+  void twoVeryLargeValuesInTheSameMinuteDoNotOverflowTheSum() {
+    String largest = "9999999999.999999999999999999"; // 10 integer digits, 18 decimals
+    Row row =
+        MinuteAggregations.global(
+                parsed(purchase(M0, "u1", largest), purchase(M0 + 1, "u2", largest)), WM)
+            .first();
+
+    assertEquals(
+        0,
+        new BigDecimal(largest)
+            .multiply(BigDecimal.TWO)
+            .compareTo(row.<BigDecimal>getAs("revenue")));
+    assertEquals(2L, row.<Long>getAs("purchases"));
+  }
+
+  /** ADR 0024: beyond 10 integer digits the amount is read as missing; the job must not fail. */
+  @Test
+  void aValueBeyondTheRepresentableRangeIsReadAsMissingInsteadOfFailingTheJob() {
+    String absurd = "99999999999999999999"; // 20 integer digits
+
+    Row row =
+        MinuteAggregations.global(
+                parsed(purchase(M0, "u1", absurd), purchase(M0 + 1, "u2", absurd)), WM)
+            .first();
+
+    assertEquals(2L, row.<Long>getAs("purchases"));
+    assertEquals(0, BigDecimal.ZERO.compareTo(row.<BigDecimal>getAs("revenue")));
   }
 }

@@ -21,7 +21,7 @@ The generator of this project only sends prices with two places (0.99, 4.99, 9.9
 The pipeline keeps `purchase_value` at full precision and never rounds it or rejects it for its number of decimals.
 
 - The normalizer already keeps decimals exact: JSON trees are read with `BigDecimal` (`EventJson`), so a value with many digits leaves `game-events-clean` as it entered.
-- The streaming job reads the value as `DECIMAL(38,18)` (20 integer digits, 18 decimals) and sums it as the same type. The Parquet column `revenue` of `minute_global` and `minute_by_country` is therefore `decimal(38,18)`.
+- The streaming job reads each value as `DECIMAL(28,18)` (10 integer digits, 18 decimals) and sums it as `DECIMAL(38,18)` (20 integer digits, 18 decimals). The Parquet column `revenue` of `minute_global` and `minute_by_country` is therefore `decimal(38,18)`. The narrower input leaves the sum 10 digits of headroom: with 20 integer digits on input, two large values in the same minute overflow the sum, which fails under Spark's ANSI mode and would make the job fail again on the same offset after every restart (a poison pill, flagged by the automated security review of this change).
 - Readers of the datasets get a fixed scale of 18 (`7.000000000000000000`). Rounding to the currency's number of places, and any formatting, is done by whoever presents the data.
 
 ## Consequences
@@ -29,7 +29,7 @@ The pipeline keeps `purchase_value` at full precision and never rounds it or rej
 - The revenue of a minute is exactly the sum of the values of its events, for values within the representable range.
 - The type of the `revenue` column changed from `decimal(18,2)` to `decimal(38,18)`. No reader in this repository depends on the old type (tests and the E2E reader were updated); a reader outside it must be updated.
 - The datasets no longer look like money on their own: a consumer that shows `revenue` as is will show 18 decimals. This is the intended split of responsibilities, and the presentation layer has to be built to do it.
-- Not representable: more than 20 integer digits, or more than 18 decimals (the 19th and later round). A value with more than 20 integer digits is read as missing, so the purchase is counted and its revenue is left out. Such an amount is not a realistic price and is accepted as a limit; it is stated here so nobody assumes otherwise.
+- Not representable: a single value with more than 10 integer digits (ten billion), or with more than 18 decimals (the 19th and later round). Such a value is read as missing, so the purchase is counted and its revenue is left out; nothing fails. It is not a realistic price and is accepted as a limit, stated here so nobody assumes otherwise. A sum of up to about 10^10 purchases of the largest accepted value fits.
 - A purchase with a very large number of decimals is still a valid event: nothing is sent to `game-events-unknown` for it.
 
 ## Alternatives considered
@@ -38,4 +38,5 @@ The pipeline keeps `purchase_value` at full precision and never rounds it or rej
 - **Reject values with more than two decimals into `game-events-unknown`**: safe for accounting, but it removes real purchases from the reports and fixes the currency's decimals inside the pipeline.
 - **Integer minor units** (cents): needs the currency's exponent, which the events do not carry.
 - **Double**: loses exactness (0.1 + 0.2), which ADR 0012 forbids.
+- **A `maximum` on `purchase_value` in the normalizer** (route absurd values to `game-events-unknown`): would stop the inconsistency of a counted purchase with no revenue, but it adds a business rule to the pipeline; left as a possible follow-up.
 - **Strings plus a presentation-side sum**: pushes the aggregation, which is the job of this system, to the consumer.

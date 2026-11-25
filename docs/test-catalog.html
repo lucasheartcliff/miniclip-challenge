@@ -37,11 +37,11 @@
 <body>
 <main>
   <h1>Test catalog</h1>
-  <p class="meta">213 test methods in 6 modules. Generated from the test sources on 2026-11-25 (branch <code>13-e2e-final</code>, commit <code>75c76c1</code>). Parameterized tests run more than once, so the number of executions is higher than the number of methods (for example <code>common</code>: 47 methods, 65 executions).</p>
+  <p class="meta">215 test methods in 6 modules. Generated from the test sources on 2026-11-25 (branch <code>13-e2e-final</code>, commit <code>1dd5845</code>). Parameterized tests run more than once, so the number of executions is higher than the number of methods (for example <code>common</code>: 47 methods, 65 executions).</p>
 
   <table>
     <thead><tr><th>App</th><th>Unit</th><th>Integration</th><th>E2E</th><th>Total</th></tr></thead>
-    <tbody><tr><td>common</td><td>47</td><td>—</td><td>—</td><td><b>47</b></td></tr><tr><td>generator</td><td>42</td><td>3</td><td>—</td><td><b>45</b></td></tr><tr><td>normalizer</td><td>46</td><td>6</td><td>—</td><td><b>52</b></td></tr><tr><td>batch-aggregator</td><td>13</td><td>6</td><td>—</td><td><b>19</b></td></tr><tr><td>streaming-aggregator</td><td>33</td><td>7</td><td>—</td><td><b>40</b></td></tr><tr><td>e2e</td><td>—</td><td>—</td><td>10</td><td><b>10</b></td></tr><tr><td><b>All</b></td><td></td><td></td><td></td><td><b>213</b></td></tr></tbody>
+    <tbody><tr><td>common</td><td>47</td><td>—</td><td>—</td><td><b>47</b></td></tr><tr><td>generator</td><td>42</td><td>3</td><td>—</td><td><b>45</b></td></tr><tr><td>normalizer</td><td>46</td><td>6</td><td>—</td><td><b>52</b></td></tr><tr><td>batch-aggregator</td><td>13</td><td>6</td><td>—</td><td><b>19</b></td></tr><tr><td>streaming-aggregator</td><td>35</td><td>7</td><td>—</td><td><b>42</b></td></tr><tr><td>e2e</td><td>—</td><td>—</td><td>10</td><td><b>10</b></td></tr><tr><td><b>All</b></td><td></td><td></td><td></td><td><b>215</b></td></tr></tbody>
   </table>
 
   <div class="note"><b>State of the last runs.</b> Unit and integration tests passed after the code review fixes of the pull request. E2E-1 to E2E-9 passed in one complete run before those fixes and were not run again; the load test NF-5 has never been run. Every run was on one laptop, single runs.</div>
@@ -278,8 +278,8 @@
 <li class="t" data-s="batch-aggregator batchjobit theoverrideletsarerunreplacethepastday the override lets arerun replace the past day"><span class="r">The override lets arerun replace the past day</span><code>theOverrideLetsARerunReplaceThePastDay</code></li>
 </ul></div>
 </section>
-</details><details class="app" open><summary><span class="app-name">streaming-aggregator</span><span class="badge">40 tests</span><span class="counts">33 unit · 7 integration</span></summary><p class="blurb">Spark Structured Streaming: per-minute datasets and country state</p>
-<section class="cat cat-unit"><h3>Unit tests <span class="badge">33</span><span class="state state-passed">All passed in the last run (after the code review fixes).</span></h3>
+</details><details class="app" open><summary><span class="app-name">streaming-aggregator</span><span class="badge">42 tests</span><span class="counts">35 unit · 7 integration</span></summary><p class="blurb">Spark Structured Streaming: per-minute datasets and country state</p>
+<section class="cat cat-unit"><h3>Unit tests <span class="badge">35</span><span class="state state-passed">All passed in the last run (after the code review fixes).</span></h3>
 <div class="group"><h4>Country state in Spark (TestGroupState) <span class="cls">CountryEnricherStepTest</span> <span class="badge">3</span></h4><ul>
 <li class="t" data-s="streaming-aggregator countryenrichersteptest aninitstoresthestatewithanexpiryatlastinitplusttl an init stores the state with an expiry at last init plus ttl"><span class="r">An init stores the state with an expiry at last init plus ttl</span><code>anInitStoresTheStateWithAnExpiryAtLastInitPlusTtl</code></li>
 <li class="t" data-s="streaming-aggregator countryenrichersteptest whenthetimeoutfiresthestateisremoved when the timeout fires the state is removed"><span class="r">When the timeout fires the state is removed</span><code>whenTheTimeoutFiresTheStateIsRemoved</code></li>
@@ -298,7 +298,7 @@
 <li class="t" data-s="streaming-aggregator countrytrackertest matchplayersgetthecountryandkeeptheirmatchkey match players get the country and keep their match key"><span class="r">Match players get the country and keep their match key</span><code>matchPlayersGetTheCountryAndKeepTheirMatchKey</code></li>
 <li class="t" data-s="streaming-aggregator countrytrackertest aninitproducesnooutput an init produces no output"><span class="r">An init produces no output</span><code>anInitProducesNoOutput</code></li>
 </ul></div>
-<div class="group"><h4>Per-minute aggregations <span class="cls">MinuteAggregationsTest</span> <span class="badge">15</span></h4><ul>
+<div class="group"><h4>Per-minute aggregations <span class="cls">MinuteAggregationsTest</span> <span class="badge">17</span></h4><ul>
 <li class="t" data-s="streaming-aggregator minuteaggregationstest countspurchasesperminute counts purchases per minute"><span class="r">Counts purchases per minute</span><code>countsPurchasesPerMinute</code></li>
 <li class="t" data-s="streaming-aggregator minuteaggregationstest revenueisanexactdecimalneverrounded revenue is an exact decimal never rounded"><span class="r">Revenue is an exact decimal never rounded</span><code>revenueIsAnExactDecimalNeverRounded</code></li>
 <li class="t" data-s="streaming-aggregator minuteaggregationstest aminutewithonlyinitshaszerorevenueandzeropurchases a minute with only inits has zero revenue and zero purchases"><span class="r">A minute with only inits has zero revenue and zero purchases</span><code>aMinuteWithOnlyInitsHasZeroRevenueAndZeroPurchases</code></li>
@@ -314,6 +314,8 @@
 <li class="t" data-s="streaming-aggregator minuteaggregationstest valueswithmorethantwodecimalsarekeptexactlyassent values with more than two decimals are kept exactly as sent"><span class="r">Values with more than two decimals are kept exactly as sent</span><code>valuesWithMoreThanTwoDecimalsAreKeptExactlyAsSent</code></li>
 <li class="t" data-s="streaming-aggregator minuteaggregationstest asumofvalueswithmanydecimalsisexact a sum of values with many decimals is exact"><span class="r">A sum of values with many decimals is exact</span><code>aSumOfValuesWithManyDecimalsIsExact</code></li>
 <li class="t" data-s="streaming-aggregator minuteaggregationstest countryrevenuekeepseverydecimaltoo country revenue keeps every decimal too"><span class="r">Country revenue keeps every decimal too</span><code>countryRevenueKeepsEveryDecimalToo</code></li>
+<li class="t" data-s="streaming-aggregator minuteaggregationstest twoverylargevaluesinthesameminutedonotoverflowthesum two very large values in the same minute do not overflow the sum"><span class="r">Two very large values in the same minute do not overflow the sum</span><code>twoVeryLargeValuesInTheSameMinuteDoNotOverflowTheSum</code></li>
+<li class="t" data-s="streaming-aggregator minuteaggregationstest avaluebeyondtherepresentablerangeisreadasmissinginsteadoffailingthejob a value beyond the representable range is read as missing instead of failing the job"><span class="r">A value beyond the representable range is read as missing instead of failing the job</span><code>aValueBeyondTheRepresentableRangeIsReadAsMissingInsteadOfFailingTheJob</code></li>
 </ul></div>
 <div class="group"><h4>Configuration <span class="cls">StreamingConfigTest</span> <span class="badge">4</span></h4><ul>
 <li class="t" data-s="streaming-aggregator streamingconfigtest usesthedocumenteddefaults uses the documented defaults"><span class="r">Uses the documented defaults</span><code>usesTheDocumentedDefaults</code></li>
