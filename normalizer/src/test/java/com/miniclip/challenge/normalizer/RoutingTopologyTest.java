@@ -239,4 +239,81 @@ class RoutingTopologyTest {
                       before.has(name) || name.equals("country_name"), "unexpected field " + name));
     }
   }
+
+  // ---- hostile and boundary data found by the QA review ----
+
+  private String cleanField(String payload, String field) {
+    raw.pipeInput(bytes("k"), bytes(payload));
+    return EventJson.readTree(clean.readRecord().value()).get(field).asText();
+  }
+
+  @Test
+  void aLowerCaseCountryCodeIsUnmappedBecauseTheMappingIsCaseSensitive() {
+    raw.pipeInput(bytes("u1"), bytes(Samples.INIT.replace("\"BR\"", "\"br\"")));
+
+    assertEquals("unmapped-id", reason(unknown.readRecord()));
+  }
+
+  @Test
+  void aLeadingZeroUserIdStaysADifferentUserFromTheNumber() {
+    // 007 as text and 7 as a number are different users on purpose; 42 and "42" are the same.
+    assertEquals("007", cleanField(Samples.INIT.replace("\"u1\"", "\"007\""), "user-id"));
+    assertEquals("7", cleanField(Samples.INIT.replace("\"u1\"", "7"), "user-id"));
+  }
+
+  @Test
+  void anIntegerUserIdBeyondTheRangeOfALongIsKeptExactly() {
+    String huge = "123456789012345678901234567890";
+
+    assertEquals(huge, cleanField(Samples.INIT.replace("\"u1\"", huge), "user-id"));
+  }
+
+  @Test
+  void spacesAroundAPlatformAreKeptAndOnlyTheLettersAreUpperCased() {
+    assertEquals(
+        " ANDROID ", cleanField(Samples.INIT.replace("\"android\"", "\" android \""), "platform"));
+  }
+
+  @Test
+  void upperCasingUsesFixedUnicodeRules() {
+    assertEquals(
+        "STRASSE", cleanField(Samples.INIT.replace("\"android\"", "\"straße\""), "platform"));
+  }
+
+  @Test
+  void anEventTypeInUpperCaseIsNotAValidEvent() {
+    raw.pipeInput(bytes("k"), bytes(Samples.INIT.replace("\"init\"", "\"INIT\"")));
+
+    assertEquals("schema-invalid", reason(unknown.readRecord()));
+  }
+
+  @Test
+  void aNullValueWhereTextIsRequiredIsSchemaInvalid() {
+    raw.pipeInput(bytes("k"), bytes(Samples.INIT.replace("\"android\"", "null")));
+
+    assertEquals("schema-invalid", reason(unknown.readRecord()));
+  }
+
+  /** Whatever the bytes are, an event ends on exactly one topic and nothing throws. */
+  @Test
+  void randomBytesAndMutatedEventsAreAlwaysRoutedToExactlyOneTopic() {
+    java.util.Random random = new java.util.Random(20260101);
+    int inputs = 3_000;
+    for (int i = 0; i < inputs; i++) {
+      byte[] payload;
+      if (i % 3 == 0) {
+        payload = new byte[random.nextInt(200)];
+        random.nextBytes(payload);
+      } else {
+        byte[] valid = bytes(i % 3 == 1 ? Samples.INIT : Samples.MATCH);
+        payload = valid.clone();
+        for (int m = 0, n = 1 + random.nextInt(4); m < n; m++) {
+          payload[random.nextInt(payload.length)] = (byte) random.nextInt(256);
+        }
+      }
+      raw.pipeInput(bytes("k" + i), payload);
+    }
+
+    assertEquals(inputs, clean.getQueueSize() + unknown.getQueueSize());
+  }
 }

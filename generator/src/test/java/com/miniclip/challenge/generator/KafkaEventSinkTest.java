@@ -112,4 +112,22 @@ class KafkaEventSinkTest {
     assertEquals(0L, sink.counters().get("sent"));
     assertTrue(sink.lastError().contains("Kafka is down"));
   }
+
+  /**
+   * At 5000 events/s with up to 300 s of delay about 50,000 events wait; none may be lost on close.
+   */
+  @Test
+  void aLargeNumberOfPendingDelayedEventsAreAllSentOnClose() {
+    MockProducer<String, byte[]> producer = mock();
+    KafkaEventSink sink = new KafkaEventSink(producer, "t");
+
+    for (int i = 0; i < 50_000; i++) {
+      sink.send(new ScheduledEvent(PURCHASE, Duration.ofHours(1)));
+    }
+    assertEquals(0, producer.history().size(), "nothing is sent before its delay");
+    sink.close();
+
+    assertEquals(50_000, producer.history().size());
+    assertEquals(50_000L, sink.counters().get("sent"));
+  }
 }

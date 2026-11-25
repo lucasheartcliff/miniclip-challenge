@@ -34,8 +34,8 @@ public record AppConfig(
             late.veryLateMax());
     GeneratorConfig simulation =
         defaults
-            .withSeed((long) number(env, "GENERATOR_SEED", defaults.seed()))
-            .withMaxUsers((int) number(env, "GENERATOR_MAX_USERS", defaults.maxUsers()))
+            .withSeed(integer(env, "GENERATOR_SEED", defaults.seed()))
+            .withMaxUsers(wholeInt(env, "GENERATOR_MAX_USERS", defaults.maxUsers()))
             .withLate(newLate);
     return new AppConfig(
         env.getOrDefault("KAFKA_BOOTSTRAP_SERVERS", "localhost:29092"),
@@ -44,15 +44,48 @@ public record AppConfig(
         simulation);
   }
 
+  /**
+   * A finite decimal number; {@code NaN} and {@code Infinity} parse as doubles but are not valid.
+   */
   private static double number(Map<String, String> env, String name, double fallback) {
     String value = env.get(name);
     if (value == null || value.isBlank()) {
       return fallback;
     }
     try {
-      return Double.parseDouble(value.trim());
+      double number = Double.parseDouble(value.trim());
+      if (!Double.isFinite(number)) {
+        throw new NumberFormatException();
+      }
+      return number;
     } catch (NumberFormatException e) {
       throw new IllegalArgumentException(name + " must be a number, was '" + value + "'");
     }
+  }
+
+  /**
+   * A whole number. It is parsed as a {@code long}, not as a double that is then cast, because a
+   * cast truncates {@code 2.5} to {@code 2} and saturates {@code 1e30} without any error.
+   */
+  private static long integer(Map<String, String> env, String name, long fallback) {
+    String value = env.get(name);
+    if (value == null || value.isBlank()) {
+      return fallback;
+    }
+    try {
+      return Long.parseLong(value.trim());
+    } catch (NumberFormatException e) {
+      throw new IllegalArgumentException(name + " must be a whole number, was '" + value + "'");
+    }
+  }
+
+  /** A whole number that fits in an {@code int}; one that does not is rejected, not wrapped. */
+  private static int wholeInt(Map<String, String> env, String name, int fallback) {
+    long value = integer(env, name, fallback);
+    if (value < Integer.MIN_VALUE || value > Integer.MAX_VALUE) {
+      throw new IllegalArgumentException(
+          name + " must be a whole number that fits in 32 bits, was '" + env.get(name) + "'");
+    }
+    return (int) value;
   }
 }

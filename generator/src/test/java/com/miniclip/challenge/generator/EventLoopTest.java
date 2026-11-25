@@ -89,4 +89,17 @@ class EventLoopTest {
         IllegalArgumentException.class,
         () -> new EventLoop(simulator, e -> {}, -5, () -> 0, n -> {}));
   }
+
+  @Test
+  void rejectsNaNAndInfinityBecauseTheyWouldSendNothingOrNeverStop() {
+    GameSimulator simulator = new GameSimulator(GeneratorConfig.defaults(), new TestClock(0));
+
+    for (double bad :
+        new double[] {Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY}) {
+      assertThrows(
+          IllegalArgumentException.class,
+          () -> new EventLoop(simulator, e -> {}, bad, () -> 0, n -> {}),
+          "rate " + bad);
+    }
+  }
 }

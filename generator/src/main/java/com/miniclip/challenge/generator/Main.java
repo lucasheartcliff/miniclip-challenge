@@ -45,15 +45,7 @@ public final class Main {
       Thread main = Thread.currentThread();
       Runtime.getRuntime()
           .addShutdownHook(
-              new Thread(
-                  () -> {
-                    stop.request();
-                    try {
-                      main.join(Duration.ofSeconds(20).toMillis());
-                    } catch (InterruptedException e) {
-                      Thread.currentThread().interrupt();
-                    }
-                  }));
+              new Thread(new GracefulStop(stop::request, main, Duration.ofSeconds(20))));
       Thread reporter = counterReporter(sink, log, stop);
       reporter.start();
       new EventLoop(

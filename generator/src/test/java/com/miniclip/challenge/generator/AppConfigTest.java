@@ -53,7 +53,7 @@ class AppConfigTest {
             IllegalArgumentException.class,
             () -> AppConfig.fromEnv(Map.of("GENERATOR_SEED", "abc")));
 
-    assertEquals("GENERATOR_SEED must be a number, was 'abc'", error.getMessage());
+    assertEquals("GENERATOR_SEED must be a whole number, was 'abc'", error.getMessage());
   }
 
   @Test
@@ -61,5 +61,53 @@ class AppConfigTest {
     assertThrows(
         IllegalArgumentException.class,
         () -> AppConfig.fromEnv(Map.of("GENERATOR_LATE_SHARE", "2")));
+  }
+
+  /** Found by the QA review: NaN and Infinity parse as doubles and used to pass. */
+  @Test
+  void rejectsNaNAndInfinityEverywhereANumberIsRead() {
+    for (String name :
+        new String[] {
+          "GENERATOR_EVENTS_PER_SECOND", "GENERATOR_LATE_SHARE", "GENERATOR_VERY_LATE_SHARE"
+        }) {
+      for (String bad : new String[] {"NaN", "Infinity", "-Infinity"}) {
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> AppConfig.fromEnv(Map.of(name, bad)),
+            name + "=" + bad);
+      }
+    }
+  }
+
+  @Test
+  void aSeedAndAUserPoolSizeMustBeWholeNumbers() {
+    // A cast from double used to turn 2.5 into 2 and 1e30 into Long.MAX_VALUE without an error.
+    for (String bad : new String[] {"2.5", "1e3", "NaN", "abc", "9223372036854775808"}) {
+      assertThrows(
+          IllegalArgumentException.class,
+          () -> AppConfig.fromEnv(Map.of("GENERATOR_SEED", bad)),
+          "seed " + bad);
+    }
+    for (String bad : new String[] {"2.5", "1e10", "NaN", "2147483648"}) {
+      assertThrows(
+          IllegalArgumentException.class,
+          () -> AppConfig.fromEnv(Map.of("GENERATOR_MAX_USERS", bad)),
+          "max users " + bad);
+    }
+  }
+
+  @Test
+  void aNegativeAndAVeryLargeSeedAreValidWholeNumbers() {
+    assertEquals(-7L, AppConfig.fromEnv(Map.of("GENERATOR_SEED", "-7")).simulation().seed());
+    assertEquals(
+        Long.MAX_VALUE,
+        AppConfig.fromEnv(Map.of("GENERATOR_SEED", "9223372036854775807")).simulation().seed());
+  }
+
+  @Test
+  void aRateOfZeroOrBelowIsRejectedByTheLoop() {
+    // The config reads the number; the loop owns the rule that it must be positive.
+    assertEquals(
+        0.0, AppConfig.fromEnv(Map.of("GENERATOR_EVENTS_PER_SECOND", "0")).eventsPerSecond());
   }
 }
