@@ -56,10 +56,18 @@ class WatermarkE2E {
               Events.purchase(M3, "late-user", "2.00")));
       kafka.awaitCount("game-events-clean", 3, TIMEOUT);
 
-      // No signal says that the micro-batch with the 09:03 event is done, and the watermark only
-      // moves at the end of a batch. Waiting several 2-second triggers makes sure the late event
-      // below is read by a later batch than the one that moved the watermark.
-      Wait.pause(Duration.ofSeconds(10));
+      // The watermark only moves at the end of a micro-batch, and the late event below must be read
+      // by a LATER batch than the one that moved it. A fixed pause guessed that and failed on a
+      // slow
+      // machine (the job was still starting, so one batch read everything). The job logs a progress
+      // line when a batch ends, so wait until it has read the three events published so far.
+      Wait.until(
+          "the streaming job to read the first events",
+          TIMEOUT,
+          () -> {
+            long rows = stack.streamingInputRows("minute_global");
+            return rows >= 3 ? Optional.of(rows) : Optional.empty();
+          });
 
       kafka.publish(
           "game-events",

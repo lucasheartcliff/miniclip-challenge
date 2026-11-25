@@ -237,6 +237,34 @@ final class Stack implements AutoCloseable {
     return Optional.empty();
   }
 
+  /**
+   * Rows that a streaming query has read so far, summed from the {@code progress} lines the job
+   * logs at the end of every micro-batch that read something. Because the line is written when the
+   * batch is complete, the watermark of that batch has already been updated when this count grows:
+   * it is the signal that "the batch with these events is done", which a fixed pause only guesses.
+   *
+   * @param query {@code minute_global} or {@code minute_by_country}
+   */
+  long streamingInputRows(String query) {
+    long rows = 0;
+    for (String line : compose("logs", "--no-color", "streaming-aggregator").split("\n")) {
+      int start = line.indexOf('{');
+      if (start < 0 || !line.contains("\"progress\"")) {
+        continue;
+      }
+      try {
+        JsonNode json = JSON.readTree(line.substring(start));
+        if ("progress".equals(json.path("message").asText())
+            && query.equals(json.path("name").asText())) {
+          rows += json.path("inputRows").asLong();
+        }
+      } catch (IOException e) {
+        // a line that is not JSON (Spark prints its own log lines too) is not a progress line
+      }
+    }
+    return rows;
+  }
+
   /** Saves the logs of every service to {@code target/e2e-logs/<name>.log}. */
   void saveLogs() {
     try {
