@@ -22,13 +22,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: asdf-vm/actions/install@v4
+      # asdf installs the Java of .tool-versions, but Maven uses the JAVA_HOME of the runner image,
+      # which is a newer JDK that google-java-format 1.22 cannot run on. Use the pinned one.
+      - name: Use the Java pinned in .tool-versions
+        run: echo "JAVA_HOME=$(asdf where java)" >> "$GITHUB_ENV"
       - uses: actions/cache@v4
         with:
           path: ~/.m2/repository
           key: m2-${{ hashFiles('**/pom.xml') }}
           restore-keys: m2-
       - name: Shellcheck
-        run: shellcheck setup.sh
+        run: shellcheck setup.sh scripts/*.sh
       - name: Check formatting
         run: mvn -B -ntp spotless:check
 
@@ -40,11 +44,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: asdf-vm/actions/install@v4
+      # asdf installs the Java of .tool-versions, but Maven uses the JAVA_HOME of the runner image,
+      # which is a newer JDK that google-java-format 1.22 cannot run on. Use the pinned one.
+      - name: Use the Java pinned in .tool-versions
+        run: echo "JAVA_HOME=$(asdf where java)" >> "$GITHUB_ENV"
       - uses: actions/cache@v4
         with:
           path: ~/.m2/repository
           key: m2-${{ hashFiles('**/pom.xml') }}
           restore-keys: m2-
+      - name: Shell script tests
+        run: scripts/test-java-version.sh
       - name: Run tests
         run: mvn -B -ntp verify
       - name: Upload coverage reports
@@ -63,6 +73,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: asdf-vm/actions/install@v4
+      # asdf installs the Java of .tool-versions, but Maven uses the JAVA_HOME of the runner image,
+      # which is a newer JDK that google-java-format 1.22 cannot run on. Use the pinned one.
+      - name: Use the Java pinned in .tool-versions
+        run: echo "JAVA_HOME=$(asdf where java)" >> "$GITHUB_ENV"
       - uses: actions/cache@v4
         with:
           path: ~/.m2/repository
@@ -70,3 +84,36 @@ jobs:
           restore-keys: m2-
       - name: Package
         run: mvn -B -ntp package -DskipTests
+
+  e2e:
+    name: End-to-end
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    needs: build
+    steps:
+      - uses: actions/checkout@v4
+      - uses: asdf-vm/actions/install@v4
+      # asdf installs the Java of .tool-versions, but Maven uses the JAVA_HOME of the runner image,
+      # which is a newer JDK that google-java-format 1.22 cannot run on. Use the pinned one.
+      - name: Use the Java pinned in .tool-versions
+        run: echo "JAVA_HOME=$(asdf where java)" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: m2-${{ hashFiles('**/pom.xml') }}
+          restore-keys: m2-
+      # docker-compose.yml builds the images from the module jars.
+      - name: Build the jars
+        run: mvn -B -ntp package -DskipTests
+      # JAVA_VERSION for the compose file is read from .tool-versions by the tests.
+      - name: Run the E2E tests
+        run: mvn -B -ntp -pl e2e -am verify -Pe2e
+      - name: Upload E2E logs and reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-logs
+          path: |
+            e2e/target/e2e-logs/
+            e2e/target/failsafe-reports/
+          if-no-files-found: ignore

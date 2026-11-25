@@ -1,0 +1,9 @@
+{
+  "rules": [
+    { "field": "platform", "events": ["init"], "transformation": "uppercase", "new-field": false },
+    { "field": "user-a-postmatch-info.platform", "events": ["match"], "transformation": "uppercase", "new-field": false },
+    { "field": "user-b-postmatch-info.platform", "events": ["match"], "transformation": "uppercase", "new-field": false },
+    { "field": "country", "events": ["init"], "transformation": "map-id", "mapping": "countries", "new-field": true, "target": "country_name" },
+    { "field": "user-id", "events": ["init", "in-app-purchase"], "transformation": "to-text", "new-field": false }
+  ]
+}

@@ -83,12 +83,23 @@ Spark Streaming - real-time aggregator. Minute aggregated data: for each minute 
 
 | Level | Requirements | Planned modules |
 |-------|--------------|-----------------|
-| Cross-cutting | REQ-GEN-*, REQ-EVT-*, REQ-DEL-* | all |
+| Cross-cutting | REQ-GEN-*, REQ-EVT-*, REQ-DEL-*, REQ-CLR-* | all |
 | Beginner | REQ-B-K*, REQ-B-S* | `common`, `generator`, `batch-aggregator` |
 | Semi-Pro | REQ-SP-* | `normalizer` |
 | Pro | REQ-P-* | `streaming-aggregator` |
 
-## 8. Points the statement leaves open
+## 8. Clarifications from the recruiter
+
+These came after the statement and are part of the requirements.
+
+| Id | Clarification |
+|----|---------------|
+| REQ-CLR-1 | Completing all three levels depends on the candidate's comfort. This project delivers all three. |
+| REQ-CLR-2 | Handling of events that violate the schemas or arrive more than once (drop, log, dead-letter, reprocess) is the candidate's decision. |
+| REQ-CLR-3 | The system is designed for 5000+ events per second. |
+| REQ-CLR-4 | AI tools are allowed; the candidate must say how, where and in what context they were used (see `docs/ai-usage.md`). |
+
+## 9. Points the statement leaves open
 
 These are not requirements, but they affect how requirements are met. Each one is resolved in [`docs/assumptions.md`](docs/assumptions.md).
 

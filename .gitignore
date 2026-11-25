@@ -5,3 +5,8 @@ __MACOSX/
 .vscode/
 *.log
 target/
+
+# Demo videos are never committed (store them as CI artifacts or outside the repository)
+demo/*.mp4
+demo/*.webm
+demo/*.mov

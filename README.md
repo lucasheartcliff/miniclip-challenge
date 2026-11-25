@@ -1,22 +1,11 @@
 # Miniclip Challenge
 
-Real-time data pipeline for 8ballpool game events (`init`, `match`, `in-app-purchase`).
+Real-time data pipeline for 8ballpool game events (`init`, `match`, `in-app-purchase`), delivered at all three levels of the Data Engineering challenge: a generator, a Kafka Streams data-quality step, a daily Spark batch job and a per-minute Spark Streaming job. Everything is Java 21, Maven multi-module, and runs with Docker Compose.
 
 ## Challenge material
 
 - Statement: [`challenge/DE Task.pdf`](challenge/DE%20Task.pdf)
 - Event schemas: [`challenge/schemas/`](challenge/schemas/)
-
-## Getting started
-
-Run `./setup.sh` first. It checks the required tools (`asdf`, `docker`), installs the runtimes pinned in `.tool-versions`, creates `.env` from `.env.example`, resolves dependencies and runs the dependency vulnerability scan.
-
-```sh
-./setup.sh
-mvn verify   # build and test all modules
-```
-
-Set `NVD_API_KEY` in `.env` (optional) to make the first vulnerability scan much faster.
 
 ## Scope
 
@@ -26,42 +15,7 @@ Set `NVD_API_KEY` in `.env` (optional) to make the first vulnerability scan much
 | Semi-Pro | Kafka Streams data-quality transformations (uppercase, id -> name mapping), generic and extensible |
 | Pro | Spark Streaming minute aggregations (purchases, revenue, distinct users, revenue and matches by country) |
 
-## Repository layout
-
-The code is organized by component, not by level, so nothing is duplicated. Each level maps to one or more modules:
-
-| Level | Modules | Tag |
-|-------|---------|-----|
-| Beginner | `common`, `generator`, `batch-aggregator` | `level-1-beginner` |
-| Semi-Pro | `normalizer` | `level-2-semi-pro` |
-| Pro | `streaming-aggregator` | `level-3-pro` |
-
-The `batch-aggregator` reads `game-events-clean`, which the `normalizer` produces, so delivery order is `common` -> `generator` -> `normalizer` -> `batch-aggregator` -> `streaming-aggregator`. Consequently `level-1-beginner` is tagged once the `normalizer` is merged. The evolution of the solution is visible in the PR history (one PR per component) and in the tags above.
-
-## Event generator service (Beginner)
-
-A dedicated, containerized service that simulates the 8ballpool game server and publishes events to Kafka.
-
-Acceptance criteria:
-
-- Runs as its own service in Docker Compose and emits events continuously.
-- Generates `init`, `match` and `in-app-purchase` events that validate against `challenge/schemas/`.
-- Respects ordering: a user's `init` is always sent before any other event of that user.
-- `match` events are emitted only at the end of a match, between two users that already sent `init`.
-- Publishes JSON to a Kafka topic (auto-created by Kafka).
-- Event `time` is epoch milliseconds.
-
-## Data quality topics (Semi-Pro)
-
-| Topic | Content |
-|-------|---------|
-| `game-events` | Raw events from the generator |
-| `game-events-clean` | Events after all data-quality rules were applied successfully |
-| `game-events-unknown` | Events that could not be fully transformed (e.g. an id with no mapping). Sent unchanged, so they can be inspected and reprocessed |
-
-An event never goes to both output topics.
-
-## Data flow
+## Architecture
 
 ```
 generator --> game-events --> normalizer (Kafka Streams) --+--> game-events-clean --+--> Spark batch (daily)       --> Parquet
@@ -69,15 +23,130 @@ generator --> game-events --> normalizer (Kafka Streams) --+--> game-events-clea
                                                            \--> game-events-unknown (inspection / reprocessing)
 ```
 
-Both Spark jobs read only from `game-events-clean`, so batch and streaming numbers are consistent. Nothing downstream reads the raw topic. Both jobs write their results as Parquet files to a Docker volume, so the output outlives the job and integration tests can read it back.
+Both Spark jobs read only from `game-events-clean`, so batch and streaming numbers are consistent. Nothing downstream reads the raw topic. An event goes to exactly one of `clean` and `unknown`. Both jobs write Parquet files to a Docker volume, so the output outlives the job. How the pipeline behaves wherever the statement is open (country of a purchase, late events, time, outputs) is in [`docs/assumptions.md`](docs/assumptions.md).
+
+## Quick start
+
+**First step: run `./setup.sh`.** It checks the required tools (`asdf`, `docker`), installs the runtimes pinned in `.tool-versions`, creates `.env` from `.env.example`, writes `JAVA_VERSION` into `.env`, resolves dependencies and runs the dependency vulnerability scan. Set `NVD_API_KEY` in `.env` (optional) to make the first scan much faster.
+
+```sh
+./setup.sh                          # tools, runtimes, .env, dependencies, vulnerability scan
+mvn -B package -DskipTests          # builds the module jars; the Docker images are built from them
+docker compose up -d --build        # kafka, generator, normalizer, streaming-aggregator
+docker compose logs -f generator normalizer streaming-aggregator   # JSON logs with progress counters
+docker compose --profile batch run --rm --build batch-aggregator  # daily job, on demand (BATCH_DAY=yyyy-MM-dd for another day)
+docker compose down                 # keeps the data volumes; add -v to delete them
+```
+
+Start one service and what it needs:
+
+| Service | Command | Needs |
+|---------|---------|-------|
+| Kafka only | `docker compose up -d kafka` (then `scripts/smoke-kafka.sh`) | nothing |
+| Generator | `docker compose up -d --build kafka generator` | Kafka |
+| Normalizer | `docker compose up -d --build kafka generator normalizer` | Kafka; the generator (or any producer) feeds it |
+| Streaming job | `docker compose up -d --build kafka generator normalizer streaming-aggregator` | the normalizer |
+| Batch job | `docker compose --profile batch run --rm --build batch-aggregator` | clean events already in Kafka |
+
+**Light run** (a laptop with little memory): fewer partitions and a lower rate (`SPARK_MASTER` and `SPARK_HEAP` can also be lowered; smaller values were not tested).
+
+```sh
+KAFKA_PARTITIONS=2 GENERATOR_EVENTS_PER_SECOND=100 \
+  docker compose up -d --build kafka generator normalizer streaming-aggregator
+```
+
+The services have CPU and memory caps in `docker-compose.yml` (about 3.7 GB for the four long-running ones at their defaults). The defaults target 5000 events/s ([ADR 0007](docs/adr/0007-target-volume-5000-events-per-second.md)).
+
+## Outputs and where to find them
+
+| Output | Where | How to look |
+|--------|-------|-------------|
+| Raw events | topic `game-events` | Kafka console consumer, below |
+| Clean events | topic `game-events-clean` | same |
+| Events that could not be cleaned (header `reason`: `schema-invalid`, `unmapped-id`, `invalid-value`, `target-exists`, `malformed`, `processing-error`) | topic `game-events-unknown` | same |
+| Daily distinct users by country and platform | Parquet `daily/day=YYYY-MM-DD/` in volume `parquet-output` | copy the volume, below |
+| Per-minute purchases, revenue, distinct users | Parquet `minute_global/` in the same volume | same |
+| Per-minute revenue and matches by country | Parquet `minute_by_country/` in the same volume | same |
+
+```sh
+docker compose exec kafka /opt/kafka/bin/kafka-console-consumer.sh \
+  --bootstrap-server localhost:9092 --topic game-events-clean --from-beginning --max-messages 5
+docker compose cp streaming-aggregator:/data/output ./output   # then read ./output with any Parquet reader
+```
+
+Dataset columns are in [`docs/assumptions.md`](docs/assumptions.md#outputs-q4-q11). The Parquet files are written by the jobs as plain files; there is no query layer.
+
+## Configuration
+
+Each module reads environment variables; the full table of each module is in its README. The Compose file passes the ones below, and `.env` (copied from `.env.example`) holds the ones for Compose itself.
+
+| Module | Main variables | Details |
+|--------|----------------|---------|
+| Compose / `.env` | `KAFKA_PARTITIONS` (6), `KAFKA_EXTERNAL_PORT` (29092), `JAVA_VERSION` (set by `setup.sh`), `SPARK_MASTER` (`local[2]`), `SPARK_HEAP` (768m) | `docker-compose.yml`, `.env.example` |
+| `generator` | `GENERATOR_EVENTS_PER_SECOND` (5000), `GENERATOR_SEED` (42), `GENERATOR_LATE_SHARE`, `GENERATOR_VERY_LATE_SHARE` | [`generator/README.md`](generator/README.md) |
+| `normalizer` | `NORMALIZER_STREAM_THREADS` (= `KAFKA_PARTITIONS`), topic names | [`normalizer/README.md`](normalizer/README.md) |
+| `batch-aggregator` | `BATCH_DAY` (today, UTC), `BATCH_TOPIC`, `BATCH_OUTPUT` | [`batch-aggregator/README.md`](batch-aggregator/README.md) |
+| `streaming-aggregator` | `STREAMING_WATERMARK_SECONDS` (120), `STREAMING_STATE_TTL_HOURS` (24), `STREAMING_TRIGGER_SECONDS` (10) | [`streaming-aggregator/README.md`](streaming-aggregator/README.md) |
+
+Services reach Kafka at `kafka:9092`; tools on the host use `localhost:29092` (loopback only, no authentication). The volumes are `kafka-data`, `parquet-output` and `spark-checkpoints`.
+
+## Tests
+
+| Layer | Command | Needs |
+|-------|---------|-------|
+| Unit | `mvn test` | nothing |
+| Unit + integration (real Kafka in a container, Spark in local mode) | `mvn verify` | Docker |
+| One module | `mvn verify -pl normalizer -am` (replace the module) | Docker |
+| Shell scripts | `scripts/test-java-version.sh`, `shellcheck setup.sh scripts/*.sh` | `shellcheck` |
+| Formatting | `mvn spotless:check` (`mvn spotless:apply` fixes it) | nothing |
+| End to end | `mvn -B package -DskipTests && mvn -B -pl e2e -am verify -Pe2e` | Docker with `docker compose` |
+| Dependency scan | `mvn -Psecurity verify -DskipTests` | network (NVD) |
+
+Plain `mvn verify` does not run the E2E tests (slow, need Docker and built jars). E2E-1 to E2E-9 **passed** on 2026-11-24 (one complete run, light resource profile); the 5000 events/s load test (NF-5) has not been run. See [`e2e/README.md`](e2e/README.md) and [`docs/test-plan.md`](docs/test-plan.md) for what each test covers and what is missing.
+
+## Repository layout
+
+The code is organized by component, not by level, so nothing is duplicated.
+
+| Path | Content | Level |
+|------|---------|-------|
+| `common` | Event model, schema validation, JSON helpers shared by all modules | Beginner |
+| `generator` | Event generator service | Beginner |
+| `normalizer` | Kafka Streams data-quality service and rule engine | Semi-Pro |
+| `batch-aggregator` | Spark daily batch job | Beginner |
+| `streaming-aggregator` | Spark Structured Streaming per-minute jobs and country state | Pro |
+| `e2e` | End-to-end tests on the Compose stack (`-Pe2e`) | all |
+| `challenge/` | Statement and event schemas (the schemas are packaged into `common`) | |
+| `docs/` | PRD, assumptions, test plan, ADRs, benchmarks, AI usage | |
+| `scripts/` | `java-version.sh`, `smoke-kafka.sh`, `test-java-version.sh` | |
+| `Dockerfile`, `docker-compose.yml`, `setup.sh`, `.tool-versions` | Runtime image (Java version from `.tool-versions`), stack, bootstrap, pinned runtimes | |
+
+The `batch-aggregator` reads `game-events-clean`, which the `normalizer` produces, so delivery order is `common` -> `generator` -> `normalizer` -> `batch-aggregator` -> `streaming-aggregator`. A level tag marks the first commit where that level works end to end in the Compose stack. The Beginner batch job reads the cleaned topic that the normalizer produces (ADR 0013), so it cannot run on real data before the normalizer exists. The tags therefore follow the delivery order: `level-2-semi-pro` on the normalizer merge (generator and normalizer work), `level-1-beginner` on the batch merge (generator, normalizer and batch work) and `level-3-pro` on the final merge (streaming job and E2E suite). `level-2-semi-pro` is thus an ancestor of `level-1-beginner`: levels describe scope, not chronology. How to cut them is in [`docs/test-plan.md`](docs/test-plan.md#9-how-to-cut-the-level-tags). The evolution of the solution is visible in the PR history (one PR per component).
 
 ## Documentation
 
 - [`Requirements.md`](Requirements.md): every requirement of the challenge statement, with ids (`REQ-*`).
 - [`docs/PRD.md`](docs/PRD.md): goals, non-goals, modules, functional and non-functional requirements, risks.
-- [`docs/test-plan.md`](docs/test-plan.md): unit, integration, contract and end-to-end tests per component.
-- [`docs/assumptions.md`](docs/assumptions.md): how the pipeline behaves wherever the challenge statement is open (country attribution, late and duplicate events, outputs, time handling).
+- [`docs/assumptions.md`](docs/assumptions.md): how the pipeline behaves wherever the statement is open.
+- [`docs/test-plan.md`](docs/test-plan.md): unit, integration, contract and end-to-end tests, and how to cut the level tags.
+- [`docs/test-report.html`](docs/test-report.html): every test by name with its last recorded result, per app and category, the last complete E2E run and the QA gap analysis (open it in a browser).
+- [`docs/adr/`](docs/adr/README.md): architecture decision records (23 so far).
+- [`docs/benchmarks.md`](docs/benchmarks.md): measured performance, with the machine that ran it.
+- [`docs/ai-usage.md`](docs/ai-usage.md): how AI tools were used in this project.
+- Module READMEs: [`generator`](generator/README.md), [`normalizer`](normalizer/README.md), [`batch-aggregator`](batch-aggregator/README.md), [`streaming-aggregator`](streaming-aggregator/README.md), [`e2e`](e2e/README.md).
 
-## Status
+## Known limitations
 
-Repository bootstrapped with the challenge files and planning documents. Implementation pending; work is tracked in GitHub issues.
+- **The dependency vulnerability scan is not in CI.** It runs in `setup.sh` and with `mvn -Psecurity verify`, because the NVD download made pull requests fail for reasons unrelated to the code ([ADR 0015](docs/adr/0015-owasp-dependency-scanning.md)). A vulnerable dependency is caught only when someone runs it.
+- **The 5000 events/s load test (NF-5) has not been run**, and the `e2e` CI job has never run on GitHub Actions. E2E-1 to E2E-9 passed locally in one complete run (see [`e2e/README.md`](e2e/README.md)).
+- **Docker is needed** for the integration tests (Testcontainers) and the E2E tests.
+- **Spark runs in local mode** inside one container, not on a cluster. The jars bundle Spark and are large (about 270 MB for the batch job).
+- **Kafka is a single node** with replication factor 1: no fault tolerance for the broker. The topics are auto-created with `KAFKA_PARTITIONS` partitions.
+- **The country state uses processing time** for its expiry (24 h after the last `init`, [ADR 0019](docs/adr/0019-country-state-expiry-processing-time-from-last-init.md)): replaying old events gives them a fresh TTL.
+- **Distinct users are exact** (`collect_set`), so memory grows with the users of an open minute ([ADR 0017](docs/adr/0017-exact-distinct-users-with-collect-set.md)).
+- **The by-country watermark only advances with purchases and matches** of users with a known country ([ADR 0018](docs/adr/0018-by-country-watermark-advances-with-purchases-and-matches.md)); on a very quiet stream its minutes close later than the global ones.
+- **Events with a `time` outside 0 to the year 9999 are ignored by the streaming job.** The schema allows any integer from 0, and a huge value overflowed Spark's timestamp conversion and made the job fail again on every restart. They are dropped without a count.
+- **A past day cannot be recomputed after Kafka's retention** (24 h in the Compose broker): the batch job refuses to replace an existing result with incomplete input unless `BATCH_ALLOW_PARTIAL_OVERWRITE=true`.
+- **Revenue is exact and unrounded** (`decimal(38,18)`, [ADR 0024](docs/adr/0024-revenue-kept-exactly-presentation-rounds.md)): the presentation layer must round and format it. A single value with more than 10 integer digits is read as missing (the purchase is counted, its revenue is left out).
+- **No dedup by event id** (the schemas have none): duplicates are prevented by exactly-once processing, not removed afterwards ([ADR 0006](docs/adr/0006-exactly-once-no-dedup.md)).
+- **Measured performance is limited**: see [`docs/benchmarks.md`](docs/benchmarks.md) for what was measured, on which machine, and what was not (sustained load, the streaming job).

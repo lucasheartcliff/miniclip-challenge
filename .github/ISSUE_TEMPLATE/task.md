@@ -50,6 +50,6 @@ Estimated change: ~<n> lines (target: 400 or less, excluding generated files and
 ## Definition of done
 
 - [ ] Developed in worktree `<issue-number>-<short-slug>`
-- [ ] CI green: lint, test, security scan, build
+- [ ] CI green: lint, test, build
 - [ ] Commit messages reference this issue (`#<n>`)
 - [ ] PR reviewed and merged; worktree and remote branch removed
