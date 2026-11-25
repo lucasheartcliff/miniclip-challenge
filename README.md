@@ -129,7 +129,7 @@ The `batch-aggregator` reads `game-events-clean`, which the `normalizer` produce
 - [`docs/PRD.md`](docs/PRD.md): goals, non-goals, modules, functional and non-functional requirements, risks.
 - [`docs/assumptions.md`](docs/assumptions.md): how the pipeline behaves wherever the statement is open.
 - [`docs/test-plan.md`](docs/test-plan.md): unit, integration, contract and end-to-end tests, and how to cut the level tags.
-- [`docs/test-catalog.html`](docs/test-catalog.html): every test by name, per app and category, with a filter (open it in a browser).
+- [`docs/test-report.html`](docs/test-report.html): every test by name with its last recorded result, per app and category, the last complete E2E run and the QA gap analysis (open it in a browser).
 - [`docs/adr/`](docs/adr/README.md): architecture decision records (23 so far).
 - [`docs/benchmarks.md`](docs/benchmarks.md): measured performance, with the machine that ran it.
 - [`docs/ai-usage.md`](docs/ai-usage.md): how AI tools were used in this project.
