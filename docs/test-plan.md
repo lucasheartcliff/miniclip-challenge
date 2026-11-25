@@ -124,7 +124,7 @@ Each one starts the real infrastructure it needs and checks the module's observa
 
 Run against the full `docker compose` stack by the [`e2e`](../e2e/README.md) module (ADR 0023). Events are published with a fixed input, then results are read from the topics and from the Parquet volume. Time-dependent checks use event time, so they do not depend on wall-clock waits (the few fixed waits are listed in the module README).
 
-**Status: E2E-1 to E2E-9 pass; NF-5 (load at 5000 events/s) has not been run.** The suite ran on 2026-11-24 with a light resource profile (see `docs/benchmarks.md` for the machine): one complete run of the four classes passed 9 of 9 tests in 5 min 58 s. Earlier runs of the same suite had failed, and each failure was a real defect that was fixed (listed below). Details in `e2e/README.md`.
+**Status: E2E-1 to E2E-9 pass locally; on the GitHub runner (2026-11-25) 9 of 10 passed, including NF-5 (load at 5000 events/s, 60 s), and E2E-8 failed on a fixed 10 s pause, now replaced by a wait on the job's progress.** The suite ran on 2026-11-24 with a light resource profile (see `docs/benchmarks.md` for the machine): one complete run of the four classes passed 9 of 9 tests in 5 min 58 s. Earlier runs of the same suite had failed, and each failure was a real defect that was fixed (listed below). Details in `e2e/README.md`.
 
 | Id | Test | Covers | Implemented as | Status |
 |----|------|--------|----------------|--------|
