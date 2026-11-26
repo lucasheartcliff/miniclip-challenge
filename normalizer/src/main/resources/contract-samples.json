@@ -1,0 +1,8 @@
+[
+  { "event-type": "init", "time": 1764590400000, "user-id": 42, "country": "BR", "platform": "android" },
+  { "event-type": "match", "time": 1764590400000, "user-a": "a", "user-b": "b",
+    "user-a-postmatch-info": { "coin-balance-after-match": 10, "level-after-match": 2, "device": "pixel", "platform": "android" },
+    "user-b-postmatch-info": { "coin-balance-after-match": 5, "level-after-match": 1, "device": "iphone", "platform": "ios" },
+    "winner": "a", "game-tier": 3, "duration": 120 },
+  { "event-type": "in-app-purchase", "time": 1764590400000, "purchase_value": 0.99, "user-id": 42, "product-id": "cue-1" }
+]

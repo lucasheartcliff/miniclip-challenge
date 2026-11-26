@@ -30,12 +30,14 @@ public final class StreamsRunner {
   }
 
   /**
-   * Creates the application with the standard rules and schemas.
+   * Creates the application with the standard rules and schemas. The rules are checked against the
+   * clean-event contract first ({@link ContractSelfTest}).
    *
    * @param config service settings
    * @param applicationId consumer group identity
    * @param stats counters updated as events are routed
    * @return a Kafka Streams instance, not started
+   * @throws IllegalStateException when the rules break the clean-event contract
    */
   public static KafkaStreams create(AppConfig config, String applicationId, RoutingStats stats) {
     return new KafkaStreams(
@@ -44,7 +46,7 @@ public final class StreamsRunner {
             config.cleanTopic(),
             config.unknownTopic(),
             EventSchemaValidator.fromClasspath(),
-            Normalizer.standard(),
+            ContractSelfTest.verified(Normalizer.standard()),
             stats),
         properties(config, applicationId));
   }
