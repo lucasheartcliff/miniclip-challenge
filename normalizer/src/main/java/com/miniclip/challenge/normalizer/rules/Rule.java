@@ -6,7 +6,7 @@ import java.util.Set;
 /**
  * A ready-to-run rule.
  *
- * @param sourcePath path of the field to read
+ * @param sourcePath path of the field to read; null when the rule reads the whole event
  * @param targetPath path of the field to write; equal to {@code sourcePath} when the rule
  *     overwrites
  * @param newField true when the rule writes a new field and must never overwrite one
@@ -19,6 +19,19 @@ record Rule(
     boolean newField,
     Set<String> events,
     Transformation transformation) {
+
+  /** Whether the rule reads the whole event instead of one field. */
+  boolean readsWholeEvent() {
+    return sourcePath == null;
+  }
+
+  /**
+   * What the transformation receives: the value of the source field, a copy of the whole event, or
+   * null when the source field is absent and the rule must be skipped.
+   */
+  JsonNode input(JsonNode event) {
+    return readsWholeEvent() ? event.deepCopy() : JsonPaths.get(event, sourcePath);
+  }
 
   /** Whether the rule applies to an event, judged by its {@code event-type}. */
   boolean appliesTo(JsonNode event) {
