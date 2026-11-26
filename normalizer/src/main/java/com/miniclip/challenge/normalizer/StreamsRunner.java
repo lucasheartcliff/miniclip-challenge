@@ -1,7 +1,6 @@
 package com.miniclip.challenge.normalizer;
 
 import com.miniclip.challenge.common.schema.EventSchemaValidator;
-import com.miniclip.challenge.normalizer.rules.Normalizer;
 import java.util.Properties;
 import org.apache.kafka.streams.KafkaStreams;
 import org.apache.kafka.streams.StreamsConfig;
@@ -30,14 +29,17 @@ public final class StreamsRunner {
   }
 
   /**
-   * Creates the application with the standard rules and schemas. The rules are checked against the
-   * clean-event contract first ({@link ContractSelfTest}).
+   * Creates the application with the rules and mappings the settings name ({@link RulesLoader}) and
+   * the standard schemas. The rules are checked against the clean-event contract first ({@link
+   * ContractSelfTest}).
    *
    * @param config service settings
    * @param applicationId consumer group identity
    * @param stats counters updated as events are routed
    * @return a Kafka Streams instance, not started
-   * @throws IllegalStateException when the rules break the clean-event contract
+   * @throws IllegalStateException when the rules break the clean-event contract or a rules file or
+   *     mappings directory cannot be used
+   * @throws IllegalArgumentException when a rule or a mapping is invalid
    */
   public static KafkaStreams create(AppConfig config, String applicationId, RoutingStats stats) {
     return new KafkaStreams(
@@ -46,7 +48,7 @@ public final class StreamsRunner {
             config.cleanTopic(),
             config.unknownTopic(),
             EventSchemaValidator.fromClasspath(),
-            ContractSelfTest.verified(Normalizer.standard()),
+            ContractSelfTest.verified(RulesLoader.load(config.rulesFile(), config.mappingsDir())),
             stats),
         properties(config, applicationId));
   }

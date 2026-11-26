@@ -21,6 +21,21 @@ docker compose logs -f normalizer     # JSON lines; "progress" has the counters 
 | `KAFKA_BOOTSTRAP_SERVERS` | `localhost:29092` (`kafka:9092` in Compose) | Kafka address |
 | `NORMALIZER_RAW_TOPIC` / `_CLEAN_TOPIC` / `_UNKNOWN_TOPIC` | the three names above | Topics |
 | `NORMALIZER_STREAM_THREADS` | 6 | Stream threads; at most one per partition is useful |
+| `NORMALIZER_RULES_FILE` | unset: the shipped `quality-rules.json` | A rules file that replaces the shipped rules |
+| `NORMALIZER_MAPPINGS_DIR` | unset: the shipped mappings | A directory whose `<name>.csv` files add a mapping or replace the shipped one of the same name |
+
+### Rules and mappings at deploy time
+
+Rules and mappings can be changed without rebuilding the image ([ADR 0026](../docs/adr/0026-rules-and-mappings-mounted-at-deploy-time.md)):
+
+```sh
+mkdir -p config/normalizer/mappings
+cp normalizer/src/main/resources/quality-rules.json config/normalizer/   # then edit it
+cp normalizer/src/main/resources/mappings/countries.csv config/normalizer/mappings/   # optional
+docker compose -f docker-compose.yml -f compose.custom-rules.yml up -d --build normalizer
+```
+
+The files are read once at startup, so restart the normalizer after a change; the change applies to events processed after the restart. A missing file, an invalid rule or mapping, a mapping no one provides, or rules that break the contract with the Spark jobs (see below) stop the service with a message. The `starting` log line says where the rules and mappings came from (`image` or the path).
 
 Measured in Compose with the generator at 5000 events/s: 347,955 events in, 347,955 on `game-events-clean`, consumer lag 0.
 

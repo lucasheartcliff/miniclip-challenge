@@ -1,0 +1,12 @@
+# Optional override: the normalizer reads its rules and mappings from ./config/normalizer
+# instead of the ones shipped in the image (ADR 0026). Use it with:
+#   docker compose -f docker-compose.yml -f compose.custom-rules.yml up -d
+# ./config/normalizer must hold quality-rules.json; ./config/normalizer/mappings may hold
+# <name>.csv files that add or replace mappings. See normalizer/README.md.
+services:
+  normalizer:
+    environment:
+      NORMALIZER_RULES_FILE: /config/quality-rules.json
+      NORMALIZER_MAPPINGS_DIR: /config/mappings
+    volumes:
+      - ./config/normalizer:/config:ro

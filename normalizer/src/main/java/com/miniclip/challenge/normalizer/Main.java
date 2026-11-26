@@ -51,11 +51,18 @@ public final class Main {
             "raw", config.rawTopic(),
             "clean", config.cleanTopic(),
             "unknown", config.unknownTopic(),
-            "threads", config.streamThreads()));
+            "threads", config.streamThreads(),
+            "rules", source(config.rulesFile()),
+            "mappings", source(config.mappingsDir())));
     streams.start();
     while (!stopped.await(10, java.util.concurrent.TimeUnit.SECONDS)) {
       log.info("progress", stats.snapshot());
     }
+  }
+
+  /** Where the rules or mappings come from, for the startup log. */
+  private static String source(java.nio.file.Path path) {
+    return path == null ? "image" : path.toString();
   }
 
   private static void pause(Duration duration) {
