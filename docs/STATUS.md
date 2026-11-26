@@ -1,10 +1,10 @@
 # Project status
 
-Updated on 2026-11-25. It says what is done, how well each part was checked, and what is left. Numbers come from [`benchmarks.md`](benchmarks.md); the decisions behind the design are in [`adr/`](adr/README.md).
+Updated on 2026-11-26. It says what is done, how well each part was checked, and what is left. Numbers come from [`benchmarks.md`](benchmarks.md); the decisions behind the design are in [`adr/`](adr/README.md).
 
 ## Summary
 
-All three levels are implemented and merged into `main` (PR #30, merge commit `08c7535`). CI passed on all four jobs (lint, test, build, end-to-end) on the GitHub runner before the merge. The end-to-end job ran the full E2E suite, **10 of 10 tests**, including the 5000 events/s load test (NF-5, 60 s). No branch other than `main` is left on the remote.
+All three levels are implemented and merged into `main` (PR #30, merge commit `08c7535`). CI passed on all four jobs (lint, test, build, end-to-end) on the GitHub runner before the merge. The end-to-end job ran the full E2E suite, **10 of 10 tests**, including the 5000 events/s load test (NF-5, 60 s). The normalizer gaps found by the gap analysis were then resolved or accepted (PRs #36, #37, #38, also merged after green CI). No branch other than `main` is left on the remote.
 
 | Issue | What | How far it was checked |
 |-------|------|------------------------|
@@ -19,6 +19,7 @@ All three levels are implemented and merged into `main` (PR #30, merge commit `0
 | #11, #12 | Streaming: user-to-country state, per-minute aggregations | unit and integration tests, including restart from the checkpoint; run in Compose; exact match with an independent recomputation on 9 closed minutes |
 | #13 | ADRs, final README, E2E module, CI e2e job | E2E-1 to E2E-9 pass locally; 10 of 10 (with NF-5) pass in CI |
 | #31 | Every quality rule declares `new-field`; a new field never overwrites (`target-exists`); optional `events` filter ([ADR 0025](adr/0025-rules-declare-new-field-never-overwrite-silently.md)) | unit tests; CI including E2E |
+| #33, #34, #35 | Normalizer gaps: contract with the Spark jobs checked at startup; rules and mappings mounted at deploy time ([ADR 0026](adr/0026-rules-and-mappings-mounted-at-deploy-time.md)); event-level transformations and rules built in code ([ADR 0027](adr/0027-event-level-transformations.md)). Status per gap: [`gap-analysis-normalizer.html`](gap-analysis-normalizer.html) | unit tests, a mutation check, one new integration test; CI including E2E |
 
 ## Checked in real execution
 
@@ -41,12 +42,11 @@ Details, settings and the machine are in [`benchmarks.md`](benchmarks.md).
 
 ## What is left
 
-1. **Normalizer gaps: review and merge PRs #36, #37 and #38, in that order** (they are stacked). They resolve G6 (contract with the Spark jobs), G1 (rules and mappings mounted at deploy time) and G3/G4 (event-level transformations, rules built in code). G2, G5 and G7 are accepted. See [`gap-analysis-normalizer.html`](gap-analysis-normalizer.html).
-2. **Demo recording scripts (#29).** The branch `29-demo-videos` exists only on the local machine: 3 commits, never pushed. Decide whether to open a PR or drop it. The 90-second video of the passing E2E run was made with the tools in `~/projects/e2e-demo-tools`, outside the repository; videos are never committed.
-3. **Tags.** Not created. Every level was merged into `main` in one merge (`08c7535`), so all three tags would point to it. Rule and commands: [`test-plan.md`](test-plan.md) section 9.
-4. **CI and security.** Decide whether to restore the dependency scan (set the `NVD_API_KEY` repository secret, then add the job back as ADR 0015 describes).
-5. **Open questions to the recruiter** (`Q1` to `Q15` in [`assumptions.md`](assumptions.md)): only volume, levels, invalid events and AI use have answers; the rest are still assumptions.
-6. **Optional: the 10-minute load test.** `mvn -B -ntp -pl e2e -am verify -Pe2e -Dit.test=LoadE2E -De2e.load.seconds=600`. It needs a free machine; stop the other Docker containers first.
+1. **Demo recording scripts (#29).** The branch `29-demo-videos` exists only on the local machine: 3 commits, never pushed. Decide whether to open a PR or drop it. The 90-second video of the passing E2E run was made with the tools in `~/projects/e2e-demo-tools`, outside the repository; videos are never committed.
+2. **Tags.** Not created. Every level was merged into `main` in one merge (`08c7535`), and the normalizer gaps after it, so all three tags would point to the current `main`. Rule and commands: [`test-plan.md`](test-plan.md) section 9.
+3. **CI and security.** Decide whether to restore the dependency scan (set the `NVD_API_KEY` repository secret, then add the job back as ADR 0015 describes).
+4. **Open questions to the recruiter** (`Q1` to `Q15` in [`assumptions.md`](assumptions.md)): only volume, levels, invalid events and AI use have answers; the rest are still assumptions.
+5. **Optional: the 10-minute load test.** `mvn -B -ntp -pl e2e -am verify -Pe2e -Dit.test=LoadE2E -De2e.load.seconds=600`. It needs a free machine; stop the other Docker containers first.
 
 ## Resume
 

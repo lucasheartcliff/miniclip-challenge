@@ -42,7 +42,7 @@
 <body>
 <main>
 <h1>Normalizer gap analysis</h1>
-<p class="meta">Semi-Pro level (REQ-SP-1..6) and the project owner's rules for adding fields, compared with the implementation after #31, #33, #34 and #35 (PRs #32, #36, #37, #38). Updated 2026-11-25.</p>
+<p class="meta">Semi-Pro level (REQ-SP-1..6) and the project owner's rules for adding fields, compared with the implementation after #31, #33, #34 and #35 (PRs #32, #36, #37, #38). Updated 2026-11-26.</p>
 
 <div class="big">
   <div class="stat"><b class="chip-pass">6 / 6</b><span>PDF requirements met</span></div>
@@ -52,7 +52,7 @@
   <div class="stat"><b class="chip-fail">0</b><span>gaps open</span></div>
 </div>
 
-<div class="note">Every requirement and owner rule is met. The three accepted gaps are recorded decisions, not missing work. The resolutions are in PRs #36, #37 and #38. They are stacked, so merge them in that order.</div>
+<div class="note">Every requirement and owner rule is met. The three accepted gaps are recorded decisions, not missing work. The resolutions were merged into <code>main</code> through PRs #36, #37 and #38, each after a green CI run (lint, test, build, end-to-end).</div>
 
 <h2>1. Challenge requirements (PDF, page 2)</h2>
 <div class="tablewrap"><table>
@@ -108,7 +108,7 @@
 <tr><td class=nowrap>Unit tests</td><td><span class="chip chip-pass">passed</span></td><td><ul><li>common: 82.</li><li>normalizer: 103 on #38, with every stacked change.</li><li>Spark parsing: <code>DailyDistinctUsersTest</code> 8 and <code>MinuteAggregationsTest</code> 17, on #36.</li></ul></td></tr>
 <tr><td class=nowrap>Mutation check</td><td><span class="chip chip-pass">caught</span></td><td>Passing the event itself instead of a copy fails <code>anEventRuleCannotChangeTheEvent</code></td></tr>
 <tr><td class=nowrap>Integration tests (real Kafka)</td><td><span class="chip chip-pass">passed</span></td><td>IT-N-7 (mounted rules and mappings) and IT-N-1, run locally. The full IT suite runs in CI</td></tr>
-<tr><td class=nowrap>E2E suite</td><td><span class="chip chip-stale">CI only</span></td><td>Runs in CI on each PR (#36, #37, #38). Not run locally, to keep the machine light</td></tr>
+<tr><td class=nowrap>E2E suite</td><td><span class="chip chip-pass">passed in CI</span></td><td>Passed in CI on each PR (#36, #37, #38) before the merge. Not run locally, to keep the machine light</td></tr>
 </table>
 <p class="meta">Sources: <code>Requirements.md</code> §5, ADR 0004/0005/0009/0025/0026/0027, <code>normalizer/src/main/…</code>, <code>common/…/CleanEventContract.java</code>, <code>challenge/schemas/*.json</code>, <code>docs/test-plan.md</code>.</p>
 </main>
