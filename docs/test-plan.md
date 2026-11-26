@@ -103,6 +103,7 @@ Each one starts the real infrastructure it needs and checks the module's observa
 | IT-N-4 | `normalizer` | Bytes that are not JSON go to `unknown` with `reason: malformed` and the application keeps running | assumptions |
 | IT-N-5 | `normalizer` | No event appears on both output topics, over a mixed batch of valid and invalid events | assumptions |
 | IT-N-6 | `normalizer` | After a restart in the middle of a batch there are no duplicates on the output (exactly-once) | assumptions |
+| IT-N-7 | `normalizer` | With `NORMALIZER_RULES_FILE` and `NORMALIZER_MAPPINGS_DIR`, the service uses the mounted rules (an extra rule with a new mapping) and a replaced country mapping | REQ-SP-4, gap G1 |
 | IT-B-1 | `batch-aggregator` | Reading a known set of events from Kafka, the Parquet output has the expected rows and values | REQ-B-S3 |
 | IT-B-2 | `batch-aggregator` | Running the same day twice leaves the same rows (partition overwrite, no duplicates) | assumptions |
 | IT-B-3 | `batch-aggregator` | Running two different days does not touch the other day's partition | assumptions |

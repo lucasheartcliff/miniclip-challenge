@@ -1,6 +1,7 @@
 package com.miniclip.challenge.normalizer;
 
 import com.miniclip.challenge.common.Topics;
+import java.nio.file.Path;
 import java.util.Map;
 
 /**
@@ -11,13 +12,19 @@ import java.util.Map;
  * @param cleanTopic {@code NORMALIZER_CLEAN_TOPIC}, default {@code game-events-clean}
  * @param unknownTopic {@code NORMALIZER_UNKNOWN_TOPIC}, default {@code game-events-unknown}
  * @param streamThreads {@code NORMALIZER_STREAM_THREADS}, default 6, one per partition
+ * @param rulesFile {@code NORMALIZER_RULES_FILE}, a rules JSON file; null (the default) for the
+ *     rules shipped in the image
+ * @param mappingsDir {@code NORMALIZER_MAPPINGS_DIR}, a directory whose {@code <name>.csv} files
+ *     add or replace the mapping {@code <name>}; null (the default) for the shipped mappings only
  */
 public record AppConfig(
     String bootstrapServers,
     String rawTopic,
     String cleanTopic,
     String unknownTopic,
-    int streamThreads) {
+    int streamThreads,
+    Path rulesFile,
+    Path mappingsDir) {
 
   /**
    * Reads the settings.
@@ -32,7 +39,13 @@ public record AppConfig(
         env.getOrDefault("NORMALIZER_RAW_TOPIC", Topics.RAW),
         env.getOrDefault("NORMALIZER_CLEAN_TOPIC", Topics.CLEAN),
         env.getOrDefault("NORMALIZER_UNKNOWN_TOPIC", Topics.UNKNOWN),
-        threads(env.get("NORMALIZER_STREAM_THREADS")));
+        threads(env.get("NORMALIZER_STREAM_THREADS")),
+        path(env.get("NORMALIZER_RULES_FILE")),
+        path(env.get("NORMALIZER_MAPPINGS_DIR")));
+  }
+
+  private static Path path(String value) {
+    return value == null || value.isBlank() ? null : Path.of(value.trim());
   }
 
   private static int threads(String value) {

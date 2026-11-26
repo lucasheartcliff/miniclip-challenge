@@ -62,9 +62,18 @@ public final class Normalizer {
    * @return the normalizer
    */
   public static Normalizer standard() {
-    TransformationRegistry registry =
+    return standard(
         TransformationRegistry.standard(
-            Map.of("countries", Mapping.fromClasspath("mappings/countries.csv")));
+            Map.of("countries", Mapping.fromClasspath("mappings/countries.csv"))));
+  }
+
+  /**
+   * The rules shipped with the project ({@code quality-rules.json}) with the given transformations.
+   *
+   * @param registry the available transformations and the mappings they use
+   * @return the normalizer
+   */
+  public static Normalizer standard(TransformationRegistry registry) {
     try (InputStream in =
         Normalizer.class.getClassLoader().getResourceAsStream("quality-rules.json")) {
       if (in == null) {

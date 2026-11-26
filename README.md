@@ -84,7 +84,7 @@ Each module reads environment variables; the full table of each module is in its
 |--------|----------------|---------|
 | Compose / `.env` | `KAFKA_PARTITIONS` (6), `KAFKA_EXTERNAL_PORT` (29092), `JAVA_VERSION` (set by `setup.sh`), `SPARK_MASTER` (`local[2]`), `SPARK_HEAP` (768m) | `docker-compose.yml`, `.env.example` |
 | `generator` | `GENERATOR_EVENTS_PER_SECOND` (5000), `GENERATOR_SEED` (42), `GENERATOR_LATE_SHARE`, `GENERATOR_VERY_LATE_SHARE` | [`generator/README.md`](generator/README.md) |
-| `normalizer` | `NORMALIZER_STREAM_THREADS` (= `KAFKA_PARTITIONS`), topic names | [`normalizer/README.md`](normalizer/README.md) |
+| `normalizer` | `NORMALIZER_STREAM_THREADS` (= `KAFKA_PARTITIONS`), topic names, `NORMALIZER_RULES_FILE` and `NORMALIZER_MAPPINGS_DIR` (rules and mappings mounted at deploy time, `compose.custom-rules.yml`) | [`normalizer/README.md`](normalizer/README.md) |
 | `batch-aggregator` | `BATCH_DAY` (today, UTC), `BATCH_TOPIC`, `BATCH_OUTPUT` | [`batch-aggregator/README.md`](batch-aggregator/README.md) |
 | `streaming-aggregator` | `STREAMING_WATERMARK_SECONDS` (120), `STREAMING_STATE_TTL_HOURS` (24), `STREAMING_TRIGGER_SECONDS` (10) | [`streaming-aggregator/README.md`](streaming-aggregator/README.md) |
 
