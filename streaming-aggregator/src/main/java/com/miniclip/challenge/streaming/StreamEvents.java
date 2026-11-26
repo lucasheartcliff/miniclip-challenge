@@ -8,6 +8,8 @@ import static org.apache.spark.sql.functions.from_json;
 import static org.apache.spark.sql.functions.lit;
 import static org.apache.spark.sql.functions.when;
 
+import com.miniclip.challenge.common.event.CleanEventContract;
+import org.apache.spark.sql.Column;
 import org.apache.spark.sql.Dataset;
 import org.apache.spark.sql.Row;
 import org.apache.spark.sql.types.DataTypes;
@@ -36,13 +38,13 @@ public final class StreamEvents {
   /** The fields of a clean event the job needs. */
   static final StructType SCHEMA =
       new StructType()
-          .add("event-type", DataTypes.StringType)
-          .add("time", DataTypes.LongType)
-          .add("user-id", DataTypes.StringType)
-          .add("user-a", DataTypes.StringType)
-          .add("user-b", DataTypes.StringType)
-          .add("country_name", DataTypes.StringType)
-          .add("purchase_value", PURCHASE_VALUE);
+          .add(CleanEventContract.EVENT_TYPE, DataTypes.StringType)
+          .add(CleanEventContract.TIME, DataTypes.LongType)
+          .add(CleanEventContract.USER_ID, DataTypes.StringType)
+          .add(CleanEventContract.USER_A, DataTypes.StringType)
+          .add(CleanEventContract.USER_B, DataTypes.StringType)
+          .add(CleanEventContract.COUNTRY_NAME, DataTypes.StringType)
+          .add(CleanEventContract.PURCHASE_VALUE, PURCHASE_VALUE);
 
   /**
    * Latest event time the job accepts, 9999-12-31T23:59:59.999Z in epoch milliseconds. The schema
@@ -53,6 +55,11 @@ public final class StreamEvents {
   static final long MAX_EVENT_TIME_MS = 253_402_300_799_999L;
 
   private StreamEvents() {}
+
+  /** A field of the parsed event, quoted because clean field names contain dashes. */
+  private static Column field(String name) {
+    return col("e.`" + name + "`");
+  }
 
   /**
    * Parses the JSON in the {@code value} column.
@@ -65,13 +72,16 @@ public final class StreamEvents {
   public static Dataset<Row> parse(Dataset<Row> raw) {
     return raw.select(from_json(col("value").cast("string"), SCHEMA).as("e"))
         .select(
-            col("e.`event-type`").as("event_type"),
-            when(col("e.time").between(0L, MAX_EVENT_TIME_MS), col("e.time")).as("time"),
-            col("e.`user-id`").as("user_id"),
-            col("e.`user-a`").as("user_a"),
-            col("e.`user-b`").as("user_b"),
-            col("e.country_name").as("country_name"),
-            col("e.purchase_value").as("amount"));
+            field(CleanEventContract.EVENT_TYPE).as("event_type"),
+            when(
+                    field(CleanEventContract.TIME).between(0L, MAX_EVENT_TIME_MS),
+                    field(CleanEventContract.TIME))
+                .as("time"),
+            field(CleanEventContract.USER_ID).as("user_id"),
+            field(CleanEventContract.USER_A).as("user_a"),
+            field(CleanEventContract.USER_B).as("user_b"),
+            field(CleanEventContract.COUNTRY_NAME).as("country_name"),
+            field(CleanEventContract.PURCHASE_VALUE).as("amount"));
   }
 
   /**

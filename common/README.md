@@ -8,6 +8,7 @@ Event model, schema validation and JSON serialization shared by every module.
 |-------|---------|
 | `event.GameEvent` (`InitEvent`, `MatchEvent`, `InAppPurchaseEvent`) | Immutable records for the three event types; the JSON field `event-type` picks the record |
 | `event.EventType` | The three types with their wire name and schema resource |
+| `event.CleanEventContract` | The fields of a clean event the Spark jobs read, by event type; the normalizer checks its rules against it at startup and the Spark schemas take their field names from it |
 | `json.EventJson` | Serialize and deserialize events; parse raw bytes to a tree |
 | `schema.EventSchemaValidator` | Validate a JSON payload against the challenge schemas and return the violations |
 

@@ -3,6 +3,8 @@ package com.miniclip.challenge.batch;
 import static org.apache.spark.sql.functions.col;
 import static org.apache.spark.sql.functions.from_json;
 
+import com.miniclip.challenge.common.event.CleanEventContract;
+import org.apache.spark.sql.Column;
 import org.apache.spark.sql.Dataset;
 import org.apache.spark.sql.Row;
 import org.apache.spark.sql.types.DataTypes;
@@ -14,13 +16,18 @@ public final class CleanEvents {
   /** The fields of a clean event the batch job needs. Other fields are ignored. */
   static final StructType SCHEMA =
       new StructType()
-          .add("event-type", DataTypes.StringType)
-          .add("time", DataTypes.LongType)
-          .add("user-id", DataTypes.StringType)
-          .add("country_name", DataTypes.StringType)
-          .add("platform", DataTypes.StringType);
+          .add(CleanEventContract.EVENT_TYPE, DataTypes.StringType)
+          .add(CleanEventContract.TIME, DataTypes.LongType)
+          .add(CleanEventContract.USER_ID, DataTypes.StringType)
+          .add(CleanEventContract.COUNTRY_NAME, DataTypes.StringType)
+          .add(CleanEventContract.PLATFORM, DataTypes.StringType);
 
   private CleanEvents() {}
+
+  /** A field of the parsed event, quoted because clean field names contain dashes. */
+  private static Column field(String name) {
+    return col("e.`" + name + "`");
+  }
 
   /**
    * Parses the JSON in the {@code value} column.
@@ -32,10 +39,10 @@ public final class CleanEvents {
   public static Dataset<Row> parse(Dataset<Row> raw) {
     return raw.select(from_json(col("value").cast("string"), SCHEMA).as("e"))
         .select(
-            col("e.`event-type`").as("event_type"),
-            col("e.time").as("time"),
-            col("e.`user-id`").as("user_id"),
-            col("e.country_name").as("country_name"),
-            col("e.platform").as("platform"));
+            field(CleanEventContract.EVENT_TYPE).as("event_type"),
+            field(CleanEventContract.TIME).as("time"),
+            field(CleanEventContract.USER_ID).as("user_id"),
+            field(CleanEventContract.COUNTRY_NAME).as("country_name"),
+            field(CleanEventContract.PLATFORM).as("platform"));
   }
 }

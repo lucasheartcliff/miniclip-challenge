@@ -51,6 +51,14 @@ A rule whose field is absent, or whose `events` list does not name the event's t
 | `map-id` | Replaces an id with its name from a mapping; an id with no entry is `unmapped-id` |
 | `to-text` | Turns a string or integer into a string (`42` and `"42"` become the same user) |
 
+## Startup check against the Spark jobs
+
+The Spark jobs read some fields of a clean event by name (`CleanEventContract` in `common`: for example `country_name` and `platform` of an `init`, `user-a` and `user-b` of a `match`). Before it starts, the normalizer cleans one valid sample of each event type ([`contract-samples.json`](src/main/resources/contract-samples.json)) with the loaded rules and checks the result against that contract. A rule that renames or drops one of those fields, leaves one with the wrong type (for example an integer `user-id`), or rejects a valid sample stops the service with a message that names each problem:
+
+```
+The rules break the clean-event contract the Spark jobs rely on: init: missing country_name
+```
+
 ## Extending it
 
 - **A rule for a new field**: add an entry to `quality-rules.json`. No code.

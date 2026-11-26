@@ -57,8 +57,9 @@ Rules:
 | UT-N-5 | A rule for a new field is added by configuration only, no code change | REQ-SP-4, REQ-SP-5 |
 | UT-N-6 | A new transformation is added with one class plus a registry entry; unknown transformation name fails at startup | REQ-SP-4, REQ-SP-5 |
 | UT-N-7 | Rules apply in a defined order; overwriting rules are idempotent when applied twice | correctness |
-| UT-N-8 | Each rule declares `new-field`; invalid combinations of `new-field`, `target` and `events` fail at load time; a new-field rule never overwrites (`target-exists`) and an `events` list limits the rule to those event types | REQ-SP-3, REQ-SP-4, ADR 0025 |
 | UT-N-8 | The mapping file has no duplicate keys and every alpha-2 code is upper-case | data quality |
+| UT-N-9 | Each rule declares `new-field`; invalid combinations of `new-field`, `target` and `events` fail at load time; a new-field rule never overwrites (`target-exists`) and an `events` list limits the rule to those event types | REQ-SP-3, REQ-SP-4, ADR 0025 |
+| UT-N-10 | At startup the normalizer cleans one sample of each event type with the loaded rules and refuses to start when a field the Spark jobs read (`CleanEventContract`) is missing, has the wrong type, or the sample is rejected | data contract, gap G6 |
 
 ### `batch-aggregator`
 
