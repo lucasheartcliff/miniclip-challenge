@@ -60,6 +60,7 @@ Rules:
 | UT-N-8 | The mapping file has no duplicate keys and every alpha-2 code is upper-case | data quality |
 | UT-N-9 | Each rule declares `new-field`; invalid combinations of `new-field`, `target` and `events` fail at load time; a new-field rule never overwrites (`target-exists`) and an `events` list limits the rule to those event types | REQ-SP-3, REQ-SP-4, ADR 0025 |
 | UT-N-10 | At startup the normalizer cleans one sample of each event type with the loaded rules and refuses to start when a field the Spark jobs read (`CleanEventContract`) is missing, has the wrong type, or the sample is rejected | data contract, gap G6 |
+| UT-N-11 | A rule with `"input": "event"` computes a new field from several fields of one event type, sees fields written by earlier rules, cannot change the event, and follows `target-exists`; inconsistent `input`, `field`, `new-field` or transformation kind fail at load time; rules built with `Normalizer.of` pass the same checks | REQ-SP-4, gaps G3 and G4 |
 
 ### `batch-aggregator`
 

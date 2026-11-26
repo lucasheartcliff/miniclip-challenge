@@ -41,10 +41,7 @@ Details, settings and the machine are in [`benchmarks.md`](benchmarks.md).
 
 ## What is left
 
-1. **Normalizer gaps.** See [`gap-analysis-normalizer.html`](gap-analysis-normalizer.html). No requirement is unmet. The open items are:
-   - G1: rules and mappings are read only from the classpath, so a change needs a rebuild.
-   - G2: a new transformation needs a code change.
-   - G3: a transformation sees one field only. It is the one gap that limits which fields can be added, so its scope needs a decision.
+1. **Normalizer gaps: review and merge PRs #36, #37 and #38, in that order** (they are stacked). They resolve G6 (contract with the Spark jobs), G1 (rules and mappings mounted at deploy time) and G3/G4 (event-level transformations, rules built in code). G2, G5 and G7 are accepted. See [`gap-analysis-normalizer.html`](gap-analysis-normalizer.html).
 2. **Demo recording scripts (#29).** The branch `29-demo-videos` exists only on the local machine: 3 commits, never pushed. Decide whether to open a PR or drop it. The 90-second video of the passing E2E run was made with the tools in `~/projects/e2e-demo-tools`, outside the repository; videos are never committed.
 3. **Tags.** Not created. Every level was merged into `main` in one merge (`08c7535`), so all three tags would point to it. Rule and commands: [`test-plan.md`](test-plan.md) section 9.
 4. **CI and security.** Decide whether to restore the dependency scan (set the `NVD_API_KEY` repository secret, then add the job back as ADR 0015 describes).

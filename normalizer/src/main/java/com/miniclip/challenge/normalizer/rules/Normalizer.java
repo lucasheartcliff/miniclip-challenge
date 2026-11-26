@@ -45,14 +45,31 @@ public final class Normalizer {
   public static Normalizer fromJson(InputStream rulesJson, TransformationRegistry registry) {
     try {
       JsonNode root = MAPPER.readTree(rulesJson);
-      List<Rule> rules = new ArrayList<>();
+      List<RuleSpec> specs = new ArrayList<>();
       for (JsonNode node : root.path("rules")) {
-        rules.add(RuleValidator.toRule(MAPPER.treeToValue(node, RuleSpec.class), registry));
+        specs.add(MAPPER.treeToValue(node, RuleSpec.class));
       }
-      return new Normalizer(List.copyOf(rules));
+      return of(specs, registry);
     } catch (IOException e) {
       throw new UncheckedIOException("Cannot read the rules", e);
     }
+  }
+
+  /**
+   * Builds a normalizer from rules written in code. They pass the same checks as rules read from a
+   * file.
+   *
+   * @param specs the rules, in the order they run
+   * @param registry the available transformations
+   * @return the normalizer
+   * @throws IllegalArgumentException when a rule is invalid (see {@link RuleValidator})
+   */
+  public static Normalizer of(List<RuleSpec> specs, TransformationRegistry registry) {
+    List<Rule> rules = new ArrayList<>();
+    for (RuleSpec spec : specs) {
+      rules.add(RuleValidator.toRule(spec, registry));
+    }
+    return new Normalizer(List.copyOf(rules));
   }
 
   /**
@@ -94,14 +111,17 @@ public final class Normalizer {
   public NormalizationResult normalize(JsonNode event) {
     ObjectNode copy = event.deepCopy();
     for (Rule rule : rules) {
-      JsonNode value = JsonPaths.get(copy, rule.sourcePath());
-      if (value == null || !rule.appliesTo(copy)) {
+      if (!rule.appliesTo(copy)) {
+        continue;
+      }
+      JsonNode input = rule.input(copy);
+      if (input == null) {
         continue;
       }
       if (rule.newField() && JsonPaths.get(copy, rule.targetPath()) != null) {
         return new NormalizationResult.Unknown(TARGET_EXISTS);
       }
-      switch (rule.transformation().apply(value)) {
+      switch (rule.transformation().apply(input)) {
         case TransformationResult.Success success ->
             JsonPaths.set(copy, rule.targetPath(), success.value());
         case TransformationResult.Failure failure -> {

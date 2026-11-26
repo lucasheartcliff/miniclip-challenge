@@ -40,7 +40,7 @@ Rules are declarative: a rule names a field, a transformation, whether it writes
 | Case | Behavior |
 |------|----------|
 | Event that does not validate against the schema | Sent unchanged to `game-events-unknown` with the Kafka header `reason: schema-invalid`. |
-| Id with no mapping (for example an unknown country id) | Sent unchanged to `game-events-unknown` with `reason: unmapped-id`. |
+| Id with no mapping (for example an unknown country id) | Sent unchanged to `game-events-unknown` with `reason: unmapped-id`. Country codes are matched exactly, so a lower-case `br` is unmapped too; an `uppercase` rule before `map-id`, in a rules file mounted at deploy time (ADR 0026), accepts them without code. |
 | A rule meets a value it cannot handle (for example a field that must be text but is a number) | Sent unchanged to `game-events-unknown` with `reason: invalid-value`. |
 | A rule that writes a new field finds that field already in the event | Sent unchanged to `game-events-unknown` with `reason: target-exists`; nothing is overwritten. |
 | Bytes that are not valid JSON | The value is read as raw bytes, so it does not stop the Kafka Streams application. The original bytes go to `game-events-unknown` with `reason: malformed`. |

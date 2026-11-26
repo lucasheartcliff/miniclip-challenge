@@ -13,7 +13,7 @@ class RuleValidatorTest {
   private static final TransformationRegistry REGISTRY = TransformationRegistry.standard(Map.of());
 
   private static RuleSpec spec(Boolean newField, String target, List<String> events) {
-    return new RuleSpec("platform", "uppercase", newField, target, null, events);
+    return new RuleSpec("platform", "uppercase", newField, target, null, events, null);
   }
 
   private static String rejection(RuleSpec spec) {

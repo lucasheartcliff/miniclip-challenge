@@ -19,13 +19,36 @@ final class RuleValidator {
    * @param spec the rule as written
    * @param registry the available transformations
    * @return the rule
-   * @throws IllegalArgumentException when {@code new-field}, {@code target} or {@code events} are
-   *     inconsistent, or the transformation or mapping is unknown
+   * @throws IllegalArgumentException when {@code input}, {@code field}, {@code new-field}, {@code
+   *     target} or {@code events} are inconsistent, or the transformation or mapping is unknown
    */
   static Rule toRule(RuleSpec spec, TransformationRegistry registry) {
+    checkInput(spec);
     String target = targetOf(spec);
     Set<String> events = eventsOf(spec);
-    return new Rule(spec.field(), target, spec.newField(), events, registry.create(spec));
+    String source = spec.readsWholeEvent() ? null : spec.field();
+    return new Rule(source, target, spec.newField(), events, registry.create(spec));
+  }
+
+  private static void checkInput(RuleSpec spec) {
+    String input = spec.input();
+    if (input != null
+        && !input.equals(RuleSpec.FIELD_INPUT)
+        && !input.equals(RuleSpec.EVENT_INPUT)) {
+      throw invalid(spec, "has an unknown input: " + input + " (use field or event)");
+    }
+    if (!spec.readsWholeEvent()) {
+      if (spec.field() == null || spec.field().isBlank()) {
+        throw invalid(spec, "must name the field it transforms");
+      }
+      return;
+    }
+    if (spec.field() != null) {
+      throw invalid(spec, "reads the whole event, so it cannot name a field");
+    }
+    if (!Boolean.TRUE.equals(spec.newField())) {
+      throw invalid(spec, "reads the whole event, so it must write a new field (new-field true)");
+    }
   }
 
   private static String targetOf(RuleSpec spec) {
@@ -65,6 +88,6 @@ final class RuleValidator {
   }
 
   private static IllegalArgumentException invalid(RuleSpec spec, String problem) {
-    return new IllegalArgumentException("Rule for '" + spec.field() + "' " + problem);
+    return new IllegalArgumentException("Rule for '" + spec.label() + "' " + problem);
   }
 }

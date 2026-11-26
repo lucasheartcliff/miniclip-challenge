@@ -1,7 +1,9 @@
 package com.miniclip.challenge.normalizer.rules;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 
 /**
@@ -11,6 +13,7 @@ import java.util.function.Function;
 public final class TransformationRegistry {
 
   private final Map<String, Function<RuleSpec, Transformation>> factories = new HashMap<>();
+  private final Set<String> eventLevel = new HashSet<>();
 
   /**
    * Registers a transformation.
@@ -24,6 +27,22 @@ public final class TransformationRegistry {
     if (factories.putIfAbsent(name, factory) != null) {
       throw new IllegalArgumentException("Transformation already registered: " + name);
     }
+    return this;
+  }
+
+  /**
+   * Registers a transformation that reads the whole event. Rules use it with {@code "input":
+   * "event"}. Field and event-level transformations share one set of names.
+   *
+   * @param name the name rules use
+   * @param factory builds the transformation from the rule that uses it
+   * @return this registry
+   * @throws IllegalArgumentException when the name is already registered
+   */
+  public TransformationRegistry registerEventLevel(
+      String name, Function<RuleSpec, EventTransformation> factory) {
+    register(name, spec -> factory.apply(spec)::apply);
+    eventLevel.add(name);
     return this;
   }
 
@@ -54,16 +73,28 @@ public final class TransformationRegistry {
    *
    * @param spec the rule
    * @return the transformation
-   * @throws IllegalArgumentException when the name is not registered
+   * @throws IllegalArgumentException when the name is not registered, or the rule's input does not
+   *     match the transformation (one field or the whole event)
    */
   public Transformation create(RuleSpec spec) {
     Function<RuleSpec, Transformation> factory = factories.get(spec.transformation());
     if (factory == null) {
       throw new IllegalArgumentException(
           "Rule for '"
-              + spec.field()
+              + spec.label()
               + "' uses an unknown transformation: "
               + spec.transformation());
+    }
+    boolean readsEvent = eventLevel.contains(spec.transformation());
+    if (readsEvent != spec.readsWholeEvent()) {
+      throw new IllegalArgumentException(
+          "Rule for '"
+              + spec.label()
+              + "' uses "
+              + spec.transformation()
+              + (readsEvent
+                  ? ", which reads the whole event, so the rule needs \"input\": \"event\""
+                  : ", which reads one field, so the rule cannot have \"input\": \"event\""));
     }
     return factory.apply(spec);
   }

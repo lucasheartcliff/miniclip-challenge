@@ -51,7 +51,8 @@ Rules live in [`quality-rules.json`](src/main/resources/quality-rules.json) and 
 
 | Key | Meaning |
 |-----|---------|
-| `field` | Path of the field to read; dots reach nested fields (`user-a-postmatch-info.platform`) |
+| `input` | Optional. `field` (default): the transformation receives the value of `field`. `event`: it receives a copy of the whole event and the rule must have no `field` and `new-field: true` ([ADR 0027](../docs/adr/0027-event-level-transformations.md)) |
+| `field` | Path of the field to read; dots reach nested fields (`user-a-postmatch-info.platform`). Required unless `input` is `event` |
 | `transformation` | Name of a registered transformation |
 | `new-field` | Required. `false`: the result overwrites `field`. `true`: the result goes to `target` and `field` is kept |
 | `target` | Name (path) of the new field; required when `new-field` is true, forbidden when it is false, must differ from `field` |
@@ -83,7 +84,23 @@ The rules break the clean-event contract the Spark jobs rely on: init: missing c
 registry.register("trim", spec -> value -> new TransformationResult.Success(TextNode.valueOf(value.asText().trim())));
 ```
 
-A rule that names an unknown transformation or mapping fails when the rules are loaded, not at run time.
+- **A new field computed from the whole event** (several fields, or fields written by earlier rules): implement `EventTransformation`, register it with `registerEventLevel`, and add a rule with `"input": "event"`. Such a rule must write a new field, and it receives a copy of the event, so it cannot change other fields:
+
+```java
+registry.registerEventLevel("big-gold-purchase", spec -> event ->
+    new TransformationResult.Success(BooleanNode.valueOf(
+        event.path("purchase_value").asDouble() >= 20
+            && event.path("product-id").asText().endsWith("-gold"))));
+```
+
+```json
+{ "input": "event", "events": ["in-app-purchase"], "transformation": "big-gold-purchase",
+  "new-field": true, "target": "big_gold_purchase" }
+```
+
+- **Rules written in code**: `Normalizer.of(List<RuleSpec>, registry)` runs the same checks as a rules file.
+
+A rule that names an unknown transformation or mapping, or a transformation of the wrong kind for its `input`, fails when the rules are loaded, not at run time. A new transformation of either kind is code, so it is registered in `TransformationRegistry.standard` and ships with the image; rules mounted at deploy time can use it.
 
 ## Country mapping
 

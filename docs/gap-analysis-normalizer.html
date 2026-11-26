@@ -35,84 +35,82 @@
   li.t:first-child { border-top:0; } .r { flex:1 1 40%; } li.t code { color:var(--dim); } .note-line { flex:1 0 100%; color:var(--warn); font-size:12.5px; }
   li.hide,.group.hide,section.cat.hide { display:none; }
 
-  .sev-high{color:var(--bad)} .sev-med{color:var(--warn)} .sev-low{color:var(--dim)}
   pre { background:var(--code); padding:10px 12px; border-radius:6px; overflow-x:auto; font-size:12.5px; }
-  td.nowrap { white-space:nowrap; }
-  .tablewrap { overflow-x:auto; }
+  td.nowrap { white-space:nowrap; } .tablewrap { overflow-x:auto; }
 </style>
 </head>
 <body>
 <main>
 <h1>Normalizer gap analysis</h1>
-<p class="meta">Semi-Pro level (REQ-SP-1..6) and the project owner's rules for adding fields, compared with the implementation on branch <code>31-rule-new-field</code> (commit <code>18fc3bd</code>, based on <code>integration</code>). Generated 2026-11-25.</p>
+<p class="meta">Semi-Pro level (REQ-SP-1..6) and the project owner's rules for adding fields, compared with the implementation after #31, #33, #34 and #35 (PRs #32, #36, #37, #38). Updated 2026-11-25.</p>
 
 <div class="big">
-  <div class="stat"><b class="chip-pass">5 / 6</b><span>PDF requirements fully met (1 partial)</span></div>
-  <div class="stat"><b class="chip-pass">4 / 5</b><span>owner rules fully met (1 partial)</span></div>
-  <div class="stat"><b class="chip-stale">3</b><span>medium gaps</span></div>
-  <div class="stat"><b>4</b><span>low gaps</span></div>
-  <div class="stat"><b class="chip-fail">0</b><span>high gaps</span></div>
+  <div class="stat"><b class="chip-pass">6 / 6</b><span>PDF requirements met</span></div>
+  <div class="stat"><b class="chip-pass">5 / 5</b><span>owner rules met</span></div>
+  <div class="stat"><b class="chip-pass">4</b><span>gaps resolved (G1, G3, G4, G6)</span></div>
+  <div class="stat"><b>3</b><span>gaps accepted (G2, G5, G7)</span></div>
+  <div class="stat"><b class="chip-fail">0</b><span>gaps open</span></div>
 </div>
 
-<div class="note">No requirement is unmet. The partial items are about <em>how</em> the component is extended: through a rebuild instead of at deploy time (G1, G2), and only one field at a time (G3). The rule "declare whether a rule creates a new field, never overwrite it" is implemented in #31, which is committed locally and not pushed.</div>
+<div class="note">Every requirement and owner rule is met. The three accepted gaps are recorded decisions, not missing work. The resolutions are in PRs #36, #37 and #38. They are stacked, so merge them in that order.</div>
 
 <h2>1. Challenge requirements (PDF, page 2)</h2>
 <div class="tablewrap"><table>
 <tr><th>Id</th><th>Requirement</th><th>Status</th><th>Implementation</th><th>Evidence</th></tr>
-<tr><td class=nowrap>REQ-SP-1</td><td>A set of rules changes each column that needs data-quality transformations</td><td><span class="chip chip-pass">met</span></td><td>Declarative rules in <code>quality-rules.json</code>, one rule per field, run in file order (<code>Normalizer</code>)</td><td>UT-N-1, UT-N-7</td></tr>
+<tr><td class=nowrap>REQ-SP-1</td><td>A set of rules changes each column that needs data-quality transformations</td><td><span class="chip chip-pass">met</span></td><td>Declarative rules in <code>quality-rules.json</code>, run in file order (<code>Normalizer</code>)</td><td>UT-N-1, UT-N-7</td></tr>
 <tr><td class=nowrap>REQ-SP-2</td><td>Uppercase a field (e.g. <code>platform</code>)</td><td><span class="chip chip-pass">met</span></td><td><code>uppercase</code> on <code>platform</code> and on both post-match <code>platform</code> fields; fixed locale</td><td>UT-N-1, IT-N-1</td></tr>
-<tr><td class=nowrap>REQ-SP-3</td><td>Map an id to a name (e.g. <code>country_id</code> to <code>country_name</code>)</td><td><span class="chip chip-pass">met</span></td><td><code>map-id</code> with <code>mappings/countries.csv</code> (249 ISO 3166-1 alpha-2 codes). Writes the new field <code>country_name</code> and keeps <code>country</code>. An unknown id goes to <code>game-events-unknown</code> with <code>unmapped-id</code></td><td>UT-N-2, UT-N-3, IT-N-1, IT-N-2, E2E-9</td></tr>
-<tr><td class=nowrap>REQ-SP-4</td><td>Extensible: other fields and other transformations can be added</td><td><span class="chip chip-stale">partial</span></td><td>A rule for a new field is configuration only. A new transformation is one class plus one <code>register</code> call. See gaps G1–G4: changes still need a rebuild, and a transformation sees only one value</td><td>UT-N-5, UT-N-6</td></tr>
-<tr><td class=nowrap>REQ-SP-5</td><td>Generic code</td><td><span class="chip chip-pass">met</span></td><td>The engine knows no field names. <code>Transformation</code> is a functional interface, and the registry resolves names at load time. The engine does not depend on Kafka</td><td>UT-N-5, UT-N-6</td></tr>
-<tr><td class=nowrap>REQ-SP-6</td><td>Read from a Kafka topic and write to another after the transformations</td><td><span class="chip chip-pass">met</span></td><td>Kafka Streams with <code>exactly_once_v2</code>: <code>game-events</code> to <code>game-events-clean</code> / <code>game-events-unknown</code></td><td>IT-N-1, IT-N-2, E2E suite</td></tr>
+<tr><td class=nowrap>REQ-SP-3</td><td>Map an id to a name (e.g. <code>country_id</code> to <code>country_name</code>)</td><td><span class="chip chip-pass">met</span></td><td><code>map-id</code> with <code>countries.csv</code> (249 ISO alpha-2 codes). Writes the new field <code>country_name</code> and keeps <code>country</code>. An unknown id goes to <code>unknown</code> with <code>unmapped-id</code></td><td>UT-N-2, UT-N-3, IT-N-1, IT-N-2, E2E-9</td></tr>
+<tr><td class=nowrap>REQ-SP-4</td><td>Extensible: other fields and other transformations can be added</td><td><span class="chip chip-pass">met</span></td><td><ul><li>A new field is one rule, editable at deploy time (ADR 0026).</li><li>A new transformation is one class plus <code>register</code>, or <code>registerEventLevel</code> for a field derived from the whole event (ADR 0027).</li><li>Changes are checked at startup against the contract with the Spark jobs (#33).</li></ul></td><td>UT-N-5, UT-N-6, UT-N-9..11, IT-N-7</td></tr>
+<tr><td class=nowrap>REQ-SP-5</td><td>Generic code</td><td><span class="chip chip-pass">met</span></td><td>The engine knows no field names. Both kinds of transformation are resolved by name at load time. The engine does not depend on Kafka</td><td>UT-N-5, UT-N-6, UT-N-11</td></tr>
+<tr><td class=nowrap>REQ-SP-6</td><td>Read from a Kafka topic and write to another after the transformations</td><td><span class="chip chip-pass">met</span></td><td>Kafka Streams with <code>exactly_once_v2</code>: <code>game-events</code> to <code>game-events-clean</code> / <code>game-events-unknown</code></td><td>IT-N-1..7, E2E suite</td></tr>
 </table></div>
 
 <h2>2. Project owner's rules</h2>
 <div class="tablewrap"><table>
 <tr><th>Id</th><th>Rule</th><th>Status</th><th>Implementation</th><th>Evidence</th></tr>
-<tr><td class=nowrap>D-1</td><td>Country in the event is an ISO alpha-2 code; the normalizer maps it to a name</td><td><span class="chip chip-pass">met</span></td><td><code>country</code> = <code>"BR"</code> gives <code>country_name</code> = <code>"BRAZIL"</code> (ADR 0009)</td><td>UT-N-2</td></tr>
-<tr><td class=nowrap>D-2</td><td>Each rule states whether it creates an additional field; if not, it overwrites</td><td><span class="chip chip-pass">met</span></td><td>Required <code>new-field</code>. <code>false</code> overwrites <code>field</code>. <code>true</code> requires <code>target</code> ≠ <code>field</code> and keeps the original (ADR 0025, #31)</td><td>RuleValidatorTest (9), UT-N-9</td></tr>
-<tr><td class=nowrap>D-3</td><td>A new field never overwrites an existing value</td><td><span class="chip chip-pass">met</span></td><td>An existing target is rejected: the event goes to <code>unknown</code> with <code>target-exists</code>, unchanged</td><td>NormalizerTest: <code>aNewFieldRuleNeverOverwrites…</code>, <code>…ExplicitlyNull…</code>, <code>twoNewFieldRules…</code></td></tr>
-<tr><td class=nowrap>D-4</td><td>Add fields for a given event type</td><td><span class="chip chip-pass">met</span></td><td>Optional <code>events</code> list on a rule. An unknown or empty list fails at startup. The shipped rules now name their event types</td><td>NormalizerTest: <code>aRuleLimitedToAnEventType…</code>, <code>aSkippedEventType…</code></td></tr>
-<tr><td class=nowrap>D-5</td><td>Add fields programmatically</td><td><span class="chip chip-stale">partial</span></td><td>Through the rules file and <code>TransformationRegistry.register</code>. There is no Java API to build rules without JSON, and a transformation cannot read other fields of the event (G3, G4)</td><td>UT-N-6</td></tr>
+<tr><td class=nowrap>D-1</td><td>Country in the event is an ISO alpha-2 code; the normalizer maps it to a name</td><td><span class="chip chip-pass">met</span></td><td><code>"BR"</code> gives <code>country_name</code> = <code>"BRAZIL"</code> (ADR 0009)</td><td>UT-N-2</td></tr>
+<tr><td class=nowrap>D-2</td><td>Each rule states whether it creates an additional field; if not, it overwrites</td><td><span class="chip chip-pass">met</span></td><td>Required <code>new-field</code>. <code>false</code> overwrites. <code>true</code> requires <code>target</code> ≠ <code>field</code> and keeps the original (ADR 0025)</td><td>RuleValidatorTest, UT-N-9</td></tr>
+<tr><td class=nowrap>D-3</td><td>A new field never overwrites an existing value</td><td><span class="chip chip-pass">met</span></td><td>An existing target sends the event to <code>unknown</code> with <code>target-exists</code>, unchanged. This also applies to event-level rules</td><td>NormalizerTest, EventLevelRulesTest</td></tr>
+<tr><td class=nowrap>D-4</td><td>Add fields for a given event type</td><td><span class="chip chip-pass">met</span></td><td>Optional <code>events</code> list; an unknown or empty list fails at startup</td><td>NormalizerTest, EventLevelRulesTest</td></tr>
+<tr><td class=nowrap>D-5</td><td>Add fields programmatically</td><td><span class="chip chip-pass">met</span></td><td><ul><li><code>Normalizer.of(List&lt;RuleSpec&gt;, registry)</code> builds rules in Java with the same checks.</li><li><code>EventTransformation</code> derives a field from the whole event.</li><li>Rules and mappings can be mounted at deploy time.</li></ul></td><td>UT-N-11, IT-N-7</td></tr>
 </table></div>
 
 <h2>3. Gaps</h2>
 <div class="tablewrap"><table>
-<tr><th>Id</th><th>Severity</th><th>Gap</th><th>Impact</th><th>Recommendation</th><th>Effort</th></tr>
-<tr><td class=nowrap>G1</td><td><span class="chip sev-med">medium</span></td><td>Rules and mappings are read only from the classpath (<code>Normalizer.standard()</code> in <code>StreamsRunner</code>). Changing a rule or adding a country means rebuilding the image.</td><td>Extensibility is configuration in the source, not at deploy time. An operator cannot add a rule to a running environment.</td><td>Add <code>NORMALIZER_RULES_FILE</code> and <code>NORMALIZER_MAPPINGS_DIR</code> (classpath stays the default), mounted as a read-only volume. Validation at startup is already in place.</td><td>S</td></tr><tr><td class=nowrap>G2</td><td><span class="chip sev-med">medium</span></td><td>A new transformation needs a change to <code>TransformationRegistry.standard</code> and a rebuild. There is no discovery mechanism.</td><td>Accepted in ADR 0004 ("one class plus one registry entry"), but a third party cannot ship a transformation without editing the normalizer.</td><td>If needed: <code>ServiceLoader</code> discovery of <code>Transformation</code> factories from extra jars. Not recommended for this scope (YAGNI).</td><td>M</td></tr><tr><td class=nowrap>G3</td><td><span class="chip sev-med">medium</span></td><td><code>Transformation.apply</code> receives only the value of one field. A new field cannot be derived from several fields (e.g. <code>is_premium</code> from <code>purchase_value</code> and <code>product-id</code>), from the event type, or from a constant.</td><td>"Add fields for a given event" covers 1-field-to-1-field derivations only.</td><td>Add an event-level transformation (input: the whole event, read-only; output: the new value), with the same <code>new-field</code>/<code>target</code> rules. Decide first whether such cases are in scope.</td><td>M</td></tr><tr><td class=nowrap>G4</td><td><span class="chip sev-low">low</span></td><td>No Java API to build rules in code. <code>Normalizer</code> is built only from a JSON stream, and <code>RuleValidator</code> is package-private.</td><td>Tests and embedders must write JSON. Minor.</td><td><code>Normalizer.of(List&lt;RuleSpec&gt;, registry)</code> through the same validator.</td><td>S</td></tr><tr><td class=nowrap>G5</td><td><span class="chip sev-low">low</span></td><td>The official schemas use <code>additionalProperties: false</code>, so a raw event that already has a top-level target is rejected earlier as <code>schema-invalid</code>. <code>target-exists</code> only fires for nested targets or two rules writing one target.</td><td>The protection is correct but mostly latent, so there is no IT or E2E for it.</td><td>Keep it as defense in depth (ADR 0025). Add an IT only if the schemas are relaxed.</td><td>-</td></tr><tr><td class=nowrap>G6</td><td><span class="chip sev-low">low</span></td><td>The clean topic has no published schema. The Spark jobs read <code>country_name</code>, <code>platform</code> and <code>user-id</code> by name.</td><td>Renaming a target in the rules would give nulls downstream instead of an error. Example: <code>country_name</code> renamed drops every country from the per-country metrics.</td><td>A contract test that loads the shipped rules and checks the fields the Spark schemas need (<code>StreamEvents.SCHEMA</code>, <code>CleanEvents.SCHEMA</code>).</td><td>S</td></tr><tr><td class=nowrap>G7</td><td><span class="chip sev-low">low</span></td><td><code>map-id</code> is case-sensitive, and the schema accepts any 1–100 character <code>country</code>. <code>"br"</code> or <code>"Brazil"</code> becomes <code>unmapped-id</code>.</td><td>Correct by contract (ISO alpha-2 upper-case, D-1). Events with lower-case codes are not lost: they go to <code>unknown</code>.</td><td>Keep. Alternatively, an <code>uppercase</code> overwrite rule on <code>country</code> before <code>map-id</code>, if lower-case producers are expected.</td><td>XS</td></tr>
+<tr><th>Id</th><th>Gap</th><th>Status</th><th>Resolution or reason</th></tr>
+<tr><td class=nowrap>G1</td><td>Rules and mappings read only from the classpath; a change needed an image rebuild</td><td><span class="chip chip-pass">resolved</span><br><span class="cls">#34 · ADR 0026</span></td><td><code>NORMALIZER_RULES_FILE</code> and <code>NORMALIZER_MAPPINGS_DIR</code>; optional <code>compose.custom-rules.yml</code>. Read once at startup; a restart applies the change</td></tr>
+<tr><td class=nowrap>G2</td><td>A new transformation needs code and a rebuild; no plugin discovery</td><td><span class="chip chip-none">accepted</span></td><td>Kept as decided in ADR 0004: one class plus one registration. Mounted rules can use every transformation the image registers. Plugin discovery would add complexity with no use in this scope</td></tr>
+<tr><td class=nowrap>G3</td><td>A transformation saw one field only</td><td><span class="chip chip-pass">resolved</span><br><span class="cls">#35 · ADR 0027</span></td><td><code>EventTransformation</code> with <code>"input": "event"</code> receives a copy of the whole event. It must write a new field and follows <code>target-exists</code></td></tr>
+<tr><td class=nowrap>G4</td><td>No Java API to build rules</td><td><span class="chip chip-pass">resolved</span><br><span class="cls">#35 · ADR 0027</span></td><td><code>Normalizer.of(List&lt;RuleSpec&gt;, registry)</code>; <code>fromJson</code> goes through it</td></tr>
+<tr><td class=nowrap>G5</td><td><code>target-exists</code> rarely fires: the schemas reject extra top-level fields first</td><td><span class="chip chip-none">accepted</span></td><td>Defense in depth, as recorded in ADR 0025. It fires for nested targets, two rules writing one target, and event-level rules on existing fields</td></tr>
+<tr><td class=nowrap>G6</td><td>No contract between the clean topic and the Spark jobs</td><td><span class="chip chip-pass">resolved</span><br><span class="cls">#33</span></td><td><code>CleanEventContract</code> in <code>common</code>; the Spark schemas use it; the normalizer refuses to start when its rules break it</td></tr>
+<tr><td class=nowrap>G7</td><td><code>map-id</code> is case-sensitive: <code>"br"</code> becomes <code>unmapped-id</code></td><td><span class="chip chip-none">accepted</span></td><td>Contract D-1: upper-case ISO alpha-2 codes. Other codes go to <code>unknown</code> and are not lost. If lower-case producers appear, an <code>uppercase</code> rule before <code>map-id</code> in a mounted rules file fixes it without code</td></tr>
 </table></div>
-<p class="meta">Effort: XS &lt; 1 h, S ≈ half a day, M ≈ 1–2 days, including tests and docs.</p>
 
-<h2>4. Rule format after #31</h2>
+<h2>4. Rule format</h2>
 <pre>{ "field": "platform", "events": ["init"], "transformation": "uppercase", "new-field": false },
-{ "field": "country",  "events": ["init"], "transformation": "map-id", "mapping": "countries",
-  "new-field": true, "target": "country_name" }</pre>
+{ "field": "country", "events": ["init"], "transformation": "map-id", "mapping": "countries",
+  "new-field": true, "target": "country_name" },
+{ "input": "event", "events": ["in-app-purchase"], "transformation": "big-gold-purchase",
+  "new-field": true, "target": "big_gold_purchase" }</pre>
 <table>
-<tr><th>Rule as written</th><th>Result</th></tr>
-<tr><td>no <code>new-field</code></td><td>startup fails: <code>must declare new-field (true or false)</code></td></tr>
-<tr><td><code>new-field: false</code> + <code>target</code></td><td>startup fails: contradictory</td></tr>
-<tr><td><code>new-field: true</code> without <code>target</code>, or with <code>target</code> = <code>field</code></td><td>startup fails</td></tr>
-<tr><td><code>events: []</code> or an unknown event type</td><td>startup fails</td></tr>
-<tr><td>valid <code>new-field: true</code>, target already in the event</td><td>event goes to <code>game-events-unknown</code>, <code>reason: target-exists</code>, unchanged</td></tr>
+<tr><th>Situation</th><th>Result</th></tr>
+<tr><td>no <code>new-field</code>, contradictory <code>target</code>, empty or unknown <code>events</code></td><td>startup fails (ADR 0025)</td></tr>
+<tr><td><code>"input": "event"</code> with a <code>field</code>, without <code>new-field: true</code>, or with a field transformation</td><td>startup fails (ADR 0027)</td></tr>
+<tr><td>mounted rules or mappings missing or invalid; a mapping nobody provides</td><td>startup fails (ADR 0026)</td></tr>
+<tr><td>rules that rename, drop or mistype a field the Spark jobs read</td><td>startup fails (<code>CleanEventContract</code>)</td></tr>
+<tr><td>a new-field rule whose target already exists in the event</td><td>event goes to <code>game-events-unknown</code>, <code>reason: target-exists</code></td></tr>
 </table>
 
 <h2>5. Verification status</h2>
 <table>
 <tr><th>Check</th><th>Result</th><th>Notes</th></tr>
-<tr><td class=nowrap>Unit tests (normalizer + common)</td><td><span class="chip chip-pass">151 passed</span></td><td>Run locally on branch <code>31-rule-new-field</code>, commit <code>18fc3bd</code></td></tr>
-<tr><td class=nowrap>Formatting (spotless)</td><td><span class="chip chip-pass">passed</span></td><td><code>mvn spotless:check</code></td></tr>
-<tr><td class=nowrap>Integration tests (NormalizerServiceIT, real Kafka)</td><td><span class="chip chip-stale">not run after #31</span></td><td>Run in CI once the branch is pushed. The shipped rules give the same output, so no change is expected</td></tr>
-<tr><td class=nowrap>E2E suite</td><td><span class="chip chip-stale">not run after #31</span></td><td>Last CI run (<code>40f2168</code>, before #31): 10/10 passed. Not run locally, to keep the machine light</td></tr>
+<tr><td class=nowrap>Unit tests</td><td><span class="chip chip-pass">passed</span></td><td><ul><li>common: 82.</li><li>normalizer: 103 on #38, with every stacked change.</li><li>Spark parsing: <code>DailyDistinctUsersTest</code> 8 and <code>MinuteAggregationsTest</code> 17, on #36.</li></ul></td></tr>
+<tr><td class=nowrap>Mutation check</td><td><span class="chip chip-pass">caught</span></td><td>Passing the event itself instead of a copy fails <code>anEventRuleCannotChangeTheEvent</code></td></tr>
+<tr><td class=nowrap>Integration tests (real Kafka)</td><td><span class="chip chip-pass">passed</span></td><td>IT-N-7 (mounted rules and mappings) and IT-N-1, run locally. The full IT suite runs in CI</td></tr>
+<tr><td class=nowrap>E2E suite</td><td><span class="chip chip-stale">CI only</span></td><td>Runs in CI on each PR (#36, #37, #38). Not run locally, to keep the machine light</td></tr>
 </table>
-
-<h2>6. Suggested next steps</h2>
-<ol>
-<li>Push <code>31-rule-new-field</code> and open the PR to <code>integration</code>, so the integration and E2E tests run in CI.</li>
-<li>Decide on G3 (event-level transformations). It is the only gap that limits <em>what</em> fields can be added, not <em>how</em>.</li>
-<li>G1 and G6 are cheap and make extension safe at deploy time. Do them together if extensibility will be demonstrated.</li>
-</ol>
-<p class="meta">Sources: <code>Requirements.md</code> §5, ADR 0004/0005/0009/0025, <code>normalizer/src/main/…/rules/*</code>, <code>quality-rules.json</code>, <code>challenge/schemas/*.json</code>, <code>docs/test-plan.md</code>.</p>
+<p class="meta">Sources: <code>Requirements.md</code> §5, ADR 0004/0005/0009/0025/0026/0027, <code>normalizer/src/main/…</code>, <code>common/…/CleanEventContract.java</code>, <code>challenge/schemas/*.json</code>, <code>docs/test-plan.md</code>.</p>
 </main>
 </body>
 </html>
