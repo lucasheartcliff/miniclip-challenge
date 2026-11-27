@@ -76,7 +76,7 @@ docker compose exec kafka /opt/kafka/bin/kafka-console-consumer.sh \
 docker compose cp streaming-aggregator:/data/output ./output   # then read ./output with any Parquet reader
 ```
 
-Dataset columns are in [`docs/assumptions.md`](docs/assumptions.md#outputs-q4-q11). The Parquet files are written by the jobs as plain files; there is no query layer.
+Every column of every dataset, and every field of the topics, is in [`docs/data-contracts.md`](docs/data-contracts.md); the design is in [`docs/architecture.md`](docs/architecture.md). The Parquet files are written by the jobs as plain files; there is no query layer.
 
 ## Configuration
 
