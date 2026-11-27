@@ -1,8 +1,10 @@
 package com.miniclip.challenge.normalizer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.nio.file.Path;
 import java.util.Map;
 import org.apache.kafka.streams.StreamsConfig;
 import org.junit.jupiter.api.Test;
@@ -18,6 +20,8 @@ class AppConfigTest {
     assertEquals("game-events-clean", config.cleanTopic());
     assertEquals("game-events-unknown", config.unknownTopic());
     assertEquals(6, config.streamThreads());
+    assertNull(config.rulesFile());
+    assertNull(config.mappingsDir());
   }
 
   @Test
@@ -29,9 +33,29 @@ class AppConfigTest {
                 "NORMALIZER_RAW_TOPIC", "r",
                 "NORMALIZER_CLEAN_TOPIC", "c",
                 "NORMALIZER_UNKNOWN_TOPIC", "u",
-                "NORMALIZER_STREAM_THREADS", "3"));
+                "NORMALIZER_STREAM_THREADS", "3",
+                "NORMALIZER_RULES_FILE", " /config/rules.json ",
+                "NORMALIZER_MAPPINGS_DIR", "/config/mappings"));
 
-    assertEquals(new AppConfig("kafka:9092", "r", "c", "u", 3), config);
+    assertEquals(
+        new AppConfig(
+            "kafka:9092",
+            "r",
+            "c",
+            "u",
+            3,
+            Path.of("/config/rules.json"),
+            Path.of("/config/mappings")),
+        config);
+  }
+
+  @Test
+  void aBlankRulesFileOrMappingsDirMeansTheShippedOnes() {
+    AppConfig config =
+        AppConfig.fromEnv(Map.of("NORMALIZER_RULES_FILE", " ", "NORMALIZER_MAPPINGS_DIR", ""));
+
+    assertNull(config.rulesFile());
+    assertNull(config.mappingsDir());
   }
 
   @Test

@@ -33,15 +33,16 @@ The normalizer turns a raw event into a clean event and writes it to `game-event
 | `country: "BR"` | `country` kept, `country_name: "BRAZIL"` added |
 | `user-id: 42` (integer) | `user-id: "42"` (always a string, so `42` and `"42"` are the same user) |
 
-Rules are declarative: a rule names a field, a transformation and an optional target field. A new transformation is one class plus one registry entry, and a rule for a new field is configuration only.
+Rules are declarative: a rule names a field, a transformation, whether it writes a new field (`new-field`, required) and, if so, the name of that field (`target`); it can be limited to some event types (`events`). A rule that writes a new field keeps the original and never overwrites an existing field ([ADR 0025](adr/0025-rules-declare-new-field-never-overwrite-silently.md)). A new transformation is one class plus one registry entry, and a rule for a new field is configuration only.
 
 ## Events that cannot be cleaned (Q14)
 
 | Case | Behavior |
 |------|----------|
 | Event that does not validate against the schema | Sent unchanged to `game-events-unknown` with the Kafka header `reason: schema-invalid`. |
-| Id with no mapping (for example an unknown country id) | Sent unchanged to `game-events-unknown` with `reason: unmapped-id`. |
+| Id with no mapping (for example an unknown country id) | Sent unchanged to `game-events-unknown` with `reason: unmapped-id`. Country codes are matched exactly, so a lower-case `br` is unmapped too; an `uppercase` rule before `map-id`, in a rules file mounted at deploy time (ADR 0026), accepts them without code. |
 | A rule meets a value it cannot handle (for example a field that must be text but is a number) | Sent unchanged to `game-events-unknown` with `reason: invalid-value`. |
+| A rule that writes a new field finds that field already in the event | Sent unchanged to `game-events-unknown` with `reason: target-exists`; nothing is overwritten. |
 | Bytes that are not valid JSON | The value is read as raw bytes, so it does not stop the Kafka Streams application. The original bytes go to `game-events-unknown` with `reason: malformed`. |
 | Unexpected exception while routing an event | Caught so one bad record cannot stop the application; the event goes unchanged to `game-events-unknown` with `reason: processing-error`. |
 
@@ -75,7 +76,7 @@ An event goes either to `game-events-clean` or to `game-events-unknown`, never t
 ## Schema notes (Q4, Q9, Q10)
 
 - `match.json` declares `minimum` twice on `game-tier`. It is read as `minimum: 1` and `maximum: 5`.
-- `purchase_value` is a single currency. Revenue is summed as `DECIMAL(18,2)`, never as a floating-point number.
+- `purchase_value` is a single currency. Revenue is summed as an exact decimal, `DECIMAL(38,18)`, never as a floating-point number and never rounded: values are kept as sent and the presentation layer rounds and formats them ([ADR 0024](adr/0024-revenue-kept-exactly-presentation-rounds.md)).
 - A user who never sent `init` is accepted. Their events count in the global metrics and not in the per-country metrics.
 
 ## Outputs (Q4, Q11)

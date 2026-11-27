@@ -90,7 +90,14 @@ public final class KafkaEventSink implements EventSink, AutoCloseable {
   private void publishPending(long id) {
     GameEvent event = pending.remove(id);
     if (event != null) {
-      publish(event);
+      try {
+        publish(event);
+      } catch (RuntimeException e) {
+        // The scheduler would swallow this exception and the event would vanish without a trace
+        // (for example a send that times out while Kafka is down). Count it like any failed send.
+        failed.incrementAndGet();
+        lastError.set(e.toString());
+      }
     }
   }
 

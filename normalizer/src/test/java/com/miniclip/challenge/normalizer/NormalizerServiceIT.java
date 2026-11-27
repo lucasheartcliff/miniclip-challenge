@@ -5,11 +5,15 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.miniclip.challenge.common.json.EventJson;
 import com.miniclip.challenge.common.schema.EventSchemaValidator;
 import com.miniclip.challenge.common.testing.KafkaTestEnv;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -20,6 +24,7 @@ import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.streams.KafkaStreams;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 /** The normalizer against a real Kafka broker (IT-N-1 to IT-N-6, CT-2). */
 class NormalizerServiceIT {
@@ -44,9 +49,19 @@ class NormalizerServiceIT {
   }
 
   private KafkaStreams start(Topics topics) throws Exception {
+    return start(topics, null, null);
+  }
+
+  private KafkaStreams start(Topics topics, Path rulesFile, Path mappingsDir) throws Exception {
     AppConfig config =
         new AppConfig(
-            KafkaTestEnv.bootstrapServers(), topics.raw(), topics.clean(), topics.unknown(), 3);
+            KafkaTestEnv.bootstrapServers(),
+            topics.raw(),
+            topics.clean(),
+            topics.unknown(),
+            3,
+            rulesFile,
+            mappingsDir);
     KafkaStreams streams = StreamsRunner.create(config, topics.appId(), new RoutingStats());
     running.add(streams);
     streams.start();
@@ -115,6 +130,46 @@ class NormalizerServiceIT {
     assertEquals("BRAZIL", event.get("country_name").asText());
     assertEquals("u1", new String(out.key(), StandardCharsets.UTF_8));
     assertTrue(KafkaTestEnv.readAll(topics.unknown()).isEmpty());
+  }
+
+  // IT-N-7
+  @Test
+  void rulesAndMappingsMountedAtDeployTimeAreUsed(@TempDir Path dir) throws Exception {
+    Path mappings = Files.createDirectories(dir.resolve("mappings"));
+    Files.writeString(mappings.resolve("countries.csv"), "code,name\nBR,BRASIL\n");
+    Files.writeString(mappings.resolve("products.csv"), "code,name\ncue-1,GOLD CUE\n");
+    try (InputStream shipped =
+        getClass().getClassLoader().getResourceAsStream("quality-rules.json")) {
+      ObjectNode rules = (ObjectNode) EventJson.readTree(shipped.readAllBytes());
+      ((ArrayNode) rules.get("rules"))
+          .add(
+              EventJson.readTree(
+                  ("{\"field\":\"product-id\",\"events\":[\"in-app-purchase\"],"
+                          + "\"transformation\":\"map-id\",\"mapping\":\"products\","
+                          + "\"new-field\":true,\"target\":\"product_name\"}")
+                      .getBytes(StandardCharsets.UTF_8)));
+      Files.writeString(dir.resolve("rules.json"), rules.toString());
+    }
+    Topics topics = Topics.unique();
+    start(topics, dir.resolve("rules.json"), mappings);
+
+    send(topics, "u1", init(1, "BR", "android"));
+    send(
+        topics,
+        "u2",
+        "{\"event-type\":\"in-app-purchase\",\"time\":2,\"purchase_value\":1.5,"
+            + "\"user-id\":\"u2\",\"product-id\":\"cue-1\"}");
+
+    List<JsonNode> clean =
+        awaitRecords(topics.clean(), 2).stream()
+            .map(record -> EventJson.readTree(record.value()))
+            .toList();
+    assertTrue(
+        clean.stream().anyMatch(e -> "BRASIL".equals(e.path("country_name").asText())),
+        clean.toString());
+    assertTrue(
+        clean.stream().anyMatch(e -> "GOLD CUE".equals(e.path("product_name").asText())),
+        clean.toString());
   }
 
   // IT-N-2

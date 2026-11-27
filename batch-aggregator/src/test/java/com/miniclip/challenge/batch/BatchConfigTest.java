@@ -37,7 +37,8 @@ class BatchConfigTest {
             CLOCK);
 
     assertEquals(
-        new BatchConfig("kafka:9092", "t", LocalDate.parse("2026-01-02"), "/tmp/out"), config);
+        new BatchConfig("kafka:9092", "t", LocalDate.parse("2026-01-02"), "/tmp/out", false),
+        config);
   }
 
   @Test
@@ -54,5 +55,14 @@ class BatchConfigTest {
             () -> BatchConfig.fromEnv(Map.of("BATCH_DAY", "24/11/2026"), CLOCK));
 
     assertEquals("BATCH_DAY must be yyyy-MM-dd, was '24/11/2026'", error.getMessage());
+  }
+
+  @Test
+  void theOverrideForPartialOverwritesIsOffByDefaultAndReadFromTheEnvironment() {
+    assertEquals(false, BatchConfig.fromEnv(Map.of(), CLOCK).allowPartialOverwrite());
+    assertEquals(
+        true,
+        BatchConfig.fromEnv(Map.of("BATCH_ALLOW_PARTIAL_OVERWRITE", "TRUE"), CLOCK)
+            .allowPartialOverwrite());
   }
 }

@@ -2,7 +2,7 @@
 
 End-to-end tests of the whole pipeline on the real `docker-compose.yml`.
 
-**Status: E2E-1 to E2E-9 pass; NF-5 (the 5000 events/s load test) has not been run.** The suite ran on 2026-11-24 with a light resource profile (see `docs/benchmarks.md` for the machine): one complete run of the four classes passed 9 of 9 tests in 5 min 58 s. Earlier runs of the same suite had failed, and each failure was a real defect that was fixed (listed below). A recorded demo video of that run was made with the tools in `~/projects/e2e-demo-tools` (outside the repository). See [`docs/STATUS.md`](../docs/STATUS.md).
+**Status: E2E-1 to E2E-9 pass locally; on the GitHub runner (2026-11-25) all 10 pass, NF-5 (5000 events/s) included. The first CI run failed E2E-8 on a timing assumption, now fixed (see Waits).** The suite ran on 2026-11-24 with a light resource profile (see `docs/benchmarks.md` for the machine): one complete run of the four classes passed 9 of 9 tests in 5 min 58 s. Earlier runs of the same suite had failed, and each failure was a real defect that was fixed (listed below). A recorded demo video of that run was made with the tools in `~/projects/e2e-demo-tools` (outside the repository). See [`docs/STATUS.md`](../docs/STATUS.md).
 
 ## How it works
 
@@ -44,7 +44,7 @@ mvn -B -ntp -pl e2e -am verify -Pe2e     # runs the E2E tests
 | E2E-7 | Normalizer and streaming job killed mid-run: output equals the run without restarts, no duplicates on `clean` | `ResilienceE2E.e2e7_killingTheNormalizerAndTheStreamingJobDoesNotChangeTheOutput` | passed (2026-11-24) |
 | E2E-8 | A larger watermark counts a late event that a small one drops (two stacks, 10 s and 300 s) | `WatermarkE2E.e2e8_aLargerWatermarkCountsTheLateEvent` | passed (2026-11-24) |
 | E2E-9 | A user with `init` in `BR` appears as `BRAZIL` in the daily, revenue and match datasets | `KnownInputE2E.e2e9_countryNameIsUsedInEveryDataset` | passed (2026-11-24) |
-| NF-5 | Load at 5000 events/s: the normalizer routes every input event | `LoadE2E.nf5_theNormalizerRoutesEveryEventOfTheLoad` | not run yet |
+| NF-5 | Load at 5000 events/s: the normalizer routes every input event | `LoadE2E.nf5_theNormalizerRoutesEveryEventOfTheLoad` | passed on the GitHub runner (2026-11-25, 60 s), never run locally |
 
 The hand-computed input and expected rows are documented in the Javadoc of [`KnownScenario`](src/test/java/com/miniclip/challenge/e2e/KnownScenario.java).
 
@@ -59,7 +59,7 @@ The hand-computed input and expected rows are documented in the Javadoc of [`Kno
 
 ## Waits
 
-Where a signal exists the tests poll with a timeout (`Wait.until`). Fixed waits remain in three places: a 20 s window in E2E-1 so a crash loop can show in the restart count; a 10 s pause in E2E-8 so the late event is read by a later micro-batch than the one that moved the watermark (no signal says a batch finished; the trigger is 2 s); and the load duration in NF-5.
+Where a signal exists the tests poll with a timeout (`Wait.until`). Fixed waits remain in two places: a 20 s window in E2E-1 so a crash loop can show in the restart count, and the load duration in NF-5. E2E-8 used to pause 10 s so the late event would be read by a later micro-batch than the one that moved the watermark; on the GitHub runner the Spark job was still starting after 10 s, one batch read both events and the late one was counted. It now waits for the job's own progress log (written at the end of each batch) to show that the earlier events were read.
 
 ## What the real runs found
 

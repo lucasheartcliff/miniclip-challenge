@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Normalizer gap analysis</title>
+<style>
+  :root { --bg:#fff; --panel:#f6f8fa; --line:#d0d7de; --text:#1f2328; --dim:#656d76; --accent:#0969da; --ok:#1a7f37; --warn:#9a6700; --bad:#cf222e; --code:#eaeef2; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --panel:#161b22; --line:#30363d; --text:#e6edf3; --dim:#8b949e; --accent:#58a6ff; --ok:#3fb950; --warn:#d29922; --bad:#f85149; --code:#21262d; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  main { max-width:1150px; margin:0 auto; padding:24px 16px 80px; }
+  h1 { font-size:28px; margin:0 0 4px; } h2 { font-size:20px; margin:34px 0 8px; }
+  .meta { color:var(--dim); margin:0 0 14px; }
+  table { border-collapse:collapse; width:100%; margin:8px 0; font-size:14px; background:var(--panel); border:1px solid var(--line); border-radius:6px; overflow:hidden; }
+  th,td { text-align:left; padding:7px 12px; border-bottom:1px solid var(--line); vertical-align:top; } th { color:var(--dim); font-weight:600; }
+  code { background:var(--code); padding:1px 6px; border-radius:4px; font-size:12.5px; word-break:break-word; }
+  .big { display:flex; flex-wrap:wrap; gap:10px; margin:12px 0; }
+  .stat { flex:1 1 150px; border:1px solid var(--line); background:var(--panel); border-radius:8px; padding:10px 14px; }
+  .stat b { font-size:26px; display:block; } .stat span { color:var(--dim); font-size:13px; }
+  .chip-pass,.chip.chip-pass { color:var(--ok); } .chip-stale,.chip.chip-stale { color:var(--warn); } .chip-fail,.chip.chip-fail { color:var(--bad); } .chip-none,.chip.chip-none { color:var(--dim); }
+  .chip { font-size:12px; font-weight:600; border:1px solid currentColor; border-radius:10px; padding:0 8px; white-space:nowrap; }
+  .note { border-left:3px solid var(--warn); padding:6px 12px; background:var(--panel); border-radius:0 6px 6px 0; margin:12px 0; }
+  #q { width:100%; padding:10px 12px; font-size:15px; border:1px solid var(--line); border-radius:6px; background:var(--panel); color:var(--text); margin:6px 0 4px; }
+  #hits { color:var(--dim); font-size:13px; min-height:20px; }
+  details.app { border:1px solid var(--line); border-radius:8px; margin:14px 0; background:var(--panel); }
+  details.app>summary { cursor:pointer; padding:12px 14px; display:flex; flex-wrap:wrap; gap:10px; align-items:baseline; list-style:none; }
+  details.app>summary::-webkit-details-marker { display:none; } details.app>summary::before { content:"▸"; color:var(--dim); } details.app[open]>summary::before { content:"▾"; }
+  .app-name { font-size:18px; font-weight:700; } .blurb { margin:0 14px 8px; color:var(--dim); }
+  .badge { background:var(--accent); color:#fff; border-radius:10px; padding:0 8px; font-size:12px; font-weight:600; }
+  section.cat { margin:0 14px 14px; } section.cat h3 { font-size:15px; margin:10px 0 8px; display:flex; gap:8px; align-items:center; }
+  .group { background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:8px 12px; margin:8px 0; }
+  .group h4 { margin:0 0 4px; font-size:14px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; } .cls { color:var(--dim); font-weight:normal; font-size:12px; font-family:ui-monospace,monospace; }
+  ul { list-style:none; margin:0; padding:0; } li.t { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; padding:5px 0; border-top:1px solid var(--line); }
+  li.t:first-child { border-top:0; } .r { flex:1 1 40%; } li.t code { color:var(--dim); } .note-line { flex:1 0 100%; color:var(--warn); font-size:12.5px; }
+  li.hide,.group.hide,section.cat.hide { display:none; }
+
+  pre { background:var(--code); padding:10px 12px; border-radius:6px; overflow-x:auto; font-size:12.5px; }
+  td.nowrap { white-space:nowrap; } .tablewrap { overflow-x:auto; }
+</style>
+</head>
+<body>
+<main>
+<h1>Normalizer gap analysis</h1>
+<p class="meta">Semi-Pro level (REQ-SP-1..6) and the project owner's rules for adding fields, compared with the implementation after #31, #33, #34 and #35 (PRs #32, #36, #37, #38). Updated 2026-11-26.</p>
+
+<div class="big">
+  <div class="stat"><b class="chip-pass">6 / 6</b><span>PDF requirements met</span></div>
+  <div class="stat"><b class="chip-pass">5 / 5</b><span>owner rules met</span></div>
+  <div class="stat"><b class="chip-pass">4</b><span>gaps resolved (G1, G3, G4, G6)</span></div>
+  <div class="stat"><b>3</b><span>gaps accepted (G2, G5, G7)</span></div>
+  <div class="stat"><b class="chip-fail">0</b><span>gaps open</span></div>
+</div>
+
+<div class="note">Every requirement and owner rule is met. The three accepted gaps are recorded decisions, not missing work. The resolutions were merged into <code>main</code> through PRs #36, #37 and #38, each after a green CI run (lint, test, build, end-to-end).</div>
+
+<h2>1. Challenge requirements (PDF, page 2)</h2>
+<div class="tablewrap"><table>
+<tr><th>Id</th><th>Requirement</th><th>Status</th><th>Implementation</th><th>Evidence</th></tr>
+<tr><td class=nowrap>REQ-SP-1</td><td>A set of rules changes each column that needs data-quality transformations</td><td><span class="chip chip-pass">met</span></td><td>Declarative rules in <code>quality-rules.json</code>, run in file order (<code>Normalizer</code>)</td><td>UT-N-1, UT-N-7</td></tr>
+<tr><td class=nowrap>REQ-SP-2</td><td>Uppercase a field (e.g. <code>platform</code>)</td><td><span class="chip chip-pass">met</span></td><td><code>uppercase</code> on <code>platform</code> and on both post-match <code>platform</code> fields; fixed locale</td><td>UT-N-1, IT-N-1</td></tr>
+<tr><td class=nowrap>REQ-SP-3</td><td>Map an id to a name (e.g. <code>country_id</code> to <code>country_name</code>)</td><td><span class="chip chip-pass">met</span></td><td><code>map-id</code> with <code>countries.csv</code> (249 ISO alpha-2 codes). Writes the new field <code>country_name</code> and keeps <code>country</code>. An unknown id goes to <code>unknown</code> with <code>unmapped-id</code></td><td>UT-N-2, UT-N-3, IT-N-1, IT-N-2, E2E-9</td></tr>
+<tr><td class=nowrap>REQ-SP-4</td><td>Extensible: other fields and other transformations can be added</td><td><span class="chip chip-pass">met</span></td><td><ul><li>A new field is one rule, editable at deploy time (ADR 0026).</li><li>A new transformation is one class plus <code>register</code>, or <code>registerEventLevel</code> for a field derived from the whole event (ADR 0027).</li><li>Changes are checked at startup against the contract with the Spark jobs (#33).</li></ul></td><td>UT-N-5, UT-N-6, UT-N-9..11, IT-N-7</td></tr>
+<tr><td class=nowrap>REQ-SP-5</td><td>Generic code</td><td><span class="chip chip-pass">met</span></td><td>The engine knows no field names. Both kinds of transformation are resolved by name at load time. The engine does not depend on Kafka</td><td>UT-N-5, UT-N-6, UT-N-11</td></tr>
+<tr><td class=nowrap>REQ-SP-6</td><td>Read from a Kafka topic and write to another after the transformations</td><td><span class="chip chip-pass">met</span></td><td>Kafka Streams with <code>exactly_once_v2</code>: <code>game-events</code> to <code>game-events-clean</code> / <code>game-events-unknown</code></td><td>IT-N-1..7, E2E suite</td></tr>
+</table></div>
+
+<h2>2. Project owner's rules</h2>
+<div class="tablewrap"><table>
+<tr><th>Id</th><th>Rule</th><th>Status</th><th>Implementation</th><th>Evidence</th></tr>
+<tr><td class=nowrap>D-1</td><td>Country in the event is an ISO alpha-2 code; the normalizer maps it to a name</td><td><span class="chip chip-pass">met</span></td><td><code>"BR"</code> gives <code>country_name</code> = <code>"BRAZIL"</code> (ADR 0009)</td><td>UT-N-2</td></tr>
+<tr><td class=nowrap>D-2</td><td>Each rule states whether it creates an additional field; if not, it overwrites</td><td><span class="chip chip-pass">met</span></td><td>Required <code>new-field</code>. <code>false</code> overwrites. <code>true</code> requires <code>target</code> ≠ <code>field</code> and keeps the original (ADR 0025)</td><td>RuleValidatorTest, UT-N-9</td></tr>
+<tr><td class=nowrap>D-3</td><td>A new field never overwrites an existing value</td><td><span class="chip chip-pass">met</span></td><td>An existing target sends the event to <code>unknown</code> with <code>target-exists</code>, unchanged. This also applies to event-level rules</td><td>NormalizerTest, EventLevelRulesTest</td></tr>
+<tr><td class=nowrap>D-4</td><td>Add fields for a given event type</td><td><span class="chip chip-pass">met</span></td><td>Optional <code>events</code> list; an unknown or empty list fails at startup</td><td>NormalizerTest, EventLevelRulesTest</td></tr>
+<tr><td class=nowrap>D-5</td><td>Add fields programmatically</td><td><span class="chip chip-pass">met</span></td><td><ul><li><code>Normalizer.of(List&lt;RuleSpec&gt;, registry)</code> builds rules in Java with the same checks.</li><li><code>EventTransformation</code> derives a field from the whole event.</li><li>Rules and mappings can be mounted at deploy time.</li></ul></td><td>UT-N-11, IT-N-7</td></tr>
+</table></div>
+
+<h2>3. Gaps</h2>
+<div class="tablewrap"><table>
+<tr><th>Id</th><th>Gap</th><th>Status</th><th>Resolution or reason</th></tr>
+<tr><td class=nowrap>G1</td><td>Rules and mappings read only from the classpath; a change needed an image rebuild</td><td><span class="chip chip-pass">resolved</span><br><span class="cls">#34 · ADR 0026</span></td><td><code>NORMALIZER_RULES_FILE</code> and <code>NORMALIZER_MAPPINGS_DIR</code>; optional <code>compose.custom-rules.yml</code>. Read once at startup; a restart applies the change</td></tr>
+<tr><td class=nowrap>G2</td><td>A new transformation needs code and a rebuild; no plugin discovery</td><td><span class="chip chip-none">accepted</span></td><td>Kept as decided in ADR 0004: one class plus one registration. Mounted rules can use every transformation the image registers. Plugin discovery would add complexity with no use in this scope</td></tr>
+<tr><td class=nowrap>G3</td><td>A transformation saw one field only</td><td><span class="chip chip-pass">resolved</span><br><span class="cls">#35 · ADR 0027</span></td><td><code>EventTransformation</code> with <code>"input": "event"</code> receives a copy of the whole event. It must write a new field and follows <code>target-exists</code></td></tr>
+<tr><td class=nowrap>G4</td><td>No Java API to build rules</td><td><span class="chip chip-pass">resolved</span><br><span class="cls">#35 · ADR 0027</span></td><td><code>Normalizer.of(List&lt;RuleSpec&gt;, registry)</code>; <code>fromJson</code> goes through it</td></tr>
+<tr><td class=nowrap>G5</td><td><code>target-exists</code> rarely fires: the schemas reject extra top-level fields first</td><td><span class="chip chip-none">accepted</span></td><td>Defense in depth, as recorded in ADR 0025. It fires for nested targets, two rules writing one target, and event-level rules on existing fields</td></tr>
+<tr><td class=nowrap>G6</td><td>No contract between the clean topic and the Spark jobs</td><td><span class="chip chip-pass">resolved</span><br><span class="cls">#33</span></td><td><code>CleanEventContract</code> in <code>common</code>; the Spark schemas use it; the normalizer refuses to start when its rules break it</td></tr>
+<tr><td class=nowrap>G7</td><td><code>map-id</code> is case-sensitive: <code>"br"</code> becomes <code>unmapped-id</code></td><td><span class="chip chip-none">accepted</span></td><td>Contract D-1: upper-case ISO alpha-2 codes. Other codes go to <code>unknown</code> and are not lost. If lower-case producers appear, an <code>uppercase</code> rule before <code>map-id</code> in a mounted rules file fixes it without code</td></tr>
+</table></div>
+
+<h2>4. Rule format</h2>
+<pre>{ "field": "platform", "events": ["init"], "transformation": "uppercase", "new-field": false },
+{ "field": "country", "events": ["init"], "transformation": "map-id", "mapping": "countries",
+  "new-field": true, "target": "country_name" },
+{ "input": "event", "events": ["in-app-purchase"], "transformation": "big-gold-purchase",
+  "new-field": true, "target": "big_gold_purchase" }</pre>
+<table>
+<tr><th>Situation</th><th>Result</th></tr>
+<tr><td>no <code>new-field</code>, contradictory <code>target</code>, empty or unknown <code>events</code></td><td>startup fails (ADR 0025)</td></tr>
+<tr><td><code>"input": "event"</code> with a <code>field</code>, without <code>new-field: true</code>, or with a field transformation</td><td>startup fails (ADR 0027)</td></tr>
+<tr><td>mounted rules or mappings missing or invalid; a mapping nobody provides</td><td>startup fails (ADR 0026)</td></tr>
+<tr><td>rules that rename, drop or mistype a field the Spark jobs read</td><td>startup fails (<code>CleanEventContract</code>)</td></tr>
+<tr><td>a new-field rule whose target already exists in the event</td><td>event goes to <code>game-events-unknown</code>, <code>reason: target-exists</code></td></tr>
+</table>
+
+<h2>5. Verification status</h2>
+<table>
+<tr><th>Check</th><th>Result</th><th>Notes</th></tr>
+<tr><td class=nowrap>Unit tests</td><td><span class="chip chip-pass">passed</span></td><td><ul><li>common: 82.</li><li>normalizer: 103 on #38, with every stacked change.</li><li>Spark parsing: <code>DailyDistinctUsersTest</code> 8 and <code>MinuteAggregationsTest</code> 17, on #36.</li></ul></td></tr>
+<tr><td class=nowrap>Mutation check</td><td><span class="chip chip-pass">caught</span></td><td>Passing the event itself instead of a copy fails <code>anEventRuleCannotChangeTheEvent</code></td></tr>
+<tr><td class=nowrap>Integration tests (real Kafka)</td><td><span class="chip chip-pass">passed</span></td><td>IT-N-7 (mounted rules and mappings) and IT-N-1, run locally. The full IT suite runs in CI</td></tr>
+<tr><td class=nowrap>E2E suite</td><td><span class="chip chip-pass">passed in CI</span></td><td>Passed in CI on each PR (#36, #37, #38) before the merge. Not run locally, to keep the machine light</td></tr>
+</table>
+<p class="meta">Sources: <code>Requirements.md</code> §5, ADR 0004/0005/0009/0025/0026/0027, <code>normalizer/src/main/…</code>, <code>common/…/CleanEventContract.java</code>, <code>challenge/schemas/*.json</code>, <code>docs/test-plan.md</code>.</p>
+</main>
+</body>
+</html>

@@ -56,8 +56,11 @@ Rules:
 | UT-N-4 | `user-id` integer becomes a string | assumptions |
 | UT-N-5 | A rule for a new field is added by configuration only, no code change | REQ-SP-4, REQ-SP-5 |
 | UT-N-6 | A new transformation is added with one class plus a registry entry; unknown transformation name fails at startup | REQ-SP-4, REQ-SP-5 |
-| UT-N-7 | Rules apply in a defined order and are idempotent when applied twice | correctness |
+| UT-N-7 | Rules apply in a defined order; overwriting rules are idempotent when applied twice | correctness |
 | UT-N-8 | The mapping file has no duplicate keys and every alpha-2 code is upper-case | data quality |
+| UT-N-9 | Each rule declares `new-field`; invalid combinations of `new-field`, `target` and `events` fail at load time; a new-field rule never overwrites (`target-exists`) and an `events` list limits the rule to those event types | REQ-SP-3, REQ-SP-4, ADR 0025 |
+| UT-N-10 | At startup the normalizer cleans one sample of each event type with the loaded rules and refuses to start when a field the Spark jobs read (`CleanEventContract`) is missing, has the wrong type, or the sample is rejected | data contract, gap G6 |
+| UT-N-11 | A rule with `"input": "event"` computes a new field from several fields of one event type, sees fields written by earlier rules, cannot change the event, and follows `target-exists`; inconsistent `input`, `field`, `new-field` or transformation kind fail at load time; rules built with `Normalizer.of` pass the same checks | REQ-SP-4, gaps G3 and G4 |
 
 ### `batch-aggregator`
 
@@ -75,7 +78,7 @@ Rules:
 | Id | Test | Covers |
 |----|------|--------|
 | UT-S-1 | Purchases per minute count correctly | REQ-P-1 |
-| UT-S-2 | Revenue sums as `DECIMAL(18,2)` with no rounding drift (for example 0.1 + 0.2) | REQ-P-2 |
+| UT-S-2 | Revenue sums as an exact `DECIMAL(38,18)` with no rounding (0.1 + 0.2 is 0.3; 0.999 and 12.345 are kept; ADR 0024) | REQ-P-2 |
 | UT-S-3 | Distinct users per minute include `init`, purchase users and both match players, with `user-b` counted when post-match info is absent | REQ-P-3 |
 | UT-S-4 | Country revenue uses the country from state | REQ-P-4 |
 | UT-S-5 | A match counts once per player country; same-country players count once | REQ-P-5 |
@@ -101,6 +104,7 @@ Each one starts the real infrastructure it needs and checks the module's observa
 | IT-N-4 | `normalizer` | Bytes that are not JSON go to `unknown` with `reason: malformed` and the application keeps running | assumptions |
 | IT-N-5 | `normalizer` | No event appears on both output topics, over a mixed batch of valid and invalid events | assumptions |
 | IT-N-6 | `normalizer` | After a restart in the middle of a batch there are no duplicates on the output (exactly-once) | assumptions |
+| IT-N-7 | `normalizer` | With `NORMALIZER_RULES_FILE` and `NORMALIZER_MAPPINGS_DIR`, the service uses the mounted rules (an extra rule with a new mapping) and a replaced country mapping | REQ-SP-4, gap G1 |
 | IT-B-1 | `batch-aggregator` | Reading a known set of events from Kafka, the Parquet output has the expected rows and values | REQ-B-S3 |
 | IT-B-2 | `batch-aggregator` | Running the same day twice leaves the same rows (partition overwrite, no duplicates) | assumptions |
 | IT-B-3 | `batch-aggregator` | Running two different days does not touch the other day's partition | assumptions |
@@ -124,7 +128,7 @@ Each one starts the real infrastructure it needs and checks the module's observa
 
 Run against the full `docker compose` stack by the [`e2e`](../e2e/README.md) module (ADR 0023). Events are published with a fixed input, then results are read from the topics and from the Parquet volume. Time-dependent checks use event time, so they do not depend on wall-clock waits (the few fixed waits are listed in the module README).
 
-**Status: E2E-1 to E2E-9 pass; NF-5 (load at 5000 events/s) has not been run.** The suite ran on 2026-11-24 with a light resource profile (see `docs/benchmarks.md` for the machine): one complete run of the four classes passed 9 of 9 tests in 5 min 58 s. Earlier runs of the same suite had failed, and each failure was a real defect that was fixed (listed below). Details in `e2e/README.md`.
+**Status: E2E-1 to E2E-9 pass locally; on the GitHub runner (2026-11-25) all 10 pass, including NF-5 (load at 5000 events/s, 60 s). The first CI run failed E2E-8 on a fixed 10 s pause, now replaced by a wait on the job's progress.** The suite ran on 2026-11-24 with a light resource profile (see `docs/benchmarks.md` for the machine): one complete run of the four classes passed 9 of 9 tests in 5 min 58 s. Earlier runs of the same suite had failed, and each failure was a real defect that was fixed (listed below). Details in `e2e/README.md`.
 
 | Id | Test | Covers | Implemented as | Status |
 |----|------|--------|----------------|--------|

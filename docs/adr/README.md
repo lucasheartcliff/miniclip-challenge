@@ -27,3 +27,7 @@ Each file records one decision: context, decision, consequences and alternatives
 | [0021](0021-batch-dynamic-partition-overwrite.md) | The batch job overwrites only the computed day (dynamic partition overwrite) |
 | [0022](0022-hand-built-kafka-container-for-tests.md) | A hand-built Kafka container for integration tests |
 | [0023](0023-e2e-suite-compose-maven-profile.md) | End-to-end suite on the real Compose stack, outside the default build |
+| [0024](0024-revenue-kept-exactly-presentation-rounds.md) | Revenue is kept exactly as sent; rounding belongs to the presentation layer |
+| [0025](0025-rules-declare-new-field-never-overwrite-silently.md) | Every rule declares whether it writes a new field; a new field never overwrites |
+| [0026](0026-rules-and-mappings-mounted-at-deploy-time.md) | Rules and mappings can be mounted at deploy time |
+| [0027](0027-event-level-transformations.md) | Transformations that compute a new field from the whole event |

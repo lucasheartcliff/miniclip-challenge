@@ -40,7 +40,12 @@ public final class Main {
     StopFlag stop = new StopFlag();
     try (KafkaEventSink sink =
         new KafkaEventSink(KafkaEventSink.newProducer(config.bootstrapServers()), config.topic())) {
-      Runtime.getRuntime().addShutdownHook(new Thread(stop::request));
+      // docker stop sends SIGTERM and the JVM exits as soon as the hooks end. The hook therefore
+      // waits for this thread, which flushes the producer and sends the delayed events on close().
+      Thread main = Thread.currentThread();
+      Runtime.getRuntime()
+          .addShutdownHook(
+              new Thread(new GracefulStop(stop::request, main, Duration.ofSeconds(20))));
       Thread reporter = counterReporter(sink, log, stop);
       reporter.start();
       new EventLoop(

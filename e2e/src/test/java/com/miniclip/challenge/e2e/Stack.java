@@ -237,6 +237,34 @@ final class Stack implements AutoCloseable {
     return Optional.empty();
   }
 
+  /**
+   * Rows that a streaming query has read so far, summed from the {@code progress} lines the job
+   * logs at the end of every micro-batch that read something. Because the line is written when the
+   * batch is complete, the watermark of that batch has already been updated when this count grows:
+   * it is the signal that "the batch with these events is done", which a fixed pause only guesses.
+   *
+   * @param query {@code minute_global} or {@code minute_by_country}
+   */
+  long streamingInputRows(String query) {
+    long rows = 0;
+    for (String line : compose("logs", "--no-color", "streaming-aggregator").split("\n")) {
+      int start = line.indexOf('{');
+      if (start < 0 || !line.contains("\"progress\"")) {
+        continue;
+      }
+      try {
+        JsonNode json = JSON.readTree(line.substring(start));
+        if ("progress".equals(json.path("message").asText())
+            && query.equals(json.path("name").asText())) {
+          rows += json.path("inputRows").asLong();
+        }
+      } catch (IOException e) {
+        // a line that is not JSON (Spark prints its own log lines too) is not a progress line
+      }
+    }
+    return rows;
+  }
+
   /** Saves the logs of every service to {@code target/e2e-logs/<name>.log}. */
   void saveLogs() {
     try {
@@ -264,25 +292,33 @@ final class Stack implements AutoCloseable {
 
   private static String run(Path workingDir, Map<String, String> env, List<String> command) {
     try {
-      ProcessBuilder builder = new ProcessBuilder(command).directory(workingDir.toFile());
-      builder.environment().putAll(env);
-      builder.redirectErrorStream(true);
-      Process process = builder.start();
-      String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-      if (!process.waitFor(15, TimeUnit.MINUTES)) {
-        process.destroyForcibly();
-        throw new IllegalStateException("Timed out: " + String.join(" ", command));
+      // The output goes to a file so that waitFor can enforce the timeout: reading the stream
+      // first would block until the process ends, and a hung command would never time out.
+      Path outputFile = Files.createTempFile("e2e-command", ".log");
+      try {
+        ProcessBuilder builder = new ProcessBuilder(command).directory(workingDir.toFile());
+        builder.environment().putAll(env);
+        builder.redirectErrorStream(true);
+        builder.redirectOutput(outputFile.toFile());
+        Process process = builder.start();
+        if (!process.waitFor(15, TimeUnit.MINUTES)) {
+          process.destroyForcibly();
+          throw new IllegalStateException("Timed out: " + String.join(" ", command));
+        }
+        String output = Files.readString(outputFile, StandardCharsets.UTF_8);
+        if (process.exitValue() != 0) {
+          throw new IllegalStateException(
+              "Command failed ("
+                  + process.exitValue()
+                  + "): "
+                  + String.join(" ", command)
+                  + "\n"
+                  + output);
+        }
+        return output;
+      } finally {
+        Files.deleteIfExists(outputFile);
       }
-      if (process.exitValue() != 0) {
-        throw new IllegalStateException(
-            "Command failed ("
-                + process.exitValue()
-                + "): "
-                + String.join(" ", command)
-                + "\n"
-                + output);
-      }
-      return output;
     } catch (IOException e) {
       throw new UncheckedIOException(e);
     } catch (InterruptedException e) {

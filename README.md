@@ -63,7 +63,7 @@ The services have CPU and memory caps in `docker-compose.yml` (about 3.7 GB for 
 |--------|-------|-------------|
 | Raw events | topic `game-events` | Kafka console consumer, below |
 | Clean events | topic `game-events-clean` | same |
-| Events that could not be cleaned (header `reason`: `schema-invalid`, `unmapped-id`, `invalid-value`, `malformed`, `processing-error`) | topic `game-events-unknown` | same |
+| Events that could not be cleaned (header `reason`: `schema-invalid`, `unmapped-id`, `invalid-value`, `target-exists`, `malformed`, `processing-error`) | topic `game-events-unknown` | same |
 | Daily distinct users by country and platform | Parquet `daily/day=YYYY-MM-DD/` in volume `parquet-output` | copy the volume, below |
 | Per-minute purchases, revenue, distinct users | Parquet `minute_global/` in the same volume | same |
 | Per-minute revenue and matches by country | Parquet `minute_by_country/` in the same volume | same |
@@ -84,7 +84,7 @@ Each module reads environment variables; the full table of each module is in its
 |--------|----------------|---------|
 | Compose / `.env` | `KAFKA_PARTITIONS` (6), `KAFKA_EXTERNAL_PORT` (29092), `JAVA_VERSION` (set by `setup.sh`), `SPARK_MASTER` (`local[2]`), `SPARK_HEAP` (768m) | `docker-compose.yml`, `.env.example` |
 | `generator` | `GENERATOR_EVENTS_PER_SECOND` (5000), `GENERATOR_SEED` (42), `GENERATOR_LATE_SHARE`, `GENERATOR_VERY_LATE_SHARE` | [`generator/README.md`](generator/README.md) |
-| `normalizer` | `NORMALIZER_STREAM_THREADS` (= `KAFKA_PARTITIONS`), topic names | [`normalizer/README.md`](normalizer/README.md) |
+| `normalizer` | `NORMALIZER_STREAM_THREADS` (= `KAFKA_PARTITIONS`), topic names, `NORMALIZER_RULES_FILE` and `NORMALIZER_MAPPINGS_DIR` (rules and mappings mounted at deploy time, `compose.custom-rules.yml`) | [`normalizer/README.md`](normalizer/README.md) |
 | `batch-aggregator` | `BATCH_DAY` (today, UTC), `BATCH_TOPIC`, `BATCH_OUTPUT` | [`batch-aggregator/README.md`](batch-aggregator/README.md) |
 | `streaming-aggregator` | `STREAMING_WATERMARK_SECONDS` (120), `STREAMING_STATE_TTL_HOURS` (24), `STREAMING_TRIGGER_SECONDS` (10) | [`streaming-aggregator/README.md`](streaming-aggregator/README.md) |
 
@@ -129,6 +129,7 @@ The `batch-aggregator` reads `game-events-clean`, which the `normalizer` produce
 - [`docs/PRD.md`](docs/PRD.md): goals, non-goals, modules, functional and non-functional requirements, risks.
 - [`docs/assumptions.md`](docs/assumptions.md): how the pipeline behaves wherever the statement is open.
 - [`docs/test-plan.md`](docs/test-plan.md): unit, integration, contract and end-to-end tests, and how to cut the level tags.
+- [`docs/test-report.html`](docs/test-report.html): every test by name with its last recorded result, per app and category, the last complete E2E run and the QA gap analysis (open it in a browser).
 - [`docs/adr/`](docs/adr/README.md): architecture decision records (23 so far).
 - [`docs/benchmarks.md`](docs/benchmarks.md): measured performance, with the machine that ran it.
 - [`docs/ai-usage.md`](docs/ai-usage.md): how AI tools were used in this project.
@@ -137,12 +138,15 @@ The `batch-aggregator` reads `game-events-clean`, which the `normalizer` produce
 ## Known limitations
 
 - **The dependency vulnerability scan is not in CI.** It runs in `setup.sh` and with `mvn -Psecurity verify`, because the NVD download made pull requests fail for reasons unrelated to the code ([ADR 0015](docs/adr/0015-owasp-dependency-scanning.md)). A vulnerable dependency is caught only when someone runs it.
-- **The E2E suite has not been run yet.** It is written and compiles; the first run may need fixes. The `e2e` CI job runs it on every build, so it will show up there.
+- **The 5000 events/s load test (NF-5) has not been run**, and the `e2e` CI job has never run on GitHub Actions. E2E-1 to E2E-9 passed locally in one complete run (see [`e2e/README.md`](e2e/README.md)).
 - **Docker is needed** for the integration tests (Testcontainers) and the E2E tests.
 - **Spark runs in local mode** inside one container, not on a cluster. The jars bundle Spark and are large (about 270 MB for the batch job).
 - **Kafka is a single node** with replication factor 1: no fault tolerance for the broker. The topics are auto-created with `KAFKA_PARTITIONS` partitions.
 - **The country state uses processing time** for its expiry (24 h after the last `init`, [ADR 0019](docs/adr/0019-country-state-expiry-processing-time-from-last-init.md)): replaying old events gives them a fresh TTL.
 - **Distinct users are exact** (`collect_set`), so memory grows with the users of an open minute ([ADR 0017](docs/adr/0017-exact-distinct-users-with-collect-set.md)).
 - **The by-country watermark only advances with purchases and matches** of users with a known country ([ADR 0018](docs/adr/0018-by-country-watermark-advances-with-purchases-and-matches.md)); on a very quiet stream its minutes close later than the global ones.
+- **Events with a `time` outside 0 to the year 9999 are ignored by the streaming job.** The schema allows any integer from 0, and a huge value overflowed Spark's timestamp conversion and made the job fail again on every restart. They are dropped without a count.
+- **A past day cannot be recomputed after Kafka's retention** (24 h in the Compose broker): the batch job refuses to replace an existing result with incomplete input unless `BATCH_ALLOW_PARTIAL_OVERWRITE=true`.
+- **Revenue is exact and unrounded** (`decimal(38,18)`, [ADR 0024](docs/adr/0024-revenue-kept-exactly-presentation-rounds.md)): the presentation layer must round and format it. A single value with more than 10 integer digits is read as missing (the purchase is counted, its revenue is left out).
 - **No dedup by event id** (the schemas have none): duplicates are prevented by exactly-once processing, not removed afterwards ([ADR 0006](docs/adr/0006-exactly-once-no-dedup.md)).
 - **Measured performance is limited**: see [`docs/benchmarks.md`](docs/benchmarks.md) for what was measured, on which machine, and what was not (sustained load, the streaming job).

@@ -37,16 +37,7 @@ public final class Main {
                 Map.of("topic", config.rawTopic(), "attempt", attempt)));
     KafkaStreams streams = StreamsRunner.create(config, "normalizer", stats);
     CountDownLatch stopped = new CountDownLatch(1);
-    streams.setStateListener(
-        (now, before) -> {
-          log.info("state", Map.of("from", before.name(), "to", now.name()));
-          if (now == KafkaStreams.State.ERROR) {
-            // A dead Kafka Streams in a live JVM looks healthy to Docker. halt() skips the shutdown
-            // hook, which would wait for the stream threads from inside one of them.
-            log.warn("fatal error, exiting so that Docker restarts the service", Map.of());
-            Runtime.getRuntime().halt(1);
-          }
-        });
+    streams.setStateListener(new FatalErrorPolicy(log, () -> Runtime.getRuntime().halt(1)));
     Runtime.getRuntime()
         .addShutdownHook(
             new Thread(
@@ -60,11 +51,18 @@ public final class Main {
             "raw", config.rawTopic(),
             "clean", config.cleanTopic(),
             "unknown", config.unknownTopic(),
-            "threads", config.streamThreads()));
+            "threads", config.streamThreads(),
+            "rules", source(config.rulesFile()),
+            "mappings", source(config.mappingsDir())));
     streams.start();
     while (!stopped.await(10, java.util.concurrent.TimeUnit.SECONDS)) {
       log.info("progress", stats.snapshot());
     }
+  }
+
+  /** Where the rules or mappings come from, for the startup log. */
+  private static String source(java.nio.file.Path path) {
+    return path == null ? "image" : path.toString();
   }
 
   private static void pause(Duration duration) {

@@ -64,7 +64,7 @@ Delivery order: `common` -> `generator` -> `normalizer` -> `batch-aggregator` ->
 |------|-------------|
 | Delivery | Java 21, Maven multi-module, Docker Compose, `setup.sh`, versions pinned in `.tool-versions` |
 | Throughput | Sustain 5000+ events/s end to end with no growing consumer lag (recruiter answer, ADR 0007) |
-| Correctness | Exactly-once processing (idempotent producer, `exactly_once_v2`, checkpointed Spark sink); revenue as `DECIMAL(18,2)` |
+| Correctness | Exactly-once processing (idempotent producer, `exactly_once_v2`, checkpointed Spark sink); revenue as an exact `DECIMAL(38,18)`, never rounded (ADR 0024) |
 | Quality | 100 % coverage target for new code; integration tests against containerized Kafka and Spark |
 | Security | No secrets in the repository; dependency scanner (OWASP dependency-check, failing on CVSS >= 7) run by `setup.sh`, not by CI (ADR 0015); no sensitive data in logs |
 | Observability | Structured JSON logs; counters for events processed, routed to unknown and dropped as late |

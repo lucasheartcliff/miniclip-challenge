@@ -35,9 +35,10 @@ public final class EventLoop {
       double eventsPerSecond,
       LongSupplier nanoClock,
       LongConsumer sleeper) {
-    if (eventsPerSecond <= 0) {
+    // NaN fails "> 0" and Infinity would be an endless burst, so both are rejected here too.
+    if (!(eventsPerSecond > 0) || Double.isInfinite(eventsPerSecond)) {
       throw new IllegalArgumentException(
-          "eventsPerSecond must be positive, was " + eventsPerSecond);
+          "eventsPerSecond must be positive and finite, was " + eventsPerSecond);
     }
     this.simulator = simulator;
     this.sink = sink;

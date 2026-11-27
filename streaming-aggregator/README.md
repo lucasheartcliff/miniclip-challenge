@@ -8,10 +8,10 @@ A minute is a UTC minute of the **event time**. Two queries read the topic and e
 
 | Dataset | Columns | Meaning |
 |---------|---------|---------|
-| `minute_global` | `minute` (timestamp), `purchases` (long), `revenue` (decimal 18,2), `distinct_users` (long) | All countries. Distinct users are the users of `init` and purchases, and both players of every match (ADR 0011) |
-| `minute_by_country` | `minute`, `country_name`, `revenue` (decimal 18,2), `matches` (long) | A match counts once for each player's country, and once when both share a country. Users with no known country are left out; no placeholder country appears |
+| `minute_global` | `minute` (timestamp), `purchases` (long), `revenue` (decimal 38,18, exact), `distinct_users` (long) | All countries. Distinct users are the users of `init` and purchases, and both players of every match (ADR 0011) |
+| `minute_by_country` | `minute`, `country_name`, `revenue` (decimal 38,18, exact), `matches` (long) | A match counts once for each player's country, and once when both share a country. Users with no known country are left out; no placeholder country appears |
 
-A minute with no events has no row. Rows are written once, when the watermark passes the end of the minute, so a row is final. Events later than the watermark are dropped and counted: the `droppedAsLate` field of the `progress` log line.
+Events whose `time` is outside 0 to 9999-12-31 are ignored: the schema allows any integer, and a huge value overflowed the timestamp conversion and crashed the job on every restart. **Revenue is never rounded** (ADR 0024): `purchase_value` is kept exactly as sent, with up to 10 integer digits and 18 decimals per purchase (the sum has 20 integer digits), so the column is `decimal(38,18)` and a reader sees a fixed scale of 18 (`7.000000000000000000`). Rounding and formatting belong to the presentation layer, which is outside this system. A minute with no events has no row. Rows are written once, when the watermark passes the end of the minute, so a row is final. Events later than the watermark are dropped and counted: the `droppedAsLate` field of the `progress` log line.
 
 Exact distinct users cannot use `count(distinct)` on a stream, so each open minute keeps the set of users seen (`collect_set`); at 5000 events/s that is bounded by the user pool and fits in memory.
 
