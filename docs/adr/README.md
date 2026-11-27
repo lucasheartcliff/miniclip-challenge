@@ -1,5 +1,7 @@
 # Architecture decision records
 
+> **For:** developers, evaluators · **Answers:** which design decisions were taken and where each one is explained
+
 Each file records one decision: context, decision, consequences and alternatives considered. Decisions about open points of the challenge are summarized in [`../assumptions.md`](../assumptions.md).
 
 | ADR | Decision |

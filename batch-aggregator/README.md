@@ -1,5 +1,7 @@
 # batch-aggregator
 
+> **For:** developers, operators · **Answers:** what the daily job computes, how to run and configure it
+
 Spark batch job: the number of distinct users per day, country and platform. It reads `game-events-clean`, computes one UTC day and writes Parquet.
 
 ## What it computes

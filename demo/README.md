@@ -1,5 +1,7 @@
 # Demo
 
+> **For:** evaluators · **Answers:** what the demo videos show and how to record them
+
 Local folder for demo videos. The video files are ignored by git (`.gitignore`): videos are never committed, only kept next to the code for a demo.
 
 ## e2e-demo.mp4

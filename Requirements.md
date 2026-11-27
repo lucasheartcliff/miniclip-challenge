@@ -1,5 +1,7 @@
 # Requirements
 
+> **For:** evaluators, developers · **Answers:** what the challenge statement asks, requirement by requirement (`REQ-*`), and what the recruiter clarified
+
 Requirements extracted from the challenge statement (`challenge/DE Task.pdf`, 3 pages). Nothing here is an interpretation: where the statement is open, see [`docs/assumptions.md`](docs/assumptions.md).
 
 Each requirement has an id (`REQ-<area>-<n>`) so code, tests and PRs can reference it. The "Source" column gives the PDF page.

@@ -1,0 +1,76 @@
+# Documentation map
+
+> **For:** anyone opening the project for the first time · **Answers:** where to start, which document answers which question, and the conventions every document follows
+
+The project is a real-time data pipeline for the events of a pool game (8ballpool): a generator, a Kafka Streams data-quality step, a daily Spark batch job and a per-minute Spark Streaming job, all in Java 21 and run with Docker Compose. It answers a three-level Data Engineering challenge. The [root README](../README.md) has the overview and the quick start.
+
+## Start here
+
+Pick the path that matches why you are here. Each path is in reading order.
+
+### Evaluating the challenge (about 10 minutes)
+
+1. [`../README.md`](../README.md): what was built, the architecture in one picture, how to run it.
+2. [`../Requirements.md`](../Requirements.md): what the challenge statement asks, requirement by requirement (`REQ-*`).
+3. [`STATUS.md`](STATUS.md): what is delivered, how each part was checked, what is left.
+4. [`assumptions.md`](assumptions.md): how the pipeline behaves where the statement is open.
+5. [`gap-analysis-normalizer.html`](gap-analysis-normalizer.html) and [`test-report.html`](test-report.html): requirements against the implementation, and every test with its result (open them in a browser).
+6. [`../demo/README.md`](../demo/README.md): the demo videos, one per component.
+
+### Developing (first day)
+
+1. [`../README.md`](../README.md): quick start, repository layout, how to run the tests.
+2. [`PRD.md`](PRD.md): goals, non-goals, the modules and the functional requirements (`FR-*`).
+3. [`adr/README.md`](adr/README.md): every design decision with its reasons; read the ones of the module you will change.
+4. The README of the module you will change: [`common`](../common/README.md), [`generator`](../generator/README.md), [`normalizer`](../normalizer/README.md), [`batch-aggregator`](../batch-aggregator/README.md), [`streaming-aggregator`](../streaming-aggregator/README.md), [`e2e`](../e2e/README.md).
+5. [`test-plan.md`](test-plan.md): which tests exist for what, and where each kind runs.
+
+### Running and operating it
+
+1. [`../README.md`](../README.md): quick start, outputs, configuration overview.
+2. The module READMEs: every environment variable of each service.
+3. [`benchmarks.md`](benchmarks.md): measured performance, with the machine it was measured on.
+
+## Which document owns which fact
+
+Each fact has one home. Other documents link to it instead of repeating it, so a change is made in one place and nothing goes stale.
+
+| Fact | Owned by |
+|------|----------|
+| What the challenge asks (`REQ-*`), recruiter answers | [`../Requirements.md`](../Requirements.md) |
+| Goals, scope, functional (`FR-*`) and non-functional requirements | [`PRD.md`](PRD.md) |
+| Behavior where the statement is open (`Q*`) | [`assumptions.md`](assumptions.md) |
+| Why a design was chosen, and what was rejected (`ADR`) | [`adr/`](adr/README.md) |
+| The project owner's rules for the normalizer (`D-*`) and the gaps (`G*`) | [`gap-analysis-normalizer.html`](gap-analysis-normalizer.html) |
+| Which tests exist and what each covers (`UT`, `IT`, `CT`, `E2E`, `NF`) | [`test-plan.md`](test-plan.md) |
+| Test results | [`test-report.html`](test-report.html) (generated) and [`STATUS.md`](STATUS.md) |
+| Performance numbers and the machine behind them | [`benchmarks.md`](benchmarks.md) |
+| What is done, how it was checked, what is left | [`STATUS.md`](STATUS.md) |
+| How to configure and run one component | its module README |
+| How AI tools were used | [`ai-usage.md`](ai-usage.md) |
+| Terms and id prefixes | [`glossary.md`](glossary.md) |
+
+## Conventions
+
+### Document header
+
+Every document except the ADRs (which have their own header) starts with one line under its title:
+
+```markdown
+> **For:** <who reads it> · **Answers:** <the questions it answers>
+```
+
+### Ids
+
+Ids are stable: once used in a document, an issue or a commit, an id is never reused for something else. The prefixes are defined in [`glossary.md`](glossary.md#ids).
+
+### Language and style
+
+English, plain and short sentences, no marketing words. Numbers always come with their unit; performance numbers always come with the machine that produced them ([`benchmarks.md`](benchmarks.md)).
+
+### Keeping documents current
+
+- A change to behavior updates its documents **in the same commit**: the module README, [`assumptions.md`](assumptions.md) if behavior on an open point changed, [`test-plan.md`](test-plan.md) if tests were added.
+- A decision with alternatives gets an ADR ([`adr/README.md`](adr/README.md) has the template and the index).
+- [`STATUS.md`](STATUS.md) is updated when something is delivered, verified or decided.
+- The HTML reports are generated or rewritten as a whole: [`test-report.html`](test-report.html) with `scripts/TestReport.java` ([`test-plan.md`](test-plan.md), section 10).
