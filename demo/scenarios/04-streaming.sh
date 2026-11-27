@@ -1,6 +1,7 @@
 #!/bin/sh
 # Video 4: the Spark Structured Streaming per-minute job.
 set -e
+# shellcheck source=demo/lib/cast.sh
 . "$(dirname "$0")/../lib/cast.sh"
 cast_start 04-streaming; trap_cleanup
 title "4/5 · Streaming job (Spark, per minute)" "Purchases, revenue, distinct users, and revenue and matches by country" "clean,streaming,parquet"

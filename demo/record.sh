@@ -18,7 +18,7 @@ info() { printf '[demo] %s\n' "$1"; }
 abort() { printf '[demo] error: %s\n' "$1" >&2; exit 1; }
 for tool in docker node ffmpeg; do command -v "$tool" >/dev/null 2>&1 || abort "$tool is required but not installed."; done
 for module in generator normalizer batch-aggregator streaming-aggregator; do
-  ls "$HERE/../$module"/target/"$module"-*.jar >/dev/null 2>&1 || abort "no jar for $module: run 'mvn -B package -DskipTests' first."
+  ls "$HERE/../$module/target/$module"-*.jar >/dev/null 2>&1 || abort "no jar for $module: run 'mvn -B package -DskipTests' first."
 done
 [ -d "$HERE/node_modules/playwright" ] || (cd "$HERE" && npm install --no-audit --no-fund)
 mkdir -p "$OUT"

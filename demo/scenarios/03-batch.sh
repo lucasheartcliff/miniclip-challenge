@@ -1,6 +1,7 @@
 #!/bin/sh
 # Video 3: the daily Spark batch job: distinct users by country and platform.
 set -e
+# shellcheck source=demo/lib/cast.sh
 . "$(dirname "$0")/../lib/cast.sh"
 cast_start 03-batch; trap_cleanup
 title "3/5 · Batch job (Spark, daily)" "Distinct users per day, country and platform, read from the clean topic" "clean,batch,parquet"

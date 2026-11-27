@@ -1,6 +1,7 @@
 #!/bin/sh
 # Video 1: the event generator on its own (Kafka + generator).
 set -e
+# shellcheck source=demo/lib/cast.sh
 . "$(dirname "$0")/../lib/cast.sh"
 cast_start 01-generator; trap_cleanup
 title "1/5 · Generator" "Simulates players and publishes 8ballpool events to Kafka" "generator,raw"

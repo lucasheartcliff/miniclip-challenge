@@ -1,10 +1,11 @@
 #!/bin/sh
 # Video 5: the whole system, with the generator as the only source, and a crash in the middle.
 set -e
+# shellcheck source=demo/lib/cast.sh
 . "$(dirname "$0")/../lib/cast.sh"
 # A short watermark so the first minute rows appear within a couple of minutes (the default is 120 s).
-export STREAMING_WATERMARK_SECONDS=${STREAMING_WATERMARK_SECONDS:-20}
-export GENERATOR_EVENTS_PER_SECOND=${GENERATOR_EVENTS_PER_SECOND:-30}
+export STREAMING_WATERMARK_SECONDS="${STREAMING_WATERMARK_SECONDS:-20}"
+export GENERATOR_EVENTS_PER_SECOND="${GENERATOR_EVENTS_PER_SECOND:-30}"
 cast_start 05-system; trap_cleanup
 title "5/5 · The whole system" "generator → Kafka → normalizer → Spark streaming and batch → Parquet" "generator,raw,normalizer,clean,unknown,streaming,batch,parquet"
 bullet "Real generator output at $GENERATOR_EVENTS_PER_SECOND events/s (the design target is 5000, not run here)"

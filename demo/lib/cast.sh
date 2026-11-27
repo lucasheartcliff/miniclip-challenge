@@ -13,10 +13,10 @@ OUT_DIR=${DEMO_OUT:-"$DEMO_DIR/out"}
 mkdir -p "$OUT_DIR"
 
 # Light profile, the same one the E2E suite uses: the laptop this runs on is easily overloaded.
-export KAFKA_PARTITIONS=${KAFKA_PARTITIONS:-3}
-export KAFKA_EXTERNAL_PORT=${KAFKA_EXTERNAL_PORT:-29092}
-export GENERATOR_EVENTS_PER_SECOND=${GENERATOR_EVENTS_PER_SECOND:-20}
-export STREAMING_TRIGGER_SECONDS=${STREAMING_TRIGGER_SECONDS:-2}
+export KAFKA_PARTITIONS="${KAFKA_PARTITIONS:-3}"
+export KAFKA_EXTERNAL_PORT="${KAFKA_EXTERNAL_PORT:-29092}"
+export GENERATOR_EVENTS_PER_SECOND="${GENERATOR_EVENTS_PER_SECOND:-20}"
+export STREAMING_TRIGGER_SECONDS="${STREAMING_TRIGGER_SECONDS:-2}"
 export KAFKA_CPUS=1 KAFKA_MEMORY=768m KAFKA_HEAP=384m
 export GENERATOR_CPUS=0.25 GENERATOR_MEMORY=256m GENERATOR_HEAP=128m
 export NORMALIZER_CPUS=0.5 NORMALIZER_MEMORY=512m NORMALIZER_HEAP=320m
@@ -128,7 +128,7 @@ wait_rows() {
 }
 
 # Always remove what the scenario started, even when it fails halfway.
-trap_cleanup() { trap 'stack_down; cast end done' EXIT; }
+trap_cleanup() { trap 'stack_down; cast end "done"' EXIT; }
 
 # topic_count_read <topic>: number of messages a consumer reads. Only call it while nothing is writing
 # to the topic: the consumer stops after 6 s without messages, so on a live topic it never stops. Use it for the topics the normalizer

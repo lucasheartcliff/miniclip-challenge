@@ -1,6 +1,7 @@
 #!/bin/sh
 # Video 2: the Kafka Streams data-quality step on its own, fed with hand-written events.
 set -e
+# shellcheck source=demo/lib/cast.sh
 . "$(dirname "$0")/../lib/cast.sh"
 cast_start 02-normalizer; trap_cleanup
 title "2/5 · Normalizer (Kafka Streams)" "Cleans every event or sends it to an inspection topic: it never drops one" "raw,normalizer,clean,unknown"
