@@ -58,8 +58,32 @@ Peaks sampled with `docker stats` every 10 s (69 samples; a shorter peak can be 
 
 Single run on a shared laptop. The same suite on the default (heavier) caps was not measured, because it made the machine too slow to use.
 
+## NF-5 in CI, GitHub-hosted runner
+
+The load test of the E2E suite (`LoadE2E`, NF-5) on GitHub Actions, CI run `45741205167` for commit `62225eb`. It ran on 2026-11-26.
+
+| Machine | Value |
+|---------|-------|
+| Runner | GitHub-hosted `ubuntu-latest`, image `ubuntu-26.04` version 20261122.9.1, a standard runner of a private repository |
+| Memory | 7,931 MB, as reported by Docker to Testcontainers |
+| CPU | 2 vCPUs, from GitHub's documentation for this runner size. Not measured |
+| Java | 21.0.2, from `.tool-versions` |
+
+The test does the following:
+- starts Kafka, the generator, the normalizer and the streaming job on the E2E light caps (see `Stack.java` in `e2e/`), with 6 partitions and the generator set to 5000 events/s;
+- lets it run for 60 s and stops the generator;
+- checks that every event on `game-events` reaches `game-events-clean` or `game-events-unknown`, and that none is unknown.
+
+| Result | Value |
+|--------|-------|
+| Outcome | passed: every raw event was routed, none to `unknown` |
+| Test time | 86.9 s, including start-up, the 60 s of load and the drain |
+| Events produced, and the rate the generator reached | not recorded by the test |
+
+It is a single run on a shared CI runner, so treat it as a check that the pipeline keeps up for 60 s, not as a throughput measurement.
+
 ## Not measured yet
 
-- Sustained load for 10 minutes (NF-5 in the [test plan](test-plan.md)).
+- Sustained load for 10 minutes (NF-5 in the [test plan](test-plan.md)), and the rate the generator actually reaches in CI.
 - The streaming job under a sustained live load above 100 events/s (only the backlog drain was measured above that), and its latency with 8 shuffle partitions.
 - Behavior on more than one machine or with the Kafka broker on separate hardware.

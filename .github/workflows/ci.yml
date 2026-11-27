@@ -57,6 +57,15 @@ jobs:
         run: scripts/test-java-version.sh
       - name: Run tests
         run: mvn -B -ntp verify
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: |
+            */target/surefire-reports/TEST-*.xml
+            */target/failsafe-reports/TEST-*.xml
+          if-no-files-found: ignore
       - name: Upload coverage reports
         if: always()
         uses: actions/upload-artifact@v4
