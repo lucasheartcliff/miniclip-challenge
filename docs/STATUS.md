@@ -41,12 +41,23 @@ Details, settings and the machine are in [`benchmarks.md`](benchmarks.md).
 - Latency of a minute row with 8 shuffle partitions (measured only with 200: 152 to 169 s with a 120 s watermark); events delivered very late (switched off in the checks on purpose); the `Main` classes of the services (run only in Compose, so module coverage is 88 to 90 %).
 - Every local measurement is a single run on a shared laptop.
 
+## Level tags
+
+Created on 2026-11-27 by the rule in [`test-plan.md`](test-plan.md) section 9, after the unit tests passed at each tagged commit (the E2E suite is part of the last one only, run in CI for PR #30):
+
+| Tag | Commit | What works from there |
+|-----|--------|-----------------------|
+| `level-2-semi-pro` | `9130045` (#26, normalizer topology) | generator and normalizer |
+| `level-1-beginner` | `e563951` (#27, batch job) | generator, normalizer and daily batch |
+| `level-3-pro` | `08c7535` (#30, final merge) | the whole pipeline, E2E suite included |
+
+The normalizer gap fixes (#33 to #35) came after `level-3-pro` and are only on `main`.
+
 ## What is left
 
-1. **Tags.** Not created. Every level was merged into `main` in one merge (`08c7535`), and the normalizer gaps after it, so all three tags would point to the current `main`. Rule and commands: [`test-plan.md`](test-plan.md) section 9.
-2. **CI and security.** Decide whether to restore the dependency scan (set the `NVD_API_KEY` repository secret, then add the job back as ADR 0015 describes).
-3. **Open questions to the recruiter** (`Q1` to `Q15` in [`assumptions.md`](assumptions.md)): only volume, levels, invalid events and AI use have answers; the rest are still assumptions.
-4. **Optional: the 10-minute load test.** `mvn -B -ntp -pl e2e -am verify -Pe2e -Dit.test=LoadE2E -De2e.load.seconds=600`. It needs a free machine; stop the other Docker containers first.
+1. **CI and security.** Decide whether to restore the dependency scan (set the `NVD_API_KEY` repository secret, then add the job back as ADR 0015 describes).
+2. **Open questions to the recruiter** (`Q1` to `Q15` in [`assumptions.md`](assumptions.md)): only volume, levels, invalid events and AI use have answers; the rest are still assumptions.
+3. **Optional: the 10-minute load test.** `mvn -B -ntp -pl e2e -am verify -Pe2e -Dit.test=LoadE2E -De2e.load.seconds=600`. It needs a free machine; stop the other Docker containers first.
 
 ## Resume
 
