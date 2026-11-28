@@ -33,6 +33,8 @@ jobs:
           restore-keys: m2-
       - name: Shellcheck
         run: shellcheck -x setup.sh scripts/*.sh demo/*.sh demo/lib/*.sh demo/scenarios/*.sh
+      - name: Check the documentation (links, requirement and test ids)
+        run: $JAVA_HOME/bin/java scripts/CheckDocs.java
       - name: Check formatting
         run: mvn -B -ntp spotless:check
 

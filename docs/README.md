@@ -14,9 +14,10 @@ Pick the path that matches why you are here. Each path is in reading order.
 2. [`architecture.md`](architecture.md): the parts and how an event travels through them.
 3. [`../Requirements.md`](../Requirements.md): what the challenge statement asks, requirement by requirement (`REQ-*`).
 4. [`STATUS.md`](STATUS.md): what is delivered, how each part was checked, what is left.
-5. [`assumptions.md`](assumptions.md): how the pipeline behaves where the statement is open.
-6. [`gap-analysis-normalizer.html`](gap-analysis-normalizer.html) and [`test-report.html`](test-report.html): requirements against the implementation, and every test with its result (open them in a browser).
-7. [`../demo/README.md`](../demo/README.md): the demo videos, one per component.
+5. [`traceability.md`](traceability.md): each requirement with what verifies it and whether it is met.
+6. [`assumptions.md`](assumptions.md): how the pipeline behaves where the statement is open.
+7. [`gap-analysis-normalizer.html`](gap-analysis-normalizer.html) and [`test-report.html`](test-report.html): requirements against the implementation, and every test with its result (open them in a browser).
+8. [`../demo/README.md`](../demo/README.md): the demo videos, one per component.
 
 ### Developing (first day)
 
@@ -41,12 +42,14 @@ Each fact has one home. Other documents link to it instead of repeating it, so a
 | Fact | Owned by |
 |------|----------|
 | What the challenge asks (`REQ-*`), recruiter answers | [`../Requirements.md`](../Requirements.md) |
-| Goals, scope, functional (`FR-*`) and non-functional requirements | [`PRD.md`](PRD.md) |
+| Goals, scope, functional (`FR-*`) and non-functional (`NFR-*`) requirements | [`PRD.md`](PRD.md) |
 | Behavior where the statement is open (`Q*`) | [`assumptions.md`](assumptions.md) |
 | The parts of the system, how they connect, what they guarantee | [`architecture.md`](architecture.md) |
 | Fields of each topic, columns of each output | [`data-contracts.md`](data-contracts.md) |
 | Why a design was chosen, and what was rejected (`ADR`) | [`adr/`](adr/README.md) |
-| The project owner's rules for the normalizer (`D-*`) and the gaps (`G*`) | [`gap-analysis-normalizer.html`](gap-analysis-normalizer.html) |
+| The project owner's decisions (`D-*`) | [`../Requirements.md`](../Requirements.md), section 10 |
+| For each requirement: its decisions, code, tests and status | [`traceability.md`](traceability.md) |
+| The normalizer gaps (`G*`) | [`gap-analysis-normalizer.html`](gap-analysis-normalizer.html) |
 | Which tests exist and what each covers (`UT`, `IT`, `CT`, `E2E`, `NF`) | [`test-plan.md`](test-plan.md) |
 | Test results | [`test-report.html`](test-report.html) (generated) and [`STATUS.md`](STATUS.md) |
 | Performance numbers and the machine behind them | [`benchmarks.md`](benchmarks.md) |
@@ -78,5 +81,5 @@ English, plain and short sentences, no marketing words. Numbers always come with
 
 - A change to behavior updates its documents **in the same commit**: the module README, [`assumptions.md`](assumptions.md) if behavior on an open point changed, [`test-plan.md`](test-plan.md) if tests were added.
 - A decision with alternatives gets an ADR ([`adr/README.md`](adr/README.md) has the template and the index).
-- [`STATUS.md`](STATUS.md) is updated when something is delivered, verified or decided.
+- [`STATUS.md`](STATUS.md) is updated when something is delivered, verified or decided, and [`traceability.md`](traceability.md) when a requirement, a test or a status changes. `java scripts/CheckDocs.java` checks links and ids; CI runs it.
 - The HTML reports are generated or rewritten as a whole: [`test-report.html`](test-report.html) with `scripts/TestReport.java` ([`test-plan.md`](test-plan.md), section 10).

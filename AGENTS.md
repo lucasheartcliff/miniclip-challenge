@@ -45,6 +45,7 @@ Run them from the repository root. Maven must use the Java of `.tool-versions` (
 | Jars for the images | `mvn -B package -DskipTests` | nothing |
 | End-to-end suite | `mvn -B package -DskipTests && mvn -B -pl e2e -am verify -Pe2e` | Docker; heavy, see below |
 | Test report | `java scripts/TestReport.java docs/test-report.html` after `mvn verify` | nothing |
+| Documentation checks (links, ids, traceability) | `java scripts/CheckDocs.java` | nothing |
 | Run the stack | see "Quick start" in `README.md` | Docker |
 
 CI (`.github/workflows/ci.yml`) runs lint (shellcheck, spotless), test (`mvn verify`), build and the E2E suite, in that order, on pull requests to `main` and pushes to `main` only.
@@ -91,6 +92,7 @@ These are behaviors the tests and the documents rely on. Changing one is a decis
 
 - Update the documents in the same commit as the change: the module README, `docs/assumptions.md` for behavior on an open point, `docs/test-plan.md` for new tests, an ADR for a decision with alternatives.
 - Each fact has one home ([`docs/README.md`](docs/README.md), "Which document owns which fact"); link to it, do not copy it.
+- A new requirement, decision or test id gets its row in `docs/traceability.md`; `java scripts/CheckDocs.java` (also run by CI) fails on a broken link, an undefined id or a requirement without a row.
 - Every performance number names the machine that produced it (`docs/benchmarks.md`).
 - Repository documents are in English.
 
