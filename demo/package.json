@@ -1,0 +1,6 @@
+{
+  "name": "miniclip-demo-videos",
+  "private": true,
+  "description": "Renders the demo videos from the casts recorded by demo/record.sh. Node and Playwright are not project runtimes; videos are never committed.",
+  "dependencies": { "playwright": "^1.65.1" }
+}
