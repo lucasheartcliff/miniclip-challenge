@@ -10,20 +10,23 @@ Pick the path that matches why you are here. Each path is in reading order.
 
 ### Evaluating the challenge (about 10 minutes)
 
-1. [`../README.md`](../README.md): what was built, the architecture in one picture, how to run it.
-2. [`../Requirements.md`](../Requirements.md): what the challenge statement asks, requirement by requirement (`REQ-*`).
-3. [`STATUS.md`](STATUS.md): what is delivered, how each part was checked, what is left.
-4. [`assumptions.md`](assumptions.md): how the pipeline behaves where the statement is open.
-5. [`gap-analysis-normalizer.html`](gap-analysis-normalizer.html) and [`test-report.html`](test-report.html): requirements against the implementation, and every test with its result (open them in a browser).
-6. [`../demo/README.md`](../demo/README.md): the demo videos, one per component.
+1. [`../README.md`](../README.md): what was built and how to run it.
+2. [`architecture.md`](architecture.md): the parts and how an event travels through them.
+3. [`../Requirements.md`](../Requirements.md): what the challenge statement asks, requirement by requirement (`REQ-*`).
+4. [`STATUS.md`](STATUS.md): what is delivered, how each part was checked, what is left.
+5. [`assumptions.md`](assumptions.md): how the pipeline behaves where the statement is open.
+6. [`gap-analysis-normalizer.html`](gap-analysis-normalizer.html) and [`test-report.html`](test-report.html): requirements against the implementation, and every test with its result (open them in a browser).
+7. [`../demo/README.md`](../demo/README.md): the demo videos, one per component.
 
 ### Developing (first day)
 
 1. [`../README.md`](../README.md): quick start, repository layout, how to run the tests.
-2. [`PRD.md`](PRD.md): goals, non-goals, the modules and the functional requirements (`FR-*`).
-3. [`adr/README.md`](adr/README.md): every design decision with its reasons; read the ones of the module you will change.
-4. The README of the module you will change: [`common`](../common/README.md), [`generator`](../generator/README.md), [`normalizer`](../normalizer/README.md), [`batch-aggregator`](../batch-aggregator/README.md), [`streaming-aggregator`](../streaming-aggregator/README.md), [`e2e`](../e2e/README.md).
-5. [`test-plan.md`](test-plan.md): which tests exist for what, and where each kind runs.
+2. [`architecture.md`](architecture.md): the parts, the path of one event, the guarantees.
+3. [`data-contracts.md`](data-contracts.md): every field and column at each step.
+4. [`PRD.md`](PRD.md): goals, non-goals and the functional requirements (`FR-*`).
+5. [`adr/README.md`](adr/README.md): every design decision with its reasons; read the ones of the module you will change.
+6. The README of the module you will change: [`common`](../common/README.md), [`generator`](../generator/README.md), [`normalizer`](../normalizer/README.md), [`batch-aggregator`](../batch-aggregator/README.md), [`streaming-aggregator`](../streaming-aggregator/README.md), [`e2e`](../e2e/README.md).
+7. [`test-plan.md`](test-plan.md): which tests exist for what, and where each kind runs.
 
 ### Running and operating it
 
@@ -40,6 +43,8 @@ Each fact has one home. Other documents link to it instead of repeating it, so a
 | What the challenge asks (`REQ-*`), recruiter answers | [`../Requirements.md`](../Requirements.md) |
 | Goals, scope, functional (`FR-*`) and non-functional requirements | [`PRD.md`](PRD.md) |
 | Behavior where the statement is open (`Q*`) | [`assumptions.md`](assumptions.md) |
+| The parts of the system, how they connect, what they guarantee | [`architecture.md`](architecture.md) |
+| Fields of each topic, columns of each output | [`data-contracts.md`](data-contracts.md) |
 | Why a design was chosen, and what was rejected (`ADR`) | [`adr/`](adr/README.md) |
 | The project owner's rules for the normalizer (`D-*`) and the gaps (`G*`) | [`gap-analysis-normalizer.html`](gap-analysis-normalizer.html) |
 | Which tests exist and what each covers (`UT`, `IT`, `CT`, `E2E`, `NF`) | [`test-plan.md`](test-plan.md) |
