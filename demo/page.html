@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Demo</title>
+<style>
+  :root { --bg:#0d1117; --panel:#161b22; --line:#30363d; --text:#e6edf3; --dim:#8b949e; --ok:#3fb950; --err:#f85149; --cmd:#79c0ff; --warn:#d29922; --hi:#d2a8ff; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; width:1280px; height:720px; background:var(--bg); color:var(--text); font-family:"DejaVu Sans Mono", Menlo, Consolas, monospace; overflow:hidden; }
+  .scene { position:absolute; inset:0; padding:30px 40px; display:none; } .scene.on { display:block; }
+  h1 { font-size:40px; margin:40px 0 6px; letter-spacing:-0.5px; } h2 { font-size:18px; color:var(--dim); font-weight:normal; margin:0 0 22px; }
+  .flow { display:flex; align-items:center; gap:7px; font-size:13px; flex-wrap:wrap; }
+  .flow .box { border:1px solid var(--line); background:var(--panel); padding:5px 9px; border-radius:6px; color:var(--dim); }
+  .flow .box.on { border-color:var(--cmd); color:var(--text); box-shadow:0 0 0 1px var(--cmd); }
+  .flow .arrow { color:var(--dim); }
+  ul { font-size:16px; line-height:1.7; margin:20px 0; padding-left:22px; max-width:1100px; } li { margin-bottom:6px; }
+  .specs { font-size:13px; line-height:1.7; border:1px solid var(--line); background:var(--panel); border-radius:6px; padding:10px 16px; width:960px; position:absolute; bottom:30px; }
+  .specs b { color:var(--cmd); font-weight:normal; display:inline-block; width:90px; }
+  #top { display:flex; justify-content:space-between; align-items:baseline; border-bottom:1px solid var(--line); padding-bottom:8px; margin-bottom:10px; }
+  #top .t { font-size:17px; } #top .c { font-size:19px; color:var(--cmd); }
+  #cap { min-height:78px; font-size:19px; line-height:1.4; border-left:4px solid var(--hi); background:var(--panel); padding:10px 16px; margin:10px 0; border-radius:0 6px 6px 0; }
+  #term { background:#010409; border:1px solid var(--line); border-radius:6px; padding:10px 14px; height:470px; overflow:hidden; font-size:13px; line-height:1.45; display:flex; flex-direction:column; justify-content:flex-end; }
+  .ln { white-space:pre-wrap; word-break:break-all; } .cmd { color:var(--cmd); margin-top:6px; } .skip, .wait { color:var(--warn); font-style:italic; } .reason { color:var(--hi); font-weight:bold; } .bad { color:var(--err); }
+  #out li { margin-bottom:4px; list-style:none; } #out { padding-left:0; }
+</style></head><body>
+<div class="scene on" id="s-title"><h1 id="t1"></h1><h2 id="t2"></h2><div class="flow" id="flow1"></div><ul id="bul"></ul><div class="specs" id="specs"></div></div>
+<div class="scene" id="s-main"><div id="top"><span class="t" id="mt"></span><span class="c" id="clock"></span></div><div class="flow" id="flow2"></div><div id="cap"></div><div id="term"></div></div>
+<div class="scene" id="s-out"><h1 id="o1"></h1><ul id="out"></ul><div class="flow" id="flow3"></div><div class="specs" id="specs2"></div></div>
+<script>
+/*DATA*/
+const $ = id => document.getElementById(id);
+const PARTS = [['generator','generator'],['raw','game-events'],['normalizer','normalizer'],['clean','clean'],['unknown','unknown'],['streaming','streaming'],['batch','batch'],['parquet','Parquet']];
+const flow = () => PARTS.map(([id, n], i) => `<span class="box ${DATA.meta.focus.includes(id) ? 'on' : ''}">${n}</span>${i < PARTS.length - 1 ? '<span class="arrow">›</span>' : ''}`).join('');
+for (const id of ['flow1','flow2','flow3']) $(id).innerHTML = flow();
+const specs = DATA.meta.specs.map(([k, v]) => `<div><b>${k}</b>${v}</div>`).join('');
+$('specs').innerHTML = specs; $('specs2').innerHTML = specs;
+$('t1').textContent = DATA.meta.title; $('t2').textContent = DATA.meta.subtitle; $('mt').textContent = DATA.meta.title; $('o1').textContent = 'Summary';
+$('bul').innerHTML = DATA.meta.bullets.map(b => `<li>${b.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</li>`).join('');
+$('out').innerHTML = DATA.meta.outro.map(b => `<li class="pass">✔ ${b}</li>`).join('') + `<li style="color:var(--dim);margin-top:14px">Replay of a real run: waits are shortened; the real run took ${DATA.realTotal} s.</li>`;
+const mm = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const term = $('term');
+let i = 0, scene = 'title';
+const show = id => { for (const s of document.querySelectorAll('.scene')) s.classList.toggle('on', s.id === id); };
+const t0 = performance.now();
+function tick() {
+  const now = (performance.now() - t0) / 1000;
+  if (scene === 'title' && now >= DATA.titleEnd) { scene = 'main'; show('s-main'); }
+  if (scene === 'main') {
+    while (i < DATA.timeline.length && DATA.timeline[i].vt <= now) {
+      const e = DATA.timeline[i++];
+      $('clock').textContent = 'real time ' + mm(e.real);
+      if (e.k === 'caption') { $('cap').textContent = e.text; continue; }
+      const d = document.createElement('div');
+      d.className = 'ln ' + e.k;
+      let h = esc(e.k === 'cmd' ? '$ ' + e.text : e.text);
+      h = h.replace(/(reason:[\w-]+)/g, '<span class="reason">$1</span>').replace(/(Error|ERROR|Exception)/g, '<span class="bad">$1</span>');
+      d.innerHTML = h; term.appendChild(d);
+      while (term.children.length > 60) term.removeChild(term.firstChild);
+    }
+    if (now >= DATA.outroAt) { scene = 'out'; show('s-out'); }
+  }
+  if (now >= DATA.total) { window.__done = true; return; }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+</script></body></html>

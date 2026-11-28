@@ -1,0 +1,1 @@
+u1|{"event-type":"in-app-purchase","time":1768039800000,"user-id":"u1","purchase_value":1.00,"product-id":"p1"}

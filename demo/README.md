@@ -1,18 +1,50 @@
-# Demo
+# Demo videos
 
 > **For:** evaluators · **Answers:** what the demo videos show and how to record them
 
-Local folder for demo videos. The video files are ignored by git (`.gitignore`): videos are never committed, only kept next to the code for a demo.
+Scripts that record short, captioned videos of the pipeline for someone who only watches: one video per component and one of the whole system. The video files are ignored by git (`.gitignore`): videos are never committed, only kept next to the code.
 
-## e2e-demo.mp4
+## The videos
 
-A 90-second video of one complete, passing run of the E2E suite (E2E-1 to E2E-9, light resource profile, 2026-11-24). It is a **replay at accelerated speed of the real recorded run**, not a live screen recording: build and wait times are shortened, and the clock on screen shows the real elapsed time. The first screen has the machine specs; the last has the result of each test. The 5000 events/s load test (NF-5) was not part of the run.
+| # | Command | What it shows |
+|---|---------|---------------|
+| 1 | `demo/record.sh generator` | Events published to `game-events`: every user starts with `init`, keyed by user id, steady rate, JSON progress logs |
+| 2 | `demo/record.sh normalizer` | Hand-written valid and dirty events: `country_name` added, upper-case, number id to string; `schema-invalid`, `unmapped-id` and `malformed` events on `game-events-unknown` with their `reason` header |
+| 3 | `demo/record.sh batch` | The daily Spark job on known input: distinct users by country and platform equal to the hand computation, and a day with no events |
+| 4 | `demo/record.sh streaming` | The per-minute job on known input: purchases, revenue, distinct users, revenue and matches by country; a user with no `init` has no country row; a late event is dropped |
+| 5 | `demo/record.sh system` | Everything at once with the generator as the only source; container resource use; the normalizer and the streaming job killed and restarted (clean + unknown equals raw); the daily batch of today |
 
-The file is only in the working tree where it was copied, because git ignores it. To make a new one, record a run and build the video with the tools described in [`docs/STATUS.md`](../docs/STATUS.md) (they live outside the repository, in `~/projects/e2e-demo-tools`):
+`demo/record.sh` with no argument records all five, one after the other. Each video opens with a title card (what the component does, where it is in the data flow) and the specs of the machine that ran it, and closes with a summary.
+
+## What is real and what is not
+
+The commands really run on a real Docker Compose stack, and every line in the video is output of those commands (Kafka messages, Parquet rows read with DuckDB, container stats). It is not a screen recording: the output is recorded with timestamps in a cast file (`demo/out/<name>.cast.tsv`) and replayed in a page rendered to video, so waits are shortened and each block is held long enough to read. The clock on screen shows the **real** elapsed time. Only the captions (what to look at, and the hand-computed expected values for the known input) are written by hand.
+
+Scale is small on purpose (the laptop it was made on is easily overloaded): 3 partitions, 20 events/s (50 in video 5), the light CPU and memory caps of the E2E suite, one stack at a time, removed with its volumes at the end of each scenario. The 5000 events/s target is **not** shown. In video 5 the streaming watermark is 20 s instead of 120 s so the first rows show up within minutes; the title card says so.
+
+## Make them
+
+Needs Docker with the compose plugin, Node 18+ and `ffmpeg`, plus the module jars (the images are built from them). The script installs Playwright into `demo/node_modules` (ignored by git). The Parquet files are read with the `duckdb/duckdb` image, pulled on first use.
 
 ```sh
-~/projects/e2e-demo-tools/run-e2e.sh                 # records the run (set TESTS to choose the classes, REPO to the worktree)
-node ~/projects/e2e-demo-tools/make-video.js <demo-dir> e2e/target/failsafe-reports <output-base> ~/projects/e2e-demo-tools/specs.json
+mvn -B package -DskipTests      # builds the module jars
+demo/record.sh                  # all videos, into demo/out/<scenario>.mp4 (and .webm)
+demo/record.sh normalizer       # or one: generator | normalizer | batch | streaming | system
 ```
 
-Keep the load low: run one class at a time on a busy machine (see `e2e/README.md`).
+Keep the load low: do not run other heavy containers meanwhile.
+
+## Files
+
+| Path | Role |
+|------|------|
+| `record.sh` | Entry point: checks tools and jars, runs a scenario, renders its video |
+| `scenarios/*.sh` | One script per video: titles, captions and the real commands |
+| `lib/cast.sh` | Helpers: light profile, stack up and down, Kafka producer and consumer, DuckDB over the Parquet volume, cast records |
+| `render.js`, `page.html` | Turn a cast into a video (Playwright and `ffmpeg`) |
+| `data/` | The known input: the same events and hand-computed results as `e2e/` (`KnownScenario`) |
+| `out/` | Casts, logs and videos (ignored by git) |
+
+## Older video
+
+`e2e-demo.mp4` (if present in your copy) is a 90-second replay of one passing run of the E2E suite, made with tools outside the repository (`~/projects/e2e-demo-tools`, see [`docs/STATUS.md`](../docs/STATUS.md)). The scripts above do not replace it: they show the components themselves.
