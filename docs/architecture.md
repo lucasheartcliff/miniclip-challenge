@@ -2,7 +2,7 @@
 
 > **For:** developers, evaluators · **Answers:** which parts the system has, how an event travels through them, what each part guarantees, and where each design choice is explained
 
-The *why* of each choice is in the ADRs linked below; the fields and columns at each step are in [`data-contracts.md`](data-contracts.md); how to run and configure it is in the [root README](../README.md) and the module READMEs.
+The *why* of each choice is in the ADRs linked below; the fields and columns at each step are in [`data-contracts.md`](data-contracts.md); how to run and configure it is in [`operations.md`](operations.md) and the module READMEs.
 
 ## Context
 

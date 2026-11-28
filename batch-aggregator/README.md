@@ -29,6 +29,7 @@ docker compose --profile batch run --rm --build batch-aggregator
 | `BATCH_DAY` | the current UTC day | The day to compute, `yyyy-MM-dd` |
 | `BATCH_OUTPUT` | `/data/output/daily` | Parquet folder, a Docker volume in Compose |
 | `BATCH_ALLOW_PARTIAL_OVERWRITE` | `false` | Lets a rerun replace the result of a **past** day even when Kafka no longer holds the start of that day |
+| `SPARK_MASTER` | `local[*]` (`local[2]` in Compose) | Spark master |
 
 The job reads the topic from the earliest offset to the latest and keeps the events of the chosen day, so recomputing an older day works as long as Kafka still retains its events (24 h in the Compose broker).
 
