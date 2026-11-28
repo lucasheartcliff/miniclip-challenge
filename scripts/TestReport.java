@@ -10,6 +10,7 @@ import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
+import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilderFactory;
 import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
@@ -51,6 +52,30 @@ public class TestReport {
       DEPENDS.put(app, app.equals("common") ? List.of("common") : List.of(app, "common"));
     }
     DEPENDS.put("e2e", new ArrayList<>(APPS.keySet()));
+  }
+
+  /**
+   * XML parser that never resolves a DOCTYPE or an external entity: the reports can come from
+   * downloaded CI artifacts, and Maven reports never need either.
+   */
+  static final DocumentBuilderFactory PARSER = hardenedParser();
+
+  static DocumentBuilderFactory hardenedParser() {
+    try {
+      DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+      factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+      factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+      factory.setFeature("http://xml.org/sax/features/external-general-entities", false);
+      factory.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+      factory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
+      factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "");
+      factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
+      factory.setXIncludeAware(false);
+      factory.setExpandEntityReferences(false);
+      return factory;
+    } catch (Exception e) {
+      throw new IllegalStateException("Cannot configure a safe XML parser", e);
+    }
   }
 
   static final Pattern TEST_METHOD =
@@ -160,7 +185,7 @@ public class TestReport {
   }
 
   static void readReport(Path xml, String app, Root root, Map<String, ClassResult> results) throws Exception {
-    Element suite = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(xml.toFile()).getDocumentElement();
+    Element suite = PARSER.newDocumentBuilder().parse(xml.toFile()).getDocumentElement();
     String name = suite.getAttribute("name");
     String testClass = name.substring(name.lastIndexOf('.') + 1);
     Map<String, List<String>> statuses = new LinkedHashMap<>();
