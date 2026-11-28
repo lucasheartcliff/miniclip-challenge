@@ -22,6 +22,7 @@ All three levels are implemented and merged into `main` (PR #30, merge commit `0
 | #13 | ADRs, final README, E2E module, CI e2e job | E2E-1 to E2E-9 pass locally; 10 of 10 (with NF-5) pass in CI |
 | #31 | Every quality rule declares `new-field`; a new field never overwrites (`target-exists`); optional `events` filter ([ADR 0025](adr/0025-rules-declare-new-field-never-overwrite-silently.md)) | unit tests; CI including E2E |
 | #33, #34, #35 | Normalizer gaps: contract with the Spark jobs checked at startup; rules and mappings mounted at deploy time ([ADR 0026](adr/0026-rules-and-mappings-mounted-at-deploy-time.md)); event-level transformations and rules built in code ([ADR 0027](adr/0027-event-level-transformations.md)). Status per gap: [`gap-analysis-normalizer.html`](gap-analysis-normalizer.html) | unit tests, a mutation check, one new integration test; CI including E2E |
+| #29 | Scripts that record one captioned demo video per component and one of the whole system ([`demo/README.md`](../demo/README.md)); videos are never committed | all five videos recorded on 2026-11-24 on the light profile; shellcheck in CI |
 
 ## Checked in real execution
 
@@ -42,13 +43,23 @@ Details, settings and the machine are in [`benchmarks.md`](benchmarks.md).
 - Latency of a minute row with 8 shuffle partitions (measured only with 200: 152 to 169 s with a 120 s watermark); events delivered very late (switched off in the checks on purpose); the `Main` classes of the services (run only in Compose, so module coverage is 88 to 90 %).
 - Every local measurement is a single run on a shared laptop.
 
+## Level tags
+
+Created on 2026-11-27 by the rule in [`test-plan.md`](test-plan.md) section 9, after the unit tests passed at each tagged commit (the E2E suite is part of the last one only, run in CI for PR #30):
+
+| Tag | Commit | What works from there |
+|-----|--------|-----------------------|
+| `level-2-semi-pro` | `9130045` (#26, normalizer topology) | generator and normalizer |
+| `level-1-beginner` | `e563951` (#27, batch job) | generator, normalizer and daily batch |
+| `level-3-pro` | `08c7535` (#30, final merge) | the whole pipeline, E2E suite included |
+
+The normalizer gap fixes (#33 to #35) came after `level-3-pro` and are only on `main`.
+
 ## What is left
 
-1. **Demo recording scripts (#29).** The branch `29-demo-videos` exists only on the local machine: 3 commits, never pushed. Decide whether to open a PR or drop it. The 90-second video of the passing E2E run was made with the tools in `~/projects/e2e-demo-tools`, outside the repository; videos are never committed.
-2. **Tags.** Not created. Every level was merged into `main` in one merge (`08c7535`), and the normalizer gaps after it, so all three tags would point to the current `main`. Rule and commands: [`test-plan.md`](test-plan.md) section 9.
-3. **CI and security.** Decide whether to restore the dependency scan (set the `NVD_API_KEY` repository secret, then add the job back as ADR 0015 describes).
-4. **Open questions to the recruiter** (`Q1` to `Q15` in [`assumptions.md`](assumptions.md)): only volume, levels, invalid events and AI use have answers; the rest are still assumptions.
-5. **Optional: the 10-minute load test.** `mvn -B -ntp -pl e2e -am verify -Pe2e -Dit.test=LoadE2E -De2e.load.seconds=600`. It needs a free machine; stop the other Docker containers first.
+1. **CI and security.** Decide whether to restore the dependency scan (set the `NVD_API_KEY` repository secret, then add the job back as ADR 0015 describes).
+2. **Open questions to the recruiter** (`Q1` to `Q15` in [`assumptions.md`](assumptions.md)): only volume, levels, invalid events and AI use have answers; the rest are still assumptions.
+3. **Optional: the 10-minute load test.** `mvn -B -ntp -pl e2e -am verify -Pe2e -Dit.test=LoadE2E -De2e.load.seconds=600`. It needs a free machine; stop the other Docker containers first.
 
 ## Resume
 
