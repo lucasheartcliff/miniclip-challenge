@@ -1,0 +1,7 @@
+u1|{"event-type":"init","time":1768039205000,"user-id":"u1","country":"BR","platform":"android"}
+u2|{"event-type":"init","time":1768039210000,"user-id":"u2","country":"BR","platform":"android"}
+u3|{"event-type":"init","time":1768039220000,"user-id":"u3","country":"US","platform":"android"}
+u1|{"event-type":"init","time":1768039230000,"user-id":"u1","country":"BR","platform":"android"}
+dirty-1|{"event-type":"in-app-purchase","time":1768039245000,"user-id":"dirty-1","purchase_value":9.99}
+dirty-2|{"event-type":"init","time":1768039246000,"user-id":"dirty-2","country":"ZZ","platform":"android"}
+dirty-3|this is not json {

@@ -1,0 +1,8 @@
+u1|{"event-type":"in-app-purchase","time":1768039240000,"user-id":"u1","purchase_value":0.10,"product-id":"p1"}
+u2|{"event-type":"in-app-purchase","time":1768039250000,"user-id":"u2","purchase_value":0.20,"product-id":"p1"}
+u3|{"event-type":"init","time":1768039265000,"user-id":"u3","country":"US","platform":"ios"}
+u3|{"event-type":"in-app-purchase","time":1768039270000,"user-id":"u3","purchase_value":0.20,"product-id":"p1"}
+u4|{"event-type":"in-app-purchase","time":1768039275000,"user-id":"u4","purchase_value":5.00,"product-id":"p1"}
+u1|{"event-type":"match","time":1768039280000,"user-a":"u1","user-b":"u3","user-a-postmatch-info":{"coin-balance-after-match":10,"level-after-match":2,"device":"d","platform":"android"},"user-b-postmatch-info":{"coin-balance-after-match":10,"level-after-match":2,"device":"d","platform":"android"},"winner":"u1","game-tier":3,"duration":60}
+u1|{"event-type":"match","time":1768039300000,"user-a":"u1","user-b":"u2","user-a-postmatch-info":{"coin-balance-after-match":10,"level-after-match":2,"device":"d","platform":"android"},"user-b-postmatch-info":{"coin-balance-after-match":10,"level-after-match":2,"device":"d","platform":"android"},"winner":"u1","game-tier":3,"duration":60}
+u4|{"event-type":"match","time":1768039310000,"user-a":"u4","user-b":"u2","user-a-postmatch-info":{"coin-balance-after-match":10,"level-after-match":2,"device":"d","platform":"android"},"user-b-postmatch-info":{"coin-balance-after-match":10,"level-after-match":2,"device":"d","platform":"android"},"winner":"u4","game-tier":3,"duration":60}

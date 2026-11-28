@@ -10,3 +10,5 @@ target/
 demo/*.mp4
 demo/*.webm
 demo/*.mov
+demo/out/
+demo/node_modules/
