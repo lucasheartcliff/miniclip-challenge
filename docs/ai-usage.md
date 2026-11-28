@@ -14,7 +14,10 @@ Claude Code (Anthropic's CLI agent), driven interactively by the candidate in th
 | Decisions | Proposing options and trade-offs for open points of the statement; the candidate chose | `docs/assumptions.md`, `docs/adr/` |
 | Scaffold | Writing the Maven POMs, `setup.sh` and the CI workflow; debugging CI failures (asdf action version, dependency-check version) | `pom.xml`, `setup.sh`, `.github/workflows/ci.yml` |
 | Implementation | Writing code and tests for the components, one issue and one pull request at a time | `common`, `generator`, `normalizer`, `batch-aggregator`, `streaming-aggregator` |
-| Final integration | Writing the `e2e` module (Compose-based tests), the final README, ADRs 0017-0023 and the test-plan mapping. The E2E suite was written and compiled without Docker available, so it has not been run | `e2e`, `README.md`, `docs/adr/`, `docs/test-plan.md` |
+| Final integration | Writing the `e2e` module (Compose-based tests), the final README, ADRs 0017-0023 and the test-plan mapping; running the suite on a light profile and fixing what it found | `e2e`, `README.md`, `docs/adr/`, `docs/test-plan.md` |
+| Review and QA | Code review of the integration branch, a senior-QA pass over the test list, property, differential and boundary tests; fixing the defects they exposed | all modules, `docs/test-plan.md` |
+| Normalizer rules | Implementing the owner's rule that each quality rule declares whether it writes a new field, a gap analysis of the Semi-Pro requirements, and closing the gaps (contract with the Spark jobs, rules mounted at deploy time, event-level transformations), ADRs 0024-0027 | `normalizer`, `common`, `docs/gap-analysis-normalizer.html`, `docs/adr/` |
+| Demo and reports | Scripts that record demo videos, the test report generator, the status and documentation work | `demo/`, `scripts/TestReport.java`, `docs/` |
 | Repository work | Creating labels, issues, branches, worktrees and pull requests with the `gh` and `git` CLIs | GitHub |
 
 ## Control
