@@ -62,16 +62,16 @@ Delivery order: `common` -> `generator` -> `normalizer` -> `batch-aggregator` ->
 
 ## 7. Non-functional requirements
 
-| Area | Requirement |
-|------|-------------|
-| Delivery | Java 21, Maven multi-module, Docker Compose, `setup.sh`, versions pinned in `.tool-versions` |
-| Throughput | Sustain 5000+ events/s end to end with no growing consumer lag (recruiter answer, ADR 0007) |
-| Correctness | Exactly-once processing (idempotent producer, `exactly_once_v2`, checkpointed Spark sink); revenue as an exact `DECIMAL(38,18)`, never rounded (ADR 0024) |
-| Quality | 100 % coverage target for new code; integration tests against containerized Kafka and Spark |
-| Security | No secrets in the repository; dependency scanner (OWASP dependency-check, failing on CVSS >= 7) run by `setup.sh`, not by CI (ADR 0015); no sensitive data in logs |
-| Observability | Structured JSON logs; counters for events processed, routed to unknown and dropped as late |
-| Docs | Javadoc on public API, per-module README, ADRs for architectural decisions |
-| CI | GitHub Actions: lint, test, build, in that order, fail fast |
+| Id | Area | Requirement |
+|----|------|-------------|
+| NFR-1 | Delivery | Java 21, Maven multi-module, Docker Compose, `setup.sh`, versions pinned in `.tool-versions` |
+| NFR-2 | Throughput | Sustain 5000+ events/s end to end with no growing consumer lag (recruiter answer, ADR 0007) |
+| NFR-3 | Correctness | Exactly-once processing (idempotent producer, `exactly_once_v2`, checkpointed Spark sink); revenue as an exact `DECIMAL(38,18)`, never rounded (ADR 0024) |
+| NFR-4 | Quality | 100 % coverage target for new code; integration tests against containerized Kafka and Spark |
+| NFR-5 | Security | No secrets in the repository; dependency scanner (OWASP dependency-check, failing on CVSS >= 7) run by `setup.sh`, not by CI (ADR 0015); no sensitive data in logs |
+| NFR-6 | Observability | Structured JSON logs; counters for events processed, routed to unknown and dropped as late |
+| NFR-7 | Docs | Javadoc on public API, per-module README, ADRs for architectural decisions |
+| NFR-8 | CI | GitHub Actions: lint, test, build, in that order, fail fast |
 
 ## 8. Success criteria
 

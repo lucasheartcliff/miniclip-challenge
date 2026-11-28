@@ -101,6 +101,7 @@ Services reach Kafka at `kafka:9092`; tools on the host use `localhost:29092` (l
 | One module | `mvn verify -pl normalizer -am` (replace the module) | Docker |
 | Shell scripts | `scripts/test-java-version.sh`, `shellcheck -x setup.sh scripts/*.sh demo/*.sh demo/lib/*.sh demo/scenarios/*.sh` | `shellcheck` |
 | Test report | `java scripts/TestReport.java docs/test-report.html` after `mvn verify` (see [`docs/test-plan.md`](docs/test-plan.md), section 10) | nothing |
+| Documentation | `java scripts/CheckDocs.java`: links, requirement and test ids, traceability matrix | nothing |
 | Formatting | `mvn spotless:check` (`mvn spotless:apply` fixes it) | nothing |
 | End to end | `mvn -B package -DskipTests && mvn -B -pl e2e -am verify -Pe2e` | Docker with `docker compose` |
 | Dependency scan | `mvn -Psecurity verify -DskipTests` | network (NVD) |

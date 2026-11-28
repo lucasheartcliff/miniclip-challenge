@@ -59,8 +59,9 @@
 | `REQ-SP-` | Semi-Pro requirements | [`../Requirements.md`](../Requirements.md) |
 | `REQ-P-` | Pro requirements | [`../Requirements.md`](../Requirements.md) |
 | `FR-` | Functional requirements of this solution | [`PRD.md`](PRD.md) |
+| `NFR-` | Non-functional requirements of this solution | [`PRD.md`](PRD.md) |
 | `Q` | Questions sent to the recruiter about open points | [`assumptions.md`](assumptions.md) |
-| `D-` | The project owner's rules for the normalizer | [`gap-analysis-normalizer.html`](gap-analysis-normalizer.html) |
+| `D-` | Decisions of the project owner that are not in the statement | [`../Requirements.md`](../Requirements.md), section 10 |
 | `G` | Gaps found by the normalizer gap analysis | [`gap-analysis-normalizer.html`](gap-analysis-normalizer.html) |
 | `ADR NNNN` | Architecture decision record | [`adr/`](adr/README.md) |
 | `UT-<module>-` | Unit test (`C` common, `G` generator, `N` normalizer, `B` batch, `S` streaming) | [`test-plan.md`](test-plan.md) |
@@ -69,3 +70,13 @@
 | `E2E-` | End-to-end test on the real Compose stack | [`test-plan.md`](test-plan.md) |
 | `NF-` | Non-functional check (security scan, load, idempotent setup) | [`test-plan.md`](test-plan.md) |
 | `#n` | GitHub issue or pull request number | GitHub |
+
+## Verification methods
+
+| Letter | Method | Means |
+|--------|--------|-------|
+| T | Test | An automated test passes |
+| I | Inspection | Reading the code or the documents shows it |
+| D | Demonstration | Running the system shows it, as in the demo videos |
+| A | Analysis | A measurement or a calculation shows it |
+
