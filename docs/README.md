@@ -30,8 +30,8 @@ Pick the path that matches why you are here. Each path is in reading order.
 
 ### Running and operating it
 
-1. [`../README.md`](../README.md): quick start, outputs, configuration overview.
-2. The module READMEs: every environment variable of each service.
+1. [`../README.md`](../README.md): quick start and outputs.
+2. [`operations.md`](operations.md): lifecycle, every setting and where it is explained, looking inside topics and outputs, troubleshooting, recomputing results.
 3. [`benchmarks.md`](benchmarks.md): measured performance, with the machine it was measured on.
 
 ## Which document owns which fact
@@ -51,6 +51,7 @@ Each fact has one home. Other documents link to it instead of repeating it, so a
 | Test results | [`test-report.html`](test-report.html) (generated) and [`STATUS.md`](STATUS.md) |
 | Performance numbers and the machine behind them | [`benchmarks.md`](benchmarks.md) |
 | What is done, how it was checked, what is left | [`STATUS.md`](STATUS.md) |
+| How to run, inspect and troubleshoot the whole stack; Compose-level settings | [`operations.md`](operations.md) |
 | How to configure and run one component | its module README |
 | How AI tools were used | [`ai-usage.md`](ai-usage.md) |
 | Terms and id prefixes | [`glossary.md`](glossary.md) |
