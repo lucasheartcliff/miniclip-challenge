@@ -1,5 +1,7 @@
 # common
 
+> **For:** developers · **Answers:** what the shared module provides to the other modules
+
 Event model, schema validation and JSON serialization shared by every module.
 
 ## What it provides

@@ -1,5 +1,7 @@
 # streaming-aggregator
 
+> **For:** developers, operators · **Answers:** what the per-minute job computes, how to run and configure it
+
 Spark Structured Streaming job on `game-events-clean`. It writes two append-only Parquet datasets with the per-minute aggregations, and uses the user-to-country state described below.
 
 ## Per-minute datasets

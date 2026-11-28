@@ -1,5 +1,7 @@
 # Test plan
 
+> **For:** developers, evaluators · **Answers:** which tests exist for what (`UT`, `IT`, `CT`, `E2E`, `NF`), where each kind runs, and how to generate the test report and cut the level tags
+
 How every component is verified on its own and how the components are verified together. Requirement ids come from [`Requirements.md`](../Requirements.md); behavior decisions from [`assumptions.md`](assumptions.md).
 
 ## 1. Strategy

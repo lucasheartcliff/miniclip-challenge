@@ -1,5 +1,7 @@
 # Demo videos
 
+> **For:** evaluators · **Answers:** what the demo videos show and how to record them
+
 Scripts that record short, captioned videos of the pipeline for someone who only watches: one video per component and one of the whole system. The video files are ignored by git (`.gitignore`): videos are never committed, only kept next to the code.
 
 ## The videos

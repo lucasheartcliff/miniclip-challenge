@@ -1,5 +1,7 @@
 # e2e
 
+> **For:** developers · **Answers:** what the end-to-end suite checks, how to run it, and what its runs found
+
 End-to-end tests of the whole pipeline on the real `docker-compose.yml`.
 
 **Status: E2E-1 to E2E-9 pass locally; on the GitHub runner (2026-11-25) all 10 pass, NF-5 (5000 events/s) included. The first CI run failed E2E-8 on a timing assumption, now fixed (see Waits).** The suite ran on 2026-11-24 with a light resource profile (see `docs/benchmarks.md` for the machine): one complete run of the four classes passed 9 of 9 tests in 5 min 58 s. Earlier runs of the same suite had failed, and each failure was a real defect that was fixed (listed below). A recorded demo video of that run was made with the tools in `~/projects/e2e-demo-tools` (outside the repository). See [`docs/STATUS.md`](../docs/STATUS.md).

@@ -1,5 +1,7 @@
 # Project status
 
+> **For:** evaluators, the project owner · **Answers:** what is delivered, how each part was checked, and what is left
+
 Updated on 2026-11-26. It says what is done, how well each part was checked, and what is left. Numbers come from [`benchmarks.md`](benchmarks.md); the decisions behind the design are in [`adr/`](adr/README.md).
 
 ## Summary
