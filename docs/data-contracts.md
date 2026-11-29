@@ -1,5 +1,7 @@
 # Data contracts
 
+**English** · [Português](data-contracts.pt-BR.md) · [Español](data-contracts.es.md)
+
 > **For:** developers, anyone consuming the outputs · **Answers:** every field of every event and every column of every output, with its type and meaning, at each step of the pipeline
 
 Behavior on open points, such as which users count as distinct or where a purchase's country comes from, is owned by [`assumptions.md`](assumptions.md). This document owns the shapes.

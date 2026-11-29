@@ -1,5 +1,7 @@
 # ADR 0026: Las reglas y los mapeos se pueden montar en el momento del despliegue
 
+[English](0026-rules-and-mappings-mounted-at-deploy-time.md) · [Português](0026-rules-and-mappings-mounted-at-deploy-time.pt-BR.md) · **Español**
+
 - Estado: aceptado
 - Issue: #34
 - Se basa en: [ADR 0004](0004-declarative-quality-rules.es.md), [ADR 0025](0025-rules-declare-new-field-never-overwrite-silently.es.md)

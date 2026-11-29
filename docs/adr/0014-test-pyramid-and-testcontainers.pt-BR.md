@@ -1,5 +1,7 @@
 # ADR 0014: Estratégia de testes: unitários, integração de componente, contrato e ponta a ponta
 
+[English](0014-test-pyramid-and-testcontainers.md) · **Português** · [Español](0014-test-pyramid-and-testcontainers.es.md)
+
 - Status: aceito
 - Issue: #13 (plano em `docs/test-plan.md`)
 

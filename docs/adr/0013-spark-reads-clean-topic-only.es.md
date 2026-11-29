@@ -1,5 +1,7 @@
 # ADR 0013: Los dos jobs de Spark leen solo el tópico limpio
 
+[English](0013-spark-reads-clean-topic-only.md) · [Português](0013-spark-reads-clean-topic-only.pt-BR.md) · **Español**
+
 - Estado: aceptado
 - Issue: #10, #12
 

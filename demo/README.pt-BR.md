@@ -1,5 +1,7 @@
 # Vídeos de demonstração
 
+[English](README.md) · **Português** · [Español](README.es.md)
+
 > **Para:** avaliadores · **Responde:** o que os vídeos de demonstração mostram e como gravá-los
 
 Scripts que gravam vídeos curtos e legendados do pipeline para quem só vai assistir: um vídeo por componente e um do sistema inteiro. Os vídeos publicados estão no repositório em [`videos/`](videos/); as saídas de trabalho de uma gravação (`out/`) são ignoradas pelo git. As legendas dos vídeos estão em inglês.

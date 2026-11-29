@@ -1,5 +1,7 @@
 # Documentation map
 
+**English** · [Português](README.pt-BR.md) · [Español](README.es.md)
+
 > **For:** anyone opening the project for the first time · **Answers:** where to start, which document answers which question, and the conventions every document follows
 
 The project is a real-time data pipeline for the events of a pool game (8ballpool): a generator, a Kafka Streams data-quality step, a daily Spark batch job and a per-minute Spark Streaming job, all in Java 21 and run with Docker Compose. It answers a three-level Data Engineering challenge. The [root README](../README.md) has the overview and the quick start.
@@ -75,11 +77,11 @@ Ids are stable: once used in a document, an issue or a commit, an id is never re
 
 ### Language and style
 
-English, plain and short sentences, no marketing words. Numbers always come with their unit; performance numbers always come with the machine that produced them ([`benchmarks.md`](benchmarks.md)).
+Written in English, plain and short sentences, no marketing words. Every document also exists in Brazilian Portuguese (`.pt-BR.md`) and Spanish (`.es.md`), linked from a line under its title; English is the source of truth, and ids, code, commands and literal messages are never translated ([ADR 0028](adr/0028-documentation-in-three-languages.md)). Numbers always come with their unit; performance numbers always come with the machine that produced them ([`benchmarks.md`](benchmarks.md)).
 
 ### Keeping documents current
 
-- A change to behavior updates its documents **in the same commit**: the module README, [`assumptions.md`](assumptions.md) if behavior on an open point changed, [`test-plan.md`](test-plan.md) if tests were added.
+- A change to behavior updates its documents, **in their three languages**, **in the same commit**: the module README, [`assumptions.md`](assumptions.md) if behavior on an open point changed, [`test-plan.md`](test-plan.md) if tests were added.
 - A decision with alternatives gets an ADR ([`adr/README.md`](adr/README.md) has the template and the index).
-- [`STATUS.md`](STATUS.md) is updated when something is delivered, verified or decided, and [`traceability.md`](traceability.md) when a requirement, a test or a status changes. `java scripts/CheckDocs.java` checks links and ids; CI runs it.
+- [`STATUS.md`](STATUS.md) is updated when something is delivered, verified or decided, and [`traceability.md`](traceability.md) when a requirement, a test or a status changes. `java scripts/CheckDocs.java` checks links, ids and that every document has its two translations; CI runs it.
 - The HTML reports are generated or rewritten as a whole: [`test-report.html`](test-report.html) with `scripts/TestReport.java` ([`test-plan.md`](test-plan.md), section 10).

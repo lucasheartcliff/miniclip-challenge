@@ -1,5 +1,7 @@
 # Supuestos y comportamiento
 
+[English](assumptions.md) · [Português](assumptions.pt-BR.md) · **Español**
+
 > **Para:** evaluadores, desarrolladores · **Responde:** cómo se comporta el pipeline donde el enunciado del desafío queda abierto (`Q*`)
 
 El enunciado del desafío deja varios puntos abiertos. Este documento registra cómo se comporta el pipeline en cada uno. Cada decisión de abajo es un supuesto de trabajo que también se envió al reclutador como pregunta (`Q1`–`Q15`); si una respuesta cambia alguno, actualice aquí la entrada en el mismo commit que el código.

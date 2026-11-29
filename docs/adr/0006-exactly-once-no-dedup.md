@@ -1,5 +1,7 @@
 # ADR 0006: Exactly-once delivery instead of application-level deduplication
 
+**English** · [Português](0006-exactly-once-no-dedup.pt-BR.md) · [Español](0006-exactly-once-no-dedup.es.md)
+
 - Status: accepted
 - Issue: #7, #9, #12
 

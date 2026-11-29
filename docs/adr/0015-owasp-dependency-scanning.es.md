@@ -1,5 +1,7 @@
 # ADR 0015: Análisis de dependencias con OWASP dependency-check, fuera de la CI
 
+[English](0015-owasp-dependency-scanning.md) · [Português](0015-owasp-dependency-scanning.pt-BR.md) · **Español**
+
 - Estado: aceptado (modificado: el análisis se quitó de la CI, issue #20)
 - Issue: #2, #20
 

@@ -1,5 +1,7 @@
 # ADR 0004: Declarative data-quality rules with a transformation registry
 
+**English** · [Português](0004-declarative-quality-rules.pt-BR.md) · [Español](0004-declarative-quality-rules.es.md)
+
 - Status: accepted
 - Issue: #8, #9
 - Amended by: [ADR 0025](0025-rules-declare-new-field-never-overwrite-silently.md) (every rule declares `new-field`; rules can be limited to event types)

@@ -1,5 +1,7 @@
 # ADR 0008: Estado de usuario a país con TTL
 
+[English](0008-country-state-with-ttl.md) · [Português](0008-country-state-with-ttl.pt-BR.md) · **Español**
+
 - Estado: aceptado
 - Issue: #11
 

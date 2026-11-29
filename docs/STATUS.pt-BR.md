@@ -1,8 +1,10 @@
 # Status do projeto
 
+[English](STATUS.md) · **Português** · [Español](STATUS.es.md)
+
 > **Para:** avaliadores, o dono do projeto · **Responde:** o que foi entregue, como cada parte foi verificada e o que falta
 
-Atualizado em 2026-11-26. Diz o que está pronto, quão bem cada parte foi verificada e o que falta. Os números vêm de [`benchmarks.pt-BR.md`](benchmarks.pt-BR.md); as decisões por trás do design estão em [`adr/`](adr/README.pt-BR.md).
+Atualizado em 2026-11-29. Diz o que está pronto, quão bem cada parte foi verificada e o que falta. Os números vêm de [`benchmarks.pt-BR.md`](benchmarks.pt-BR.md); as decisões por trás do design estão em [`adr/`](adr/README.pt-BR.md).
 
 ## Resumo
 
@@ -23,6 +25,7 @@ Os três níveis estão implementados e com merge no `main` (PR #30, commit de m
 | #31 | Toda regra de qualidade declara `new-field`; um campo novo nunca sobrescreve (`target-exists`); filtro opcional `events` ([ADR 0025](adr/0025-rules-declare-new-field-never-overwrite-silently.pt-BR.md)) | testes unitários; CI incluindo E2E |
 | #33, #34, #35 | Lacunas do normalizer: contrato com os jobs Spark verificado na inicialização; regras e mapeamentos montados no deploy ([ADR 0026](adr/0026-rules-and-mappings-mounted-at-deploy-time.pt-BR.md)); transformações de evento e regras construídas em código ([ADR 0027](adr/0027-event-level-transformations.pt-BR.md)). Status por lacuna: [`gap-analysis-normalizer.html`](gap-analysis-normalizer.html) | testes unitários, uma verificação por mutação, um teste de integração novo; CI incluindo E2E |
 | #29 | Scripts que gravam um vídeo de demonstração legendado por componente e um do sistema inteiro ([`demo/README.md`](../demo/README.pt-BR.md)); os vídeos estão no repositório em [`demo/videos/`](../demo/videos/) (#52) | os cinco vídeos gravados de novo em 2026-11-29 no perfil leve, depois de o `mvn verify` passar (321 testes); shellcheck no CI |
+| #54 a #57 | Todo documento em inglês, português do Brasil e espanhol, com uma linha de línguas abaixo de cada título ([ADR 0028](adr/0028-documentation-in-three-languages.pt-BR.md)); os vídeos continuam em inglês | `CheckDocs` no CI (links, as duas traduções presentes); as âncoras das traduções conferidas uma vez com um script |
 
 ## Verificado em execução real
 

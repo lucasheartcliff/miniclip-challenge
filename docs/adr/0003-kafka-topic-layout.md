@@ -1,5 +1,7 @@
 # ADR 0003: Kafka topic layout and message key
 
+**English** · [Português](0003-kafka-topic-layout.pt-BR.md) · [Español](0003-kafka-topic-layout.es.md)
+
 - Status: accepted
 - Issue: #4, #7, #9
 

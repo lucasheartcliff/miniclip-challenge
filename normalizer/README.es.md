@@ -1,5 +1,7 @@
 # normalizer
 
+[English](README.md) · [Português](README.pt-BR.md) · **Español**
+
 > **Para:** desarrolladores, operadores · **Responde:** cómo funciona el paso de calidad de datos, cómo configurarlo y cómo extender sus reglas
 
 Componente de calidad de datos, una aplicación de Kafka Streams. Lee `game-events`, aplica las reglas (abajo) y escribe cada evento exactamente en un tópico:

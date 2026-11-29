@@ -1,5 +1,7 @@
 # ADR 0021: O job batch sobrescreve só o dia calculado (sobrescrita dinâmica de partição)
 
+[English](0021-batch-dynamic-partition-overwrite.md) · **Português** · [Español](0021-batch-dynamic-partition-overwrite.es.md)
+
 - Status: aceito
 - Issue: #10, #13
 

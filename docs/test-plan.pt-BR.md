@@ -1,5 +1,7 @@
 # Plano de testes
 
+[English](test-plan.md) · **Português** · [Español](test-plan.es.md)
+
 > **Para:** desenvolvedores, avaliadores · **Responde:** quais testes existem para quê (`UT`, `IT`, `CT`, `E2E`, `NF`), onde cada tipo roda e como gerar o relatório de testes e criar as tags de nível
 
 Como cada componente é verificado sozinho e como os componentes são verificados juntos. Os ids de requisito vêm de [`Requirements.md`](../Requirements.pt-BR.md); as decisões de comportamento, de [`assumptions.pt-BR.md`](assumptions.pt-BR.md).

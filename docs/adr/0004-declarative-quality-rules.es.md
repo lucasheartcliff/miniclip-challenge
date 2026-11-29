@@ -1,5 +1,7 @@
 # ADR 0004: Reglas declarativas de calidad de datos con un registro de transformaciones
 
+[English](0004-declarative-quality-rules.md) · [Português](0004-declarative-quality-rules.pt-BR.md) · **Español**
+
 - Estado: aceptado
 - Issue: #8, #9
 - Modificado por: [ADR 0025](0025-rules-declare-new-field-never-overwrite-silently.es.md) (toda regla declara `new-field`; las reglas se pueden limitar a tipos de evento)

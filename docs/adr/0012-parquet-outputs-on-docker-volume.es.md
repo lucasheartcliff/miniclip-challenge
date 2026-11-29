@@ -1,5 +1,7 @@
 # ADR 0012: Salidas en Parquet en un volumen de Docker con sobrescritura de partición
 
+[English](0012-parquet-outputs-on-docker-volume.md) · [Português](0012-parquet-outputs-on-docker-volume.pt-BR.md) · **Español**
+
 - Estado: aceptado
 - Issue: #10, #12
 

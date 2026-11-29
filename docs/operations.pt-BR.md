@@ -1,5 +1,7 @@
 # Operação
 
+[English](operations.md) · **Português** · [Español](operations.es.md)
+
 > **Para:** quem roda o pipeline · **Responde:** como iniciar, parar e zerar, cada configuração e onde ela é explicada, como olhar por dentro e o que fazer quando algo dá errado
 
 Os comandos rodam a partir da raiz do repositório, depois de `./setup.sh` (ele escreve `JAVA_VERSION` no `.env`, de que o `docker-compose.yml` precisa) e de `mvn -B package -DskipTests` (as imagens são construídas a partir dos jars dos módulos). As partes e os dados estão descritos em [`architecture.pt-BR.md`](architecture.pt-BR.md) e [`data-contracts.pt-BR.md`](data-contracts.pt-BR.md).

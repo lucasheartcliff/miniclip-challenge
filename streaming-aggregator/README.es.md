@@ -1,5 +1,7 @@
 # streaming-aggregator
 
+[English](README.md) · [Português](README.pt-BR.md) · **Español**
+
 > **Para:** desarrolladores, operadores · **Responde:** qué calcula el job por minuto y cómo ejecutarlo y configurarlo
 
 Job de Spark Structured Streaming sobre `game-events-clean`. Escribe dos datasets Parquet de solo anexado con las agregaciones por minuto y usa el estado de usuario a país descrito abajo.

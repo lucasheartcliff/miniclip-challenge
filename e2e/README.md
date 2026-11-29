@@ -1,5 +1,7 @@
 # e2e
 
+**English** · [Português](README.pt-BR.md) · [Español](README.es.md)
+
 > **For:** developers · **Answers:** what the end-to-end suite checks, how to run it, and what its runs found
 
 End-to-end tests of the whole pipeline on the real `docker-compose.yml`.

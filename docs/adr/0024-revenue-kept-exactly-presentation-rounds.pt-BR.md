@@ -1,5 +1,7 @@
 # ADR 0024: A receita é mantida exatamente como enviada; arredondar é papel da camada de apresentação
 
+[English](0024-revenue-kept-exactly-presentation-rounds.md) · **Português** · [Español](0024-revenue-kept-exactly-presentation-rounds.es.md)
+
 - Status: aceito (substitui a parte "`DECIMAL(18,2)`" do [ADR 0012](0012-parquet-outputs-on-docker-volume.pt-BR.md))
 - Issue: #13
 

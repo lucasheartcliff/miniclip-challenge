@@ -1,5 +1,7 @@
 # Benchmarks
 
+**English** · [Português](benchmarks.pt-BR.md) · [Español](benchmarks.es.md)
+
 > **For:** evaluators, operators · **Answers:** what was measured, on which machine, with which settings, and what was not measured
 
 Every number below was measured on the machine described here. Results on other hardware will differ; re-run the commands and update this file (with the new machine) when that happens.

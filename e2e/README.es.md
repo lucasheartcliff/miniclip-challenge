@@ -1,5 +1,7 @@
 # e2e
 
+[English](README.md) · [Português](README.pt-BR.md) · **Español**
+
 > **Para:** desarrolladores · **Responde:** qué comprueba la suite de punta a punta, cómo ejecutarla y qué encontraron sus ejecuciones
 
 Pruebas de punta a punta de todo el pipeline sobre el `docker-compose.yml` real.

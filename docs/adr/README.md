@@ -1,5 +1,7 @@
 # Architecture decision records
 
+**English** · [Português](README.pt-BR.md) · [Español](README.es.md)
+
 > **For:** developers, evaluators · **Answers:** which design decisions were taken and where each one is explained
 
 Each file records one decision: context, decision, consequences and alternatives considered. Decisions about open points of the challenge are summarized in [`../assumptions.md`](../assumptions.md).
@@ -33,3 +35,4 @@ Each file records one decision: context, decision, consequences and alternatives
 | [0025](0025-rules-declare-new-field-never-overwrite-silently.md) | Every rule declares whether it writes a new field; a new field never overwrites |
 | [0026](0026-rules-and-mappings-mounted-at-deploy-time.md) | Rules and mappings can be mounted at deploy time |
 | [0027](0027-event-level-transformations.md) | Transformations that compute a new field from the whole event |
+| [0028](0028-documentation-in-three-languages.md) | Documentation in English, Portuguese and Spanish |

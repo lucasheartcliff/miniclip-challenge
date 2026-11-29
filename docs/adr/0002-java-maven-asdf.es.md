@@ -1,5 +1,7 @@
 # ADR 0002: Java 21, Maven multimódulo y runtimes fijados con asdf
 
+[English](0002-java-maven-asdf.md) · [Português](0002-java-maven-asdf.pt-BR.md) · **Español**
+
 - Estado: aceptado
 - Issue: #2
 

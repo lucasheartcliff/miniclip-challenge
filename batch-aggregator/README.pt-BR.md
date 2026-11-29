@@ -1,5 +1,7 @@
 # batch-aggregator
 
+[English](README.md) · **Português** · [Español](README.es.md)
+
 > **Para:** desenvolvedores, operadores · **Responde:** o que o job diário calcula, como rodá-lo e configurá-lo
 
 Job batch do Spark: o número de usuários distintos por dia, país e plataforma. Ele lê `game-events-clean`, calcula um dia UTC e escreve Parquet.

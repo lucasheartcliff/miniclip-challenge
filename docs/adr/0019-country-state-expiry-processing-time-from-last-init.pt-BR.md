@@ -1,5 +1,7 @@
 # ADR 0019: A expiração do estado de país usa um timeout em tempo de processamento contado a partir do último `init`
 
+[English](0019-country-state-expiry-processing-time-from-last-init.md) · **Português** · [Español](0019-country-state-expiry-processing-time-from-last-init.es.md)
+
 - Status: aceito
 - Issue: #11, #13
 

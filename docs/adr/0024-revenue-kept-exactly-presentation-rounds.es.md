@@ -1,5 +1,7 @@
 # ADR 0024: Los ingresos se guardan exactamente como se enviaron; redondear corresponde a la capa de presentación
 
+[English](0024-revenue-kept-exactly-presentation-rounds.md) · [Português](0024-revenue-kept-exactly-presentation-rounds.pt-BR.md) · **Español**
+
 - Estado: aceptado (reemplaza la parte "`DECIMAL(18,2)`" del [ADR 0012](0012-parquet-outputs-on-docker-volume.es.md))
 - Issue: #13
 

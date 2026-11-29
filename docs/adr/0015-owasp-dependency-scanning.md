@@ -1,5 +1,7 @@
 # ADR 0015: Dependency scanning with OWASP dependency-check, outside CI
 
+**English** · [Português](0015-owasp-dependency-scanning.pt-BR.md) · [Español](0015-owasp-dependency-scanning.es.md)
+
 - Status: accepted (amended: the scan was removed from CI, issue #20)
 - Issue: #2, #20
 

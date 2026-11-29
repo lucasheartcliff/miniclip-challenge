@@ -1,5 +1,7 @@
 # e2e
 
+[English](README.md) · **Português** · [Español](README.es.md)
+
 > **Para:** desenvolvedores · **Responde:** o que a suíte de ponta a ponta verifica, como rodá-la e o que suas execuções encontraram
 
 Testes de ponta a ponta do pipeline inteiro sobre o `docker-compose.yml` real.

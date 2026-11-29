@@ -1,5 +1,7 @@
 # ADR 0025: Every rule declares whether it writes a new field; a new field never overwrites
 
+**English** · [Português](0025-rules-declare-new-field-never-overwrite-silently.pt-BR.md) · [Español](0025-rules-declare-new-field-never-overwrite-silently.es.md)
+
 - Status: accepted
 - Issue: #31
 - Amends: [ADR 0004](0004-declarative-quality-rules.md)

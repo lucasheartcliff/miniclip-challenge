@@ -1,5 +1,7 @@
 # generator
 
+**English** · [Português](README.pt-BR.md) · [Español](README.es.md)
+
 > **For:** developers, operators · **Answers:** what the generator simulates, how to run and configure it
 
 Simulates the 8ballpool game server and publishes the events to Kafka. It runs as its own service in Docker Compose.

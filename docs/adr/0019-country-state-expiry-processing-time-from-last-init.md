@@ -1,5 +1,7 @@
 # ADR 0019: Country-state expiry uses a processing-time timeout counted from the last `init`
 
+**English** · [Português](0019-country-state-expiry-processing-time-from-last-init.pt-BR.md) · [Español](0019-country-state-expiry-processing-time-from-last-init.es.md)
+
 - Status: accepted
 - Issue: #11, #13
 

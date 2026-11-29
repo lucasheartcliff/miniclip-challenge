@@ -1,5 +1,7 @@
 # Miniclip Challenge
 
+**English** · [Português](README.pt-BR.md) · [Español](README.es.md)
+
 > **For:** everyone, first · **Answers:** what the project is, how to run it and its tests, and where the rest of the documentation is
 
 Real-time data pipeline for 8ballpool game events (`init`, `match`, `in-app-purchase`), delivered at all three levels of the Data Engineering challenge: a generator, a Kafka Streams data-quality step, a daily Spark batch job and a per-minute Spark Streaming job. Everything is Java 21, Maven multi-module, and runs with Docker Compose.

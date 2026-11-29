@@ -1,5 +1,7 @@
 # ADR 0012: Parquet outputs on a Docker volume with partition overwrite
 
+**English** · [Português](0012-parquet-outputs-on-docker-volume.pt-BR.md) · [Español](0012-parquet-outputs-on-docker-volume.es.md)
+
 - Status: accepted
 - Issue: #10, #12
 

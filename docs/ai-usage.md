@@ -1,5 +1,7 @@
 # Use of AI tools
 
+**English** · [Português](ai-usage.pt-BR.md) · [Español](ai-usage.es.md)
+
 > **For:** evaluators · **Answers:** which AI tool was used, for what, and how its work was controlled
 
 The recruiter allows AI tools in this assessment if their use is described. This document says what was used, where and how. It is updated as the work goes on.

@@ -1,5 +1,7 @@
 # ADR 0005: Los eventos inválidos, sin mapeo y malformados van a un tópico estilo dead-letter
 
+[English](0005-invalid-events-to-unknown-topic.md) · [Português](0005-invalid-events-to-unknown-topic.pt-BR.md) · **Español**
+
 - Estado: aceptado (modificado: dos códigos de motivo más, issue #13)
 - Issue: #9, #13
 
