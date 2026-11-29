@@ -20,7 +20,7 @@ Each file records one decision: context, decision, consequences and alternatives
 | [0012](0012-parquet-outputs-on-docker-volume.md) | Parquet outputs on a Docker volume with partition overwrite |
 | [0013](0013-spark-reads-clean-topic-only.md) | Both Spark jobs read only the cleaned topic |
 | [0014](0014-test-pyramid-and-testcontainers.md) | Test strategy: unit, component integration, contract and end-to-end |
-| [0015](0015-owasp-dependency-scanning.md) | Dependency scanning with OWASP dependency-check on every pipeline run |
+| [0015](0015-owasp-dependency-scanning.md) | Dependency scanning with OWASP dependency-check, outside CI |
 | [0016](0016-ai-tools-usage-disclosure.md) | Disclose the use of AI tools |
 | [0017](0017-exact-distinct-users-with-collect-set.md) | Exact distinct users per minute with `collect_set` |
 | [0018](0018-by-country-watermark-advances-with-purchases-and-matches.md) | The by-country watermark advances only with purchases and matches of known users |

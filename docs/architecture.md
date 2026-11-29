@@ -70,7 +70,7 @@ Take an `in-app-purchase` sent by the generator:
 | No event lost or counted twice | Idempotent producer; `exactly_once_v2` in Kafka Streams; checkpointed file sink in Spark. No deduplication by id: the schemas have no event id | [ADR 0006](adr/0006-exactly-once-no-dedup.md) |
 | Every raw event ends up somewhere | Exactly one of `clean` and `unknown`; unexpected exceptions also go to `unknown` (`processing-error`) | [ADR 0005](adr/0005-invalid-events-to-unknown-topic.md) |
 | The Spark jobs agree with each other | Both read only the clean topic | [ADR 0013](adr/0013-spark-reads-clean-topic-only.md) |
-| A rule change cannot silently break the Spark jobs | The normalizer checks its rules against `CleanEventContract` at startup | [`data-contracts.md`](data-contracts.md#clean-events) |
+| A rule change cannot silently break the Spark jobs | The normalizer checks its rules against `CleanEventContract` at startup | [`data-contracts.md`](data-contracts.md#clean-events-game-events-clean) |
 | Results use event time | UTC days, one-minute windows on `time`, configurable watermark | [ADR 0010](adr/0010-event-time-utc-configurable-watermark.md) |
 | Exact counts and money | `collect_set` for distinct users; `DECIMAL(38,18)` for revenue | [ADR 0017](adr/0017-exact-distinct-users-with-collect-set.md), [ADR 0024](adr/0024-revenue-kept-exactly-presentation-rounds.md) |
 | Rerunning the batch for a day is safe | Only that day's partition is replaced; a rerun with incomplete input is refused | [ADR 0021](adr/0021-batch-dynamic-partition-overwrite.md) |
