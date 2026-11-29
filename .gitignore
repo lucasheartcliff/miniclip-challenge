@@ -6,7 +6,7 @@ __MACOSX/
 *.log
 target/
 
-# Demo videos are never committed (store them as CI artifacts or outside the repository)
+# Working outputs of demo/record.sh stay local; only the published demo videos in demo/videos/ are committed
 demo/*.mp4
 demo/*.webm
 demo/*.mov

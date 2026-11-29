@@ -27,6 +27,18 @@ generator --> game-events --> normalizer (Kafka Streams) --+--> game-events-clea
 
 Both Spark jobs read only from `game-events-clean`, so batch and streaming numbers are consistent. Nothing downstream reads the raw topic. An event goes to exactly one of `clean` and `unknown`. Both jobs write Parquet files to a Docker volume, so the output outlives the job. How the pipeline behaves wherever the statement is open (country of a purchase, late events, time, outputs) is in [`docs/assumptions.md`](docs/assumptions.md).
 
+## Demo videos
+
+Five short captioned videos of real runs, no setup needed to watch them (recorded on 2026-11-29 on the light profile; how they are made is in [`demo/README.md`](demo/README.md)):
+
+| # | Video | What it shows |
+|---|-------|---------------|
+| 1 | [`01-generator.mp4`](demo/videos/01-generator.mp4) | Events published to `game-events` |
+| 2 | [`02-normalizer.mp4`](demo/videos/02-normalizer.mp4) | Data-quality transformations; invalid events routed to `game-events-unknown` |
+| 3 | [`03-batch.mp4`](demo/videos/03-batch.mp4) | Daily distinct users by country and platform, equal to the hand computation |
+| 4 | [`04-streaming.mp4`](demo/videos/04-streaming.mp4) | Per-minute aggregations on known input |
+| 5 | [`05-system.mp4`](demo/videos/05-system.mp4) | The whole pipeline, with services killed and restarted |
+
 ## Quick start
 
 **First step: run `./setup.sh`.** It checks the required tools (`asdf`, `docker`), installs the runtimes pinned in `.tool-versions`, creates `.env` from `.env.example`, writes `JAVA_VERSION` into `.env`, resolves dependencies and runs the dependency vulnerability scan. Set `NVD_API_KEY` in `.env` (optional) to make the first scan much faster.

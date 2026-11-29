@@ -2,17 +2,19 @@
 
 > **For:** evaluators · **Answers:** what the demo videos show and how to record them
 
-Scripts that record short, captioned videos of the pipeline for someone who only watches: one video per component and one of the whole system. The video files are ignored by git (`.gitignore`): videos are never committed, only kept next to the code.
+Scripts that record short, captioned videos of the pipeline for someone who only watches: one video per component and one of the whole system. The published videos are committed in [`videos/`](videos/); the working outputs of a recording (`out/`) are ignored by git.
 
 ## The videos
 
-| # | Command | What it shows |
-|---|---------|---------------|
-| 1 | `demo/record.sh generator` | Events published to `game-events`: every user starts with `init`, keyed by user id, steady rate, JSON progress logs |
-| 2 | `demo/record.sh normalizer` | Hand-written valid and dirty events: `country_name` added, upper-case, number id to string; `schema-invalid`, `unmapped-id` and `malformed` events on `game-events-unknown` with their `reason` header |
-| 3 | `demo/record.sh batch` | The daily Spark job on known input: distinct users by country and platform equal to the hand computation, and a day with no events |
-| 4 | `demo/record.sh streaming` | The per-minute job on known input: purchases, revenue, distinct users, revenue and matches by country; a user with no `init` has no country row; a late event is dropped |
-| 5 | `demo/record.sh system` | Everything at once with the generator as the only source; container resource use; the normalizer and the streaming job killed and restarted (clean + unknown equals raw); the daily batch of today |
+The committed videos were recorded on 2026-11-29. Click a file to watch it.
+
+| # | Video | Command | What it shows |
+|---|-------|---------|---------------|
+| 1 | [`01-generator.mp4`](videos/01-generator.mp4) | `demo/record.sh generator` | Events published to `game-events`: every user starts with `init`, keyed by user id, steady rate, JSON progress logs |
+| 2 | [`02-normalizer.mp4`](videos/02-normalizer.mp4) | `demo/record.sh normalizer` | Hand-written valid and dirty events: `country_name` added, upper-case, number id to string; `schema-invalid`, `unmapped-id` and `malformed` events on `game-events-unknown` with their `reason` header |
+| 3 | [`03-batch.mp4`](videos/03-batch.mp4) | `demo/record.sh batch` | The daily Spark job on known input: distinct users by country and platform equal to the hand computation, and a day with no events |
+| 4 | [`04-streaming.mp4`](videos/04-streaming.mp4) | `demo/record.sh streaming` | The per-minute job on known input: purchases, revenue, distinct users, revenue and matches by country; a user with no `init` has no country row; a late event is dropped |
+| 5 | [`05-system.mp4`](videos/05-system.mp4) | `demo/record.sh system` | Everything at once with the generator as the only source; container resource use; the normalizer and the streaming job killed and restarted (clean + unknown equals raw); the daily batch of today |
 
 `demo/record.sh` with no argument records all five, one after the other. Each video opens with a title card (what the component does, where it is in the data flow) and the specs of the machine that ran it, and closes with a summary.
 
@@ -30,6 +32,7 @@ Needs Docker with the compose plugin, Node 18+ and `ffmpeg`, plus the module jar
 mvn -B package -DskipTests      # builds the module jars
 demo/record.sh                  # all videos, into demo/out/<scenario>.mp4 (and .webm)
 demo/record.sh normalizer       # or one: generator | normalizer | batch | streaming | system
+cp demo/out/*.mp4 demo/videos/  # to publish a new recording: replace the committed videos
 ```
 
 Keep the load low: do not run other heavy containers meanwhile.
@@ -43,7 +46,8 @@ Keep the load low: do not run other heavy containers meanwhile.
 | `lib/cast.sh` | Helpers: light profile, stack up and down, Kafka producer and consumer, DuckDB over the Parquet volume, cast records |
 | `render.js`, `page.html` | Turn a cast into a video (Playwright and `ffmpeg`) |
 | `data/` | The known input: the same events and hand-computed results as `e2e/` (`KnownScenario`) |
-| `out/` | Casts, logs and videos (ignored by git) |
+| `videos/` | The published videos (`.mp4`), committed |
+| `out/` | Casts, logs and videos of the last recording (ignored by git) |
 
 ## Older video
 

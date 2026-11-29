@@ -7,7 +7,7 @@
 # messages, real Parquet rows), records them as a cast, tears the stack down, and renders the cast to
 # demo/out/<scenario>.mp4. Scenarios run one at a time on purpose: the stack is light, but not free.
 # Needs: docker (compose plugin), node 18+, ffmpeg, and the module jars (mvn -B package -DskipTests).
-# Videos are never committed (see .gitignore).
+# demo/out/ is ignored by git; copy the .mp4 files to demo/videos/ to publish them (see demo/README.md).
 set -e
 HERE=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 OUT=${DEMO_OUT:-"$HERE/out"}
