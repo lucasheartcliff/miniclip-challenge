@@ -22,7 +22,7 @@ All three levels are implemented and merged into `main` (PR #30, merge commit `0
 | #13 | ADRs, final README, E2E module, CI e2e job | E2E-1 to E2E-9 pass locally; 10 of 10 (with NF-5) pass in CI |
 | #31 | Every quality rule declares `new-field`; a new field never overwrites (`target-exists`); optional `events` filter ([ADR 0025](adr/0025-rules-declare-new-field-never-overwrite-silently.md)) | unit tests; CI including E2E |
 | #33, #34, #35 | Normalizer gaps: contract with the Spark jobs checked at startup; rules and mappings mounted at deploy time ([ADR 0026](adr/0026-rules-and-mappings-mounted-at-deploy-time.md)); event-level transformations and rules built in code ([ADR 0027](adr/0027-event-level-transformations.md)). Status per gap: [`gap-analysis-normalizer.html`](gap-analysis-normalizer.html) | unit tests, a mutation check, one new integration test; CI including E2E |
-| #29 | Scripts that record one captioned demo video per component and one of the whole system ([`demo/README.md`](../demo/README.md)); videos are never committed | all five videos recorded on 2026-11-24 on the light profile; shellcheck in CI |
+| #29 | Scripts that record one captioned demo video per component and one of the whole system ([`demo/README.md`](../demo/README.md)); the videos are committed in [`demo/videos/`](../demo/videos/) (#52) | all five videos recorded again on 2026-11-29 on the light profile, after `mvn verify` passed (321 tests); shellcheck in CI |
 
 ## Checked in real execution
 

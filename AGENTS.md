@@ -25,7 +25,7 @@ Read this file before changing anything. It is the single source of the working 
 | `challenge/` | The challenge statement (PDF) and the event JSON schemas; never edit the schemas |
 | `docs/` | Requirements, decisions, tests, status; start at `docs/README.md` |
 | `scripts/` | Shell checks and `TestReport.java` (test report generator) |
-| `demo/` | Scripts that record the demo videos (videos are never committed) |
+| `demo/` | Scripts that record the demo videos; the published videos are in `demo/videos/` |
 | `setup.sh` | First step on a new machine: tools, runtimes, `.env`, dependencies, vulnerability scan |
 
 ## Commands
@@ -110,4 +110,4 @@ These are behaviors the tests and the documents rely on. Changing one is a decis
 - Push, merge, tag or force-push without the owner asking.
 - Edit the schemas in `challenge/schemas/` or the challenge PDF.
 - Change a version outside `.tool-versions` and the POMs, or pin a runtime anywhere else.
-- Commit generated outputs: videos, `target/`, Parquet, `demo/node_modules`.
+- Commit generated outputs: `target/`, Parquet, `demo/node_modules`, `demo/out/`, or any video outside `demo/videos/`.

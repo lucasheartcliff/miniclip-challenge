@@ -17,7 +17,7 @@ Pick the path that matches why you are here. Each path is in reading order.
 5. [`traceability.md`](traceability.md): each requirement with what verifies it and whether it is met.
 6. [`assumptions.md`](assumptions.md): how the pipeline behaves where the statement is open.
 7. [`gap-analysis-normalizer.html`](gap-analysis-normalizer.html) and [`test-report.html`](test-report.html): requirements against the implementation, and every test with its result (open them in a browser).
-8. [`../demo/README.md`](../demo/README.md): the demo videos, one per component.
+8. [`../demo/README.md`](../demo/README.md): the demo videos, one per component and one of the whole system (the `.mp4` files are in [`../demo/videos/`](../demo/videos/)).
 
 ### Developing (first day)
 
