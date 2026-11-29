@@ -1,5 +1,7 @@
 # Operations
 
+**English** · [Português](operations.pt-BR.md) · [Español](operations.es.md)
+
 > **For:** whoever runs the pipeline · **Answers:** how to start, stop and reset it, every setting and where it is explained, how to look inside it, and what to do when something goes wrong
 
 Commands run from the repository root, after `./setup.sh` (it writes `JAVA_VERSION` to `.env`, which `docker-compose.yml` needs) and `mvn -B package -DskipTests` (the images are built from the module jars). The parts and the data are described in [`architecture.md`](architecture.md) and [`data-contracts.md`](data-contracts.md).

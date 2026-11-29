@@ -1,5 +1,7 @@
 # Matriz de rastreabilidade
 
+[English](traceability.md) · **Português** · [Español](traceability.es.md)
+
 > **Para:** avaliadores, desenvolvedores · **Responde:** para cada requisito e decisão, onde foi decidido, onde está implementado, o que o verifica e se está atendido
 
 Uma linha por requisito do [`Requirements.md`](../Requirements.pt-BR.md) (`REQ-*`, e as decisões do dono `D-*`) e do [PRD](PRD.pt-BR.md) (`FR-*`, `NFR-*`). O método de verificação (T teste, I inspeção, D demonstração, A análise) está definido em `Requirements.md`. Os ids de teste estão definidos em [`test-plan.pt-BR.md`](test-plan.pt-BR.md); os resultados mais recentes estão em [`test-report.html`](test-report.html) e [`STATUS.pt-BR.md`](STATUS.pt-BR.md).
@@ -112,3 +114,4 @@ Uma linha por requisito do [`Requirements.md`](../Requirements.pt-BR.md) (`REQ-*
 | D-5 | ADR 0026, ADR 0027 | `Normalizer.of`, `EventTransformation`, `RulesLoader` | UT-N-11, IT-N-7 | Atendido |
 | D-6 | ADR 0010 | `STREAMING_WATERMARK_SECONDS` | UT-S-10, E2E-8 | Atendido |
 | D-7 | ADR 0024 | entrada `DECIMAL(28,18)`, somas `DECIMAL(38,18)` | UT-S-2 | Atendido |
+| D-8 | ADR 0028 | cópias `.pt-BR.md` e `.es.md` de todo documento | `scripts/CheckDocs.java` no CI (todo documento tem as duas traduções); inspeção | Atendido |

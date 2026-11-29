@@ -1,5 +1,7 @@
 # ADR 0017: Usuários distintos exatos por minuto com `collect_set`
 
+[English](0017-exact-distinct-users-with-collect-set.md) · **Português** · [Español](0017-exact-distinct-users-with-collect-set.es.md)
+
 - Status: aceito
 - Issue: #12, #13
 

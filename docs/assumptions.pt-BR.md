@@ -1,5 +1,7 @@
 # Premissas e comportamento
 
+[English](assumptions.md) · **Português** · [Español](assumptions.es.md)
+
 > **Para:** avaliadores, desenvolvedores · **Responde:** como o pipeline se comporta onde o enunciado do desafio está em aberto (`Q*`)
 
 O enunciado do desafio deixa vários pontos em aberto. Este documento registra como o pipeline se comporta em cada um deles. Cada decisão abaixo é uma premissa de trabalho que também foi enviada ao recrutador como pergunta (`Q1`–`Q15`); se uma resposta mudar uma delas, atualize a entrada aqui no mesmo commit do código.

@@ -1,5 +1,7 @@
 # ADR 0014: Estrategia de pruebas: unitarias, integración de componente, contrato y punta a punta
 
+[English](0014-test-pyramid-and-testcontainers.md) · [Português](0014-test-pyramid-and-testcontainers.pt-BR.md) · **Español**
+
 - Estado: aceptado
 - Issue: #13 (plan en `docs/test-plan.md`)
 

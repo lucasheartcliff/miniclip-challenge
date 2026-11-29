@@ -1,5 +1,7 @@
 # Glossário
 
+[English](glossary.md) · **Português** · [Español](glossary.es.md)
+
 > **Para:** quem lê o código ou os documentos · **Responde:** o que um termo ou um prefixo de id significa neste projeto
 
 ## Domínio

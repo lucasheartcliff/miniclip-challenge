@@ -1,5 +1,7 @@
 # common
 
+[English](README.md) · [Português](README.pt-BR.md) · **Español**
+
 > **Para:** desarrolladores · **Responde:** qué ofrece el módulo compartido a los demás módulos
 
 Modelo de eventos, validación de schema y serialización JSON compartidos por todos los módulos.

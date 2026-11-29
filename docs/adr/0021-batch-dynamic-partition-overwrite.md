@@ -1,5 +1,7 @@
 # ADR 0021: The batch job overwrites only the computed day (dynamic partition overwrite)
 
+**English** · [Português](0021-batch-dynamic-partition-overwrite.pt-BR.md) · [Español](0021-batch-dynamic-partition-overwrite.es.md)
+
 - Status: accepted
 - Issue: #10, #13
 

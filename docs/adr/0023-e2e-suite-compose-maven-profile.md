@@ -1,5 +1,7 @@
 # ADR 0023: End-to-end suite on the real Compose stack, outside the default build
 
+**English** · [Português](0023-e2e-suite-compose-maven-profile.pt-BR.md) · [Español](0023-e2e-suite-compose-maven-profile.es.md)
+
 - Status: accepted
 - Issue: #13
 

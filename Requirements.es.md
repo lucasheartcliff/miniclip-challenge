@@ -1,5 +1,7 @@
 # Requisitos
 
+[English](Requirements.md) · [Português](Requirements.pt-BR.md) · **Español**
+
 > **Para:** evaluadores, desarrolladores · **Responde:** qué pide el enunciado del desafío, requisito por requisito (`REQ-*`), y qué aclaró el reclutador
 
 Requisitos extraídos del enunciado del desafío (`challenge/DE Task.pdf`, 3 páginas, en inglés). Nada de esto es una interpretación: donde el enunciado queda abierto, ver [`docs/assumptions.es.md`](docs/assumptions.es.md).
@@ -120,3 +122,4 @@ Reglas que el dueño del proyecto fijó durante el trabajo y que no están en el
 | D-5 | Se pueden agregar campos de forma programática: reglas construidas en código, campos calculados a partir del evento completo y reglas cambiadas en el despliegue | [ADR 0026](docs/adr/0026-rules-and-mappings-mounted-at-deploy-time.es.md), [ADR 0027](docs/adr/0027-event-level-transformations.es.md) | T |
 | D-6 | El watermark del job por minuto es configurable | [ADR 0010](docs/adr/0010-event-time-utc-configurable-watermark.es.md) | T |
 | D-7 | Los valores de ingresos se guardan exactamente como se enviaron; redondear corresponde a la capa de presentación, fuera de Spark | [ADR 0024](docs/adr/0024-revenue-kept-exactly-presentation-rounds.es.md) | T |
+| D-8 | La documentación existe en inglés, portugués de Brasil y español; los videos de demostración siguen en inglés | [ADR 0028](docs/adr/0028-documentation-in-three-languages.es.md) | T, I |

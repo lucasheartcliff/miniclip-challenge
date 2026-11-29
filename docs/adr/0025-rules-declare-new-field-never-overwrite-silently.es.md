@@ -1,5 +1,7 @@
 # ADR 0025: Toda regla declara si escribe un campo nuevo; un campo nuevo nunca sobrescribe
 
+[English](0025-rules-declare-new-field-never-overwrite-silently.md) · [Português](0025-rules-declare-new-field-never-overwrite-silently.pt-BR.md) · **Español**
+
 - Estado: aceptado
 - Issue: #31
 - Modifica: [ADR 0004](0004-declarative-quality-rules.es.md)

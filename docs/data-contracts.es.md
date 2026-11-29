@@ -1,5 +1,7 @@
 # Contratos de datos
 
+[English](data-contracts.md) · [Português](data-contracts.pt-BR.md) · **Español**
+
 > **Para:** desarrolladores, quien consume las salidas · **Responde:** cada campo de cada evento y cada columna de cada salida, con su tipo y su significado, en cada paso del pipeline
 
 El comportamiento en los puntos abiertos, como qué usuarios cuentan como distintos o de dónde sale el país de una compra, le corresponde a [`assumptions.es.md`](assumptions.es.md). Este documento es dueño de los formatos.

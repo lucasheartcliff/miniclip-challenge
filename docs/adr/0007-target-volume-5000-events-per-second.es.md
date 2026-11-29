@@ -1,5 +1,7 @@
 # ADR 0007: Volumen objetivo de 5000+ eventos por segundo
 
+[English](0007-target-volume-5000-events-per-second.md) · [Português](0007-target-volume-5000-events-per-second.pt-BR.md) · **Español**
+
 - Estado: aceptado
 - Issue: #6, #7, #13
 

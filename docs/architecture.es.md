@@ -1,5 +1,7 @@
 # Arquitectura
 
+[English](architecture.md) · [Português](architecture.pt-BR.md) · **Español**
+
 > **Para:** desarrolladores, evaluadores · **Responde:** qué partes tiene el sistema, cómo las recorre un evento, qué garantiza cada parte y dónde se explica cada elección de diseño
 
 El *porqué* de cada elección está en los ADR enlazados abajo; los campos y columnas en cada paso están en [`data-contracts.es.md`](data-contracts.es.md); cómo ejecutarlo y configurarlo está en [`operations.es.md`](operations.es.md) y en los README de los módulos.

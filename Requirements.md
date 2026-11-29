@@ -1,5 +1,7 @@
 # Requirements
 
+**English** · [Português](Requirements.pt-BR.md) · [Español](Requirements.es.md)
+
 > **For:** evaluators, developers · **Answers:** what the challenge statement asks, requirement by requirement (`REQ-*`), and what the recruiter clarified
 
 Requirements extracted from the challenge statement (`challenge/DE Task.pdf`, 3 pages). Nothing here is an interpretation: where the statement is open, see [`docs/assumptions.md`](docs/assumptions.md).
@@ -120,4 +122,5 @@ Rules the project owner set during the work that are not in the statement. They 
 | D-5 | Fields can be added programmatically: rules built in code, fields computed from the whole event, and rules changed at deploy time | [ADR 0026](docs/adr/0026-rules-and-mappings-mounted-at-deploy-time.md), [ADR 0027](docs/adr/0027-event-level-transformations.md) | T |
 | D-6 | The watermark of the per-minute job is configurable | [ADR 0010](docs/adr/0010-event-time-utc-configurable-watermark.md) | T |
 | D-7 | Revenue values are kept exactly as sent; rounding belongs to the presentation layer, outside Spark | [ADR 0024](docs/adr/0024-revenue-kept-exactly-presentation-rounds.md) | T |
+| D-8 | The documentation exists in English, Brazilian Portuguese and Spanish; the demo videos stay in English | [ADR 0028](docs/adr/0028-documentation-in-three-languages.md) | T, I |
 

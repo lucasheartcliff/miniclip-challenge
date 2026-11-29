@@ -1,5 +1,7 @@
 # Miniclip Challenge
 
+[English](README.md) · [Português](README.pt-BR.md) · **Español**
+
 > **Para:** todos, primero · **Responde:** qué es el proyecto, cómo ejecutarlo y correr sus pruebas, y dónde está el resto de la documentación
 
 Pipeline de datos en tiempo real para los eventos del juego 8ballpool (`init`, `match`, `in-app-purchase`), entregado en los tres niveles del desafío de Ingeniería de Datos: un generator, un paso de calidad de datos con Kafka Streams, un job batch diario con Spark y un job por minuto con Spark Streaming. Todo en Java 21, Maven multimódulo, y se ejecuta con Docker Compose.

@@ -1,5 +1,7 @@
 # ADR 0011: Definições de usuários distintos para as métricas diárias e por minuto
 
+[English](0011-distinct-user-definitions.md) · **Português** · [Español](0011-distinct-user-definitions.es.md)
+
 - Status: aceito
 - Issue: #10, #12
 

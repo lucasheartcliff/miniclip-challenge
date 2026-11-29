@@ -1,5 +1,7 @@
 # ADR 0024: Revenue is kept exactly as sent; rounding belongs to the presentation layer
 
+**English** · [Português](0024-revenue-kept-exactly-presentation-rounds.pt-BR.md) · [Español](0024-revenue-kept-exactly-presentation-rounds.es.md)
+
 - Status: accepted (replaces the "`DECIMAL(18,2)`" part of [ADR 0012](0012-parquet-outputs-on-docker-volume.md))
 - Issue: #13
 

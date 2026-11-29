@@ -1,5 +1,7 @@
 # Documento de requisitos do produto: pipeline de dados em tempo real do 8ballpool
 
+[English](PRD.md) · **Português** · [Español](PRD.es.md)
+
 > **Para:** desenvolvedores, avaliadores · **Responde:** os objetivos, o que não é objetivo e o escopo desta solução, seus requisitos funcionais (`FR-*`), riscos e marcos
 
 Status: rascunho para discussão. A fonte da verdade sobre o texto do desafio é [`Requirements.md`](../Requirements.pt-BR.md); as decisões de comportamento para os pontos em aberto estão em [`assumptions.pt-BR.md`](assumptions.pt-BR.md).

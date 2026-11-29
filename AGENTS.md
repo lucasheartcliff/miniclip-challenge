@@ -90,11 +90,11 @@ These are behaviors the tests and the documents rely on. Changing one is a decis
 
 ## Documentation
 
-- Update the documents in the same commit as the change: the module README, `docs/assumptions.md` for behavior on an open point, `docs/test-plan.md` for new tests, an ADR for a decision with alternatives.
+- Update the documents, in their three languages, in the same commit as the change: the module README, `docs/assumptions.md` for behavior on an open point, `docs/test-plan.md` for new tests, an ADR for a decision with alternatives.
 - Each fact has one home ([`docs/README.md`](docs/README.md), "Which document owns which fact"); link to it, do not copy it.
 - A new requirement, decision or test id gets its row in `docs/traceability.md`; `java scripts/CheckDocs.java` (also run by CI) fails on a broken link, an undefined id or a requirement without a row.
 - Every performance number names the machine that produced it (`docs/benchmarks.md`).
-- Repository documents are in English.
+- Repository documents are written in English, the source of truth, and each one has a Brazilian Portuguese (`.pt-BR.md`) and a Spanish (`.es.md`) copy next to it. A change updates the three versions in the same commit; ids, code, commands and literal messages are never translated. `AGENTS.md`, `CLAUDE.md` and the issue template stay English only (ADR 0028).
 
 ## Git and GitHub workflow
 

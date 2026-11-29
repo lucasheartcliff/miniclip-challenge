@@ -1,5 +1,7 @@
 # ADR 0001: Entregar los tres niveles
 
+[English](0001-deliver-all-three-levels.md) · [Português](0001-deliver-all-three-levels.pt-BR.md) · **Español**
+
 - Estado: aceptado
 - Issue: #1, #13
 

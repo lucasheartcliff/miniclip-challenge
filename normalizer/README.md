@@ -1,5 +1,7 @@
 # normalizer
 
+**English** · [Português](README.pt-BR.md) · [Español](README.es.md)
+
 > **For:** developers, operators · **Answers:** how the data-quality step works, how to configure it and how to extend its rules
 
 Data-quality component, a Kafka Streams application. It reads `game-events`, applies the rules (below) and writes each event to exactly one topic:

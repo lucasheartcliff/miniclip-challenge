@@ -1,5 +1,7 @@
 # Glossary
 
+**English** · [Português](glossary.pt-BR.md) · [Español](glossary.es.md)
+
 > **For:** anyone reading the code or the documents · **Answers:** what a term or an id prefix means in this project
 
 ## Domain

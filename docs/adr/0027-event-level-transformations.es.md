@@ -1,5 +1,7 @@
 # ADR 0027: Transformaciones que calculan un campo nuevo a partir del evento completo
 
+[English](0027-event-level-transformations.md) · [Português](0027-event-level-transformations.pt-BR.md) · **Español**
+
 - Estado: aceptado
 - Issue: #35
 - Se basa en: [ADR 0004](0004-declarative-quality-rules.es.md), [ADR 0025](0025-rules-declare-new-field-never-overwrite-silently.es.md)

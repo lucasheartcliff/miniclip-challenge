@@ -1,5 +1,7 @@
 # ADR 0018: O watermark por país só avança com compras e partidas de usuários conhecidos
 
+[English](0018-by-country-watermark-advances-with-purchases-and-matches.md) · **Português** · [Español](0018-by-country-watermark-advances-with-purchases-and-matches.es.md)
+
 - Status: aceito
 - Issue: #12, #13
 

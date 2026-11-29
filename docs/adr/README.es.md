@@ -1,5 +1,7 @@
 # Registros de decisiones de arquitectura
 
+[English](README.md) · [Português](README.pt-BR.md) · **Español**
+
 > **Para:** desarrolladores, evaluadores · **Responde:** qué decisiones de diseño se tomaron y dónde se explica cada una
 
 Cada archivo registra una decisión: contexto, decisión, consecuencias y alternativas consideradas. Las decisiones sobre los puntos abiertos del desafío se resumen en [`../assumptions.es.md`](../assumptions.es.md).
@@ -33,3 +35,4 @@ Cada archivo registra una decisión: contexto, decisión, consecuencias y altern
 | [0025](0025-rules-declare-new-field-never-overwrite-silently.es.md) | Toda regla declara si escribe un campo nuevo; un campo nuevo nunca sobrescribe |
 | [0026](0026-rules-and-mappings-mounted-at-deploy-time.es.md) | Las reglas y los mapeos se pueden montar en el momento del despliegue |
 | [0027](0027-event-level-transformations.es.md) | Transformaciones que calculan un campo nuevo a partir del evento completo |
+| [0028](0028-documentation-in-three-languages.es.md) | Documentación en inglés, portugués y español |

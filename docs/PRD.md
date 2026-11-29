@@ -1,5 +1,7 @@
 # Product Requirements Document: 8ballpool real-time data pipeline
 
+**English** · [Português](PRD.pt-BR.md) · [Español](PRD.es.md)
+
 > **For:** developers, evaluators · **Answers:** the goals, non-goals and scope of this solution, its functional requirements (`FR-*`), risks and milestones
 
 Status: draft for discussion. Source of truth for the challenge text is [`Requirements.md`](../Requirements.md); behavior decisions for open points are in [`assumptions.md`](assumptions.md).

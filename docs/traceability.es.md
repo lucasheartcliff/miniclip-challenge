@@ -1,5 +1,7 @@
 # Matriz de trazabilidad
 
+[English](traceability.md) · [Português](traceability.pt-BR.md) · **Español**
+
 > **Para:** evaluadores, desarrolladores · **Responde:** para cada requisito y decisión, dónde se decidió, dónde está implementado, qué lo verifica y si se cumple
 
 Una fila por requisito de [`Requirements.md`](../Requirements.es.md) (`REQ-*`, y las decisiones del dueño `D-*`) y del [PRD](PRD.es.md) (`FR-*`, `NFR-*`). El método de verificación (T prueba, I inspección, D demostración, A análisis) está definido en `Requirements.md`. Los ids de prueba están definidos en [`test-plan.es.md`](test-plan.es.md); sus resultados más recientes están en [`test-report.html`](test-report.html) y [`STATUS.es.md`](STATUS.es.md).
@@ -112,3 +114,4 @@ Una fila por requisito de [`Requirements.md`](../Requirements.es.md) (`REQ-*`, y
 | D-5 | ADR 0026, ADR 0027 | `Normalizer.of`, `EventTransformation`, `RulesLoader` | UT-N-11, IT-N-7 | Cumplido |
 | D-6 | ADR 0010 | `STREAMING_WATERMARK_SECONDS` | UT-S-10, E2E-8 | Cumplido |
 | D-7 | ADR 0024 | entrada `DECIMAL(28,18)`, sumas `DECIMAL(38,18)` | UT-S-2 | Cumplido |
+| D-8 | ADR 0028 | copias `.pt-BR.md` y `.es.md` de cada documento | `scripts/CheckDocs.java` en la CI (cada documento tiene las dos traducciones); inspección | Cumplido |

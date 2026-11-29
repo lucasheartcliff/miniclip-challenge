@@ -1,5 +1,7 @@
 # Traceability matrix
 
+**English** · [Português](traceability.pt-BR.md) · [Español](traceability.es.md)
+
 > **For:** evaluators, developers · **Answers:** for every requirement and decision, where it was decided, where it is implemented, what verifies it, and whether it is met
 
 One row per requirement of [`Requirements.md`](../Requirements.md) (`REQ-*`, and the owner's decisions `D-*`) and of the [PRD](PRD.md) (`FR-*`, `NFR-*`). The verification method (T test, I inspection, D demonstration, A analysis) is defined in `Requirements.md`. Test ids are defined in [`test-plan.md`](test-plan.md); their latest results are in [`test-report.html`](test-report.html) and [`STATUS.md`](STATUS.md).
@@ -112,3 +114,4 @@ One row per requirement of [`Requirements.md`](../Requirements.md) (`REQ-*`, and
 | D-5 | ADR 0026, ADR 0027 | `Normalizer.of`, `EventTransformation`, `RulesLoader` | UT-N-11, IT-N-7 | Met |
 | D-6 | ADR 0010 | `STREAMING_WATERMARK_SECONDS` | UT-S-10, E2E-8 | Met |
 | D-7 | ADR 0024 | `DECIMAL(28,18)` input, `DECIMAL(38,18)` sums | UT-S-2 | Met |
+| D-8 | ADR 0028 | `.pt-BR.md` and `.es.md` copies of every document | `scripts/CheckDocs.java` in CI (every document has both translations); inspection | Met |

@@ -1,5 +1,7 @@
 # Mapa de la documentación
 
+[English](README.md) · [Português](README.pt-BR.md) · **Español**
+
 > **Para:** quien abre el proyecto por primera vez · **Responde:** por dónde empezar, qué documento responde qué pregunta y las convenciones que sigue todo documento
 
 El proyecto es un pipeline de datos en tiempo real para los eventos de un juego de billar (8ballpool): un generator, un paso de calidad de datos con Kafka Streams, un job batch diario con Spark y un job por minuto con Spark Streaming, todo en Java 21 y ejecutado con Docker Compose. Responde a un desafío de Ingeniería de Datos de tres niveles. El [README de la raíz](../README.es.md) tiene la visión general y el inicio rápido.
@@ -77,11 +79,11 @@ Los ids son estables: una vez usado en un documento, una issue o un commit, un i
 
 ### Idioma y estilo
 
-Inglés, frases simples y cortas, sin palabras de marketing. Los números siempre llevan su unidad; los números de rendimiento siempre llevan la máquina que los produjo ([`benchmarks.es.md`](benchmarks.es.md)).
+Escrito en inglés, con frases simples y cortas, sin palabras de marketing. Todo documento existe también en portugués de Brasil (`.pt-BR.md`) y en español (`.es.md`), enlazados desde una línea debajo del título; el inglés es la fuente de verdad, y los ids, el código, los comandos y los mensajes literales nunca se traducen ([ADR 0028](adr/0028-documentation-in-three-languages.es.md)). Los números siempre llevan su unidad; los números de rendimiento siempre llevan la máquina que los produjo ([`benchmarks.es.md`](benchmarks.es.md)).
 
 ### Mantener los documentos al día
 
-- Un cambio de comportamiento actualiza sus documentos **en el mismo commit**: el README del módulo, [`assumptions.es.md`](assumptions.es.md) si cambió el comportamiento en un punto abierto, [`test-plan.es.md`](test-plan.es.md) si se agregaron pruebas.
+- Un cambio de comportamiento actualiza sus documentos, **en sus tres idiomas**, **en el mismo commit**: el README del módulo, [`assumptions.es.md`](assumptions.es.md) si cambió el comportamiento en un punto abierto, [`test-plan.es.md`](test-plan.es.md) si se agregaron pruebas.
 - Una decisión con alternativas recibe un ADR ([`adr/README.es.md`](adr/README.es.md) tiene la plantilla y el índice).
-- [`STATUS.es.md`](STATUS.es.md) se actualiza cuando algo se entrega, se verifica o se decide, y [`traceability.es.md`](traceability.es.md) cuando cambia un requisito, una prueba o un estado. `java scripts/CheckDocs.java` comprueba los enlaces y los ids; la CI lo ejecuta.
+- [`STATUS.es.md`](STATUS.es.md) se actualiza cuando algo se entrega, se verifica o se decide, y [`traceability.es.md`](traceability.es.md) cuando cambia un requisito, una prueba o un estado. `java scripts/CheckDocs.java` comprueba los enlaces, los ids y que todo documento tenga sus dos traducciones; la CI lo ejecuta.
 - Los informes HTML se generan o se reescriben enteros: [`test-report.html`](test-report.html) con `scripts/TestReport.java` ([`test-plan.es.md`](test-plan.es.md), sección 10).

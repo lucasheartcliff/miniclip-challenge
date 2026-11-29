@@ -1,5 +1,7 @@
 # ADR 0014: Test strategy: unit, component integration, contract and end-to-end
 
+**English** · [Português](0014-test-pyramid-and-testcontainers.pt-BR.md) · [Español](0014-test-pyramid-and-testcontainers.es.md)
+
 - Status: accepted
 - Issue: #13 (plan in `docs/test-plan.md`)
 

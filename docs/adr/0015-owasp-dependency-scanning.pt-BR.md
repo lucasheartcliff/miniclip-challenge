@@ -1,5 +1,7 @@
 # ADR 0015: Varredura de dependências com o OWASP dependency-check, fora do CI
 
+[English](0015-owasp-dependency-scanning.md) · **Português** · [Español](0015-owasp-dependency-scanning.es.md)
+
 - Status: aceito (alterado: a varredura foi retirada do CI, issue #20)
 - Issue: #2, #20
 

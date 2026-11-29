@@ -1,5 +1,7 @@
 # ADR 0009: ISO 3166-1 alpha-2 country codes mapped to names
 
+**English** · [Português](0009-iso-alpha2-country-codes.pt-BR.md) · [Español](0009-iso-alpha2-country-codes.es.md)
+
 - Status: accepted
 - Issue: #6, #8
 

@@ -1,5 +1,7 @@
 # ADR 0010: Event time, UTC days and a configurable watermark
 
+**English** · [Português](0010-event-time-utc-configurable-watermark.pt-BR.md) · [Español](0010-event-time-utc-configurable-watermark.es.md)
+
 - Status: accepted
 - Issue: #10, #12
 

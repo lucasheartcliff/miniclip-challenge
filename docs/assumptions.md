@@ -1,5 +1,7 @@
 # Assumptions and behavior
 
+**English** · [Português](assumptions.pt-BR.md) · [Español](assumptions.es.md)
+
 > **For:** evaluators, developers · **Answers:** how the pipeline behaves wherever the challenge statement is open (`Q*`)
 
 The challenge statement leaves several points open. This document records how the pipeline behaves in each of them. Every decision below is a working assumption that was also sent to the recruiter as a question (`Q1`–`Q15`); if an answer changes one of them, update the entry here in the same commit as the code.

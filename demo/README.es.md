@@ -1,5 +1,7 @@
 # Videos de demostración
 
+[English](README.md) · [Português](README.pt-BR.md) · **Español**
+
 > **Para:** evaluadores · **Responde:** qué muestran los videos de demostración y cómo grabarlos
 
 Scripts que graban videos cortos y con subtítulos del pipeline para quien solo los va a mirar: un video por componente y uno del sistema completo. Los videos publicados están en el repositorio en [`videos/`](videos/); las salidas de trabajo de una grabación (`out/`) las ignora git. Los subtítulos de los videos están en inglés.

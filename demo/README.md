@@ -1,5 +1,7 @@
 # Demo videos
 
+**English** · [Português](README.pt-BR.md) · [Español](README.es.md)
+
 > **For:** evaluators · **Answers:** what the demo videos show and how to record them
 
 Scripts that record short, captioned videos of the pipeline for someone who only watches: one video per component and one of the whole system. The published videos are committed in [`videos/`](videos/); the working outputs of a recording (`out/`) are ignored by git.

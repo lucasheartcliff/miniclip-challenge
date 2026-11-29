@@ -1,5 +1,7 @@
 # Uso de herramientas de IA
 
+[English](ai-usage.md) · [Português](ai-usage.pt-BR.md) · **Español**
+
 > **Para:** evaluadores · **Responde:** qué herramienta de IA se usó, para qué y cómo se controló su trabajo
 
 El reclutador permite herramientas de IA en esta evaluación si se describe su uso. Este documento dice qué se usó, dónde y cómo. Se actualiza a medida que avanza el trabajo.

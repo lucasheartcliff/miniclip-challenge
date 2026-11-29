@@ -1,8 +1,10 @@
 # Project status
 
+**English** · [Português](STATUS.pt-BR.md) · [Español](STATUS.es.md)
+
 > **For:** evaluators, the project owner · **Answers:** what is delivered, how each part was checked, and what is left
 
-Updated on 2026-11-26. It says what is done, how well each part was checked, and what is left. Numbers come from [`benchmarks.md`](benchmarks.md); the decisions behind the design are in [`adr/`](adr/README.md).
+Updated on 2026-11-29. It says what is done, how well each part was checked, and what is left. Numbers come from [`benchmarks.md`](benchmarks.md); the decisions behind the design are in [`adr/`](adr/README.md).
 
 ## Summary
 
@@ -23,6 +25,7 @@ All three levels are implemented and merged into `main` (PR #30, merge commit `0
 | #31 | Every quality rule declares `new-field`; a new field never overwrites (`target-exists`); optional `events` filter ([ADR 0025](adr/0025-rules-declare-new-field-never-overwrite-silently.md)) | unit tests; CI including E2E |
 | #33, #34, #35 | Normalizer gaps: contract with the Spark jobs checked at startup; rules and mappings mounted at deploy time ([ADR 0026](adr/0026-rules-and-mappings-mounted-at-deploy-time.md)); event-level transformations and rules built in code ([ADR 0027](adr/0027-event-level-transformations.md)). Status per gap: [`gap-analysis-normalizer.html`](gap-analysis-normalizer.html) | unit tests, a mutation check, one new integration test; CI including E2E |
 | #29 | Scripts that record one captioned demo video per component and one of the whole system ([`demo/README.md`](../demo/README.md)); the videos are committed in [`demo/videos/`](../demo/videos/) (#52) | all five videos recorded again on 2026-11-29 on the light profile, after `mvn verify` passed (321 tests); shellcheck in CI |
+| #54 to #57 | Every document in English, Brazilian Portuguese and Spanish, with a language line under each title ([ADR 0028](adr/0028-documentation-in-three-languages.md)); the videos stay in English | `CheckDocs` in CI (links, both translations present); the anchors of the translations checked once with a script |
 
 ## Checked in real execution
 

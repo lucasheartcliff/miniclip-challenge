@@ -1,5 +1,7 @@
 # ADR 0016: Declarar o uso de ferramentas de IA
 
+[English](0016-ai-tools-usage-disclosure.md) · **Português** · [Español](0016-ai-tools-usage-disclosure.es.md)
+
 - Status: aceito
 - Issue: #17
 

@@ -1,5 +1,7 @@
 # ADR 0003: Organización de los tópicos de Kafka y clave de los mensajes
 
+[English](0003-kafka-topic-layout.md) · [Português](0003-kafka-topic-layout.pt-BR.md) · **Español**
+
 - Estado: aceptado
 - Issue: #4, #7, #9
 

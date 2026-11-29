@@ -1,8 +1,10 @@
 # Estado del proyecto
 
+[English](STATUS.md) · [Português](STATUS.pt-BR.md) · **Español**
+
 > **Para:** evaluadores, el dueño del proyecto · **Responde:** qué se entregó, cómo se verificó cada parte y qué falta
 
-Actualizado el 2026-11-26. Dice qué está hecho, qué tan bien se verificó cada parte y qué falta. Los números vienen de [`benchmarks.es.md`](benchmarks.es.md); las decisiones detrás del diseño están en [`adr/`](adr/README.es.md).
+Actualizado el 2026-11-29. Dice qué está hecho, qué tan bien se verificó cada parte y qué falta. Los números vienen de [`benchmarks.es.md`](benchmarks.es.md); las decisiones detrás del diseño están en [`adr/`](adr/README.es.md).
 
 ## Resumen
 
@@ -23,6 +25,7 @@ Los tres niveles están implementados y con merge en `main` (PR #30, commit de m
 | #31 | Toda regla de calidad declara `new-field`; un campo nuevo nunca sobrescribe (`target-exists`); filtro opcional `events` ([ADR 0025](adr/0025-rules-declare-new-field-never-overwrite-silently.es.md)) | pruebas unitarias; CI incluido el E2E |
 | #33, #34, #35 | Brechas del normalizer: contrato con los jobs de Spark comprobado al arrancar; reglas y mapeos montados en el despliegue ([ADR 0026](adr/0026-rules-and-mappings-mounted-at-deploy-time.es.md)); transformaciones de evento y reglas construidas en código ([ADR 0027](adr/0027-event-level-transformations.es.md)). Estado por brecha: [`gap-analysis-normalizer.html`](gap-analysis-normalizer.html) | pruebas unitarias, una verificación por mutación, una prueba de integración nueva; CI incluido el E2E |
 | #29 | Scripts que graban un video de demostración con subtítulos por componente y uno del sistema completo ([`demo/README.md`](../demo/README.es.md)); los videos están en el repositorio en [`demo/videos/`](../demo/videos/) (#52) | los cinco videos grabados de nuevo el 2026-11-29 con el perfil ligero, después de que `mvn verify` pasara (321 pruebas); shellcheck en la CI |
+| #54 a #57 | Todo documento en inglés, portugués de Brasil y español, con una línea de idiomas debajo de cada título ([ADR 0028](adr/0028-documentation-in-three-languages.es.md)); los videos siguen en inglés | `CheckDocs` en la CI (enlaces, las dos traducciones presentes); las anclas de las traducciones revisadas una vez con un script |
 
 ## Verificado en ejecución real
 

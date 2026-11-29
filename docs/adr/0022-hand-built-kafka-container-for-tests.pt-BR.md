@@ -1,5 +1,7 @@
 # ADR 0022: Um container Kafka montado à mão para os testes de integração
 
+[English](0022-hand-built-kafka-container-for-tests.md) · **Português** · [Español](0022-hand-built-kafka-container-for-tests.es.md)
+
 - Status: aceito
 - Issue: #7, #13
 

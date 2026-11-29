@@ -1,5 +1,7 @@
 # ADR 0006: Entrega exactly-once en lugar de deduplicación en la aplicación
 
+[English](0006-exactly-once-no-dedup.md) · [Português](0006-exactly-once-no-dedup.pt-BR.md) · **Español**
+
 - Estado: aceptado
 - Issue: #7, #9, #12
 

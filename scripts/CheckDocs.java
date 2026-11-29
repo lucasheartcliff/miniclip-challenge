@@ -22,6 +22,8 @@ import java.util.stream.Stream;
  *       has exactly one row in {@code docs/traceability.md}, and every row says what verifies it.
  *   <li>Every id the matrix cites (requirements, tests, ADRs) is defined where it belongs.
  *   <li>Every requirement id and ADR number cited in any Markdown file is defined.
+ *   <li>Every English document has a Portuguese ({@code .pt-BR.md}) and a Spanish ({@code .es.md})
+ *       translation next to it, and every translation has its English original (ADR 0028).
  * </ul>
  *
  * Needs only the project's Java.
@@ -39,6 +41,7 @@ public class CheckDocs {
   public static void main(String[] args) throws IOException {
     List<Path> markdown = markdownFiles();
     checkLinks(markdown);
+    checkTranslations(markdown);
 
     Set<String> requirements = rowIds(Path.of("Requirements.md"), "REQ-[A-Z]+-[A-Z]?\\d+|D-\\d+");
     requirements.addAll(rowIds(Path.of("docs/PRD.md"), "N?FR-\\d+"));
@@ -81,6 +84,41 @@ public class CheckDocs {
         String path = URLDecoder.decode(target.split("#", 2)[0], StandardCharsets.UTF_8);
         if (!Files.exists(file.getParent().resolve(path).normalize())) {
           problems.add(file + ": broken link " + target);
+        }
+      }
+    }
+  }
+
+  static final List<String> TRANSLATIONS = List.of("pt-BR", "es");
+  static final Pattern TRANSLATION = Pattern.compile("(.*)\\.(pt-BR|es)\\.md");
+
+  /** Documents that are instructions for agents and tools, kept in English only (ADR 0028). */
+  static boolean untranslated(Path file) {
+    String path = file.normalize().toString().replace('\\', '/');
+    return path.equals("AGENTS.md") || path.equals("CLAUDE.md") || path.startsWith(".github/");
+  }
+
+  /**
+   * Checks that each English document has both translations and that each translation has its
+   * English original.
+   *
+   * @param markdown every Markdown file of the repository
+   */
+  static void checkTranslations(List<Path> markdown) {
+    for (Path file : markdown) {
+      if (untranslated(file)) continue;
+      String name = file.getFileName().toString();
+      Matcher translation = TRANSLATION.matcher(name);
+      if (translation.matches()) {
+        if (!Files.exists(file.resolveSibling(translation.group(1) + ".md"))) {
+          problems.add(file + ": translation without an English original");
+        }
+        continue;
+      }
+      String base = name.substring(0, name.length() - ".md".length());
+      for (String language : TRANSLATIONS) {
+        if (!Files.exists(file.resolveSibling(base + "." + language + ".md"))) {
+          problems.add(file + ": no " + language + " translation");
         }
       }
     }

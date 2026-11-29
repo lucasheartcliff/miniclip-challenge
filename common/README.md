@@ -1,5 +1,7 @@
 # common
 
+**English** · [Português](README.pt-BR.md) · [Español](README.es.md)
+
 > **For:** developers · **Answers:** what the shared module provides to the other modules
 
 Event model, schema validation and JSON serialization shared by every module.

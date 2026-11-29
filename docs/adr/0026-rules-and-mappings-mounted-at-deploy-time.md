@@ -1,5 +1,7 @@
 # ADR 0026: Rules and mappings can be mounted at deploy time
 
+**English** · [Português](0026-rules-and-mappings-mounted-at-deploy-time.pt-BR.md) · [Español](0026-rules-and-mappings-mounted-at-deploy-time.es.md)
+
 - Status: accepted
 - Issue: #34
 - Builds on: [ADR 0004](0004-declarative-quality-rules.md), [ADR 0025](0025-rules-declare-new-field-never-overwrite-silently.md)

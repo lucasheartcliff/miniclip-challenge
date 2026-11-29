@@ -1,5 +1,7 @@
 # ADR 0016: Disclose the use of AI tools
 
+**English** · [Português](0016-ai-tools-usage-disclosure.pt-BR.md) · [Español](0016-ai-tools-usage-disclosure.es.md)
+
 - Status: accepted
 - Issue: #17
 
